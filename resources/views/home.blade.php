@@ -18,6 +18,17 @@
             <a href="#services">Services</a>
             <a href="#about">About</a>
             <a href="#contact">Contact</a>
+            @auth
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <form class="nav-form" method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="link-button" type="submit">Log out</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}">Log in</a>
+                <a href="{{ route('admin.login') }}">Admin login</a>
+                <a href="{{ route('register') }}">Register</a>
+            @endauth
         </div>
     </nav>
 
