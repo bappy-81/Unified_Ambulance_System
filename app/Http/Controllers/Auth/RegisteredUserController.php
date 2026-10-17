@@ -18,11 +18,17 @@ class RegisteredUserController extends Controller
         return view('auth.register');
     }
 
+    public function createPatient(): View
+    {
+        return view('auth.register-patient');
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
+            'phone' => ['required', 'string', 'max:30'],
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
 
@@ -30,13 +36,15 @@ class RegisteredUserController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => $validated['password'],
-            'role' => 'citizen',
+            'phone' => $validated['phone'],
         ]);
+        $user->role = 'patient';
+        $user->save();
 
         event(new Registered($user));
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->route('citizen.dashboard');
     }
 }
