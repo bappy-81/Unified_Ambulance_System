@@ -57,3 +57,21 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## UEAS authentication and roles
+
+Run `php artisan migrate` to add the `role` column to users. Public registration creates citizen accounts only; role changes are reserved for trusted administrators. Passwords are hashed by Laravel, and login uses session authentication.
+
+Available roles are `admin`, `dispatcher`, `operator`, `hospital_staff`, and `citizen`. Admins can sign in at `/admin/login`. Their protected workspaces are `/admin/dashboard`, `/dispatch/dashboard`, `/operator/dashboard`, `/hospital/dashboard`, and `/citizen/dashboard`.
+
+To promote a user to administrator, use Laravel Tinker from a trusted local environment:
+
+```php
+$user = App\Models\User::where('email', 'admin@example.com')->firstOrFail();
+$user->role = 'admin';
+$user->save();
+```
+
+## Hospital and ambulance management
+
+Admins can manage hospitals and ambulances from the admin dashboard or directly at `/admin/hospitals` and `/admin/ambulances`. Hospital and ambulance records can be edited or deactivated; ambulance records are not hard-deleted, preserving their identifiers and hospital association for historical references. Vehicle numbers are unique, and ambulance coordinates and statuses are validated.

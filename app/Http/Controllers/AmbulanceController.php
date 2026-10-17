@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Ambulance;
+use App\Models\Hospital;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class AmbulanceController extends Controller
+{
+    public function index(): View
+    {
+        return view('ambulances.index', [
+            'ambulances' => Ambulance::with('hospital')->orderBy('vehicle_number')->paginate(15),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('ambulances.create', [
+            'ambulance' => new Ambulance,
+            'hospitals' => Hospital::where('is_active', true)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'vehicle_number' => ['required', 'string', 'max:50', 'unique:ambulances,vehicle_number'],
+            'type' => ['required', 'string', 'max:50'],
+            'status' => ['required', Rule::in(['available', 'maintenance', 'unavailable'])],
+            'hospital_id' => ['nullable', 'integer', 'exists:hospitals,id'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+        ]);
+
+        $validated['is_active'] = $request->boolean('is_active');
+        Ambulance::create($validated);
+
+        return redirect()->route('admin.ambulances.index')->with('status', 'Ambulance created.');
+    }
+
+    public function show(Ambulance $ambulance): View
+    {
+        $ambulance->load('hospital');
+
+        return view('ambulances.show', compact('ambulance'));
+    }
+
+    public function edit(Ambulance $ambulance): View
+    {
+        return view('ambulances.edit', [
+            'ambulance' => $ambulance,
+            'hospitals' => Hospital::where('is_active', true)
+                ->orWhereKey($ambulance->hospital_id)
+                ->orderBy('name')
+                ->get(),
+        ]);
+    }
+
+    public function update(Request $request, Ambulance $ambulance): RedirectResponse
+    {
+        $validated = $request->validate([
+            'vehicle_number' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('ambulances', 'vehicle_number')->ignore($ambulance->id),
+            ],
+            'type' => ['required', 'string', 'max:50'],
+            'status' => ['required', Rule::in(['available', 'maintenance', 'unavailable'])],
+            'hospital_id' => ['nullable', 'integer', 'exists:hospitals,id'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+        ]);
+
+        $validated['is_active'] = $request->boolean('is_active');
+        $ambulance->update($validated);
+
+        return redirect()->route('admin.ambulances.show', $ambulance)->with('status', 'Ambulance updated.');
+    }
+
+    public function destroy(Ambulance $ambulance): RedirectResponse
+    {
+        $ambulance->update(['is_active' => false]);
+
+        return redirect()->route('admin.ambulances.index')->with('status', 'Ambulance deactivated.');
+    }
+}
