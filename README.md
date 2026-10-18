@@ -60,9 +60,9 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 ## UEAS authentication and roles
 
-Run `php artisan migrate` to add the `role` column to users. Public registration creates citizen accounts only; role changes are reserved for trusted administrators. Passwords are hashed by Laravel, and login uses session authentication.
+Run `php artisan migrate` to add the `role` column to users. Public patient registration does not allow users to choose privileged roles; driver accounts require administrator approval. Passwords are hashed by Laravel, and login uses session authentication.
 
-Available roles are `admin`, `dispatcher`, `operator`, `hospital_staff`, and `citizen`. Admins can sign in at `/admin/login`. Their protected workspaces are `/admin/dashboard`, `/dispatch/dashboard`, `/operator/dashboard`, `/hospital/dashboard`, and `/citizen/dashboard`.
+Available roles are `admin`, `dispatcher`, `operator`, `driver`, `hospital_staff`, `patient`, and the legacy `citizen` role. Admins can sign in at `/admin/login`. Their protected workspaces are `/admin/dashboard`, `/dispatch/dashboard`, `/operator/dashboard`, `/driver/dashboard`, `/hospital/dashboard`, and `/citizen/dashboard`.
 
 To promote a user to administrator, use Laravel Tinker from a trusted local environment:
 
@@ -75,3 +75,17 @@ $user->save();
 ## Hospital and ambulance management
 
 Admins can manage hospitals and ambulances from the admin dashboard or directly at `/admin/hospitals` and `/admin/ambulances`. Hospital and ambulance records can be edited or deactivated; ambulance records are not hard-deleted, preserving their identifiers and hospital association for historical references. Vehicle numbers are unique, and ambulance coordinates and statuses are validated.
+
+## Emergency requests
+
+Authenticated patients (and legacy citizen accounts) can submit and track their own requests at `/emergency-requests`. Requests are created with `pending` status, and only the submitting user can view their request history. Admins and dispatchers can review the request queue at `/dispatch/emergency-requests`. Optional destination hospitals must be active.
+
+## Patient and ambulance driver accounts
+
+Patient accounts register immediately with their name, email, and mobile number at `/register`. Drivers apply at `/driver/apply` with their contact, ambulance, and five verification images. Uploaded documents are stored on the private local disk; only admins can review them at `/admin/driver-applications`. Approval creates the driver account and ambulance; pending or rejected applicants cannot log in as drivers.
+
+Verified drivers set their availability and current coordinates at `/driver/dashboard`. Patients search `/marketplace` by pickup coordinates; every available verified ambulance is listed nearest first. A booking starts as `pending`, and the driver accepts or rejects it from `/driver/bookings`. Acceptance reserves the ambulance; patient cancellation releases it. No payment processing is included.
+
+For local marketplace testing, run `php artisan db:seed --class=DemoDriverSeeder` to add ten clearly labelled demo drivers and available ambulances around BAUST in Saidpur. The seeder is safe to rerun and uses reserved `.test` email addresses and placeholder phone numbers; these are not real drivers or contact details.
+
+Patients and verified drivers can view and edit their name, email, mobile number, and address from **My profile** in their dashboard. Driver replacement documents and ambulance registration details are submitted as an admin-reviewed request; existing verified information remains in use until approval. Admins review these at `/admin/driver-profile-updates`.

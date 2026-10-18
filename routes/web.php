@@ -1,12 +1,31 @@
 <?php
 
+use App\Http\Controllers\AmbulanceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
-use App\Http\Controllers\AmbulanceController;
+use App\Http\Controllers\DriverApplicationController;
+use App\Http\Controllers\DriverPortalController;
+use App\Http\Controllers\EmergencyRequestController;
 use App\Http\Controllers\HospitalController;
+use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
+    if (auth()->check()) {
+        $dashboardRoutes = [
+            'admin' => 'admin.dashboard',
+            'dispatcher' => 'dispatch.dashboard',
+            'operator' => 'operator.dashboard',
+            'driver' => 'driver.dashboard',
+            'hospital_staff' => 'hospital.dashboard',
+            'patient' => 'citizen.dashboard',
+            'citizen' => 'citizen.dashboard',
+        ];
+
+        return redirect()->route($dashboardRoutes[auth()->user()->role] ?? 'dashboard');
+    }
+
     return view('home');
 });
 
@@ -21,7 +40,16 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:admin-login');
 
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
-    Route::post('/register', [RegisteredUserController::class, 'store']);
+    Route::get('/register/patient', [RegisteredUserController::class, 'createPatient'])
+        ->name('register.patient');
+    Route::post('/register/patient', [RegisteredUserController::class, 'store'])
+        ->middleware('throttle:register');
+    Route::get('/register/driver', fn () => redirect()->route('driver-application.create'))
+        ->name('register.driver');
+    Route::get('/driver/apply', [DriverApplicationController::class, 'create'])->name('driver-application.create');
+    Route::post('/driver/apply', [DriverApplicationController::class, 'store'])
+        ->middleware('throttle:driver-application')
+        ->name('driver-application.store');
 });
 
 Route::middleware('auth')->group(function () {
@@ -32,12 +60,59 @@ Route::middleware('auth')->group(function () {
             'admin' => 'admin.dashboard',
             'dispatcher' => 'dispatch.dashboard',
             'operator' => 'operator.dashboard',
+            'driver' => 'driver.dashboard',
             'hospital_staff' => 'hospital.dashboard',
+            'patient' => 'citizen.dashboard',
             'citizen' => 'citizen.dashboard',
         ];
 
         return redirect()->route($dashboardRoutes[auth()->user()->role] ?? 'citizen.dashboard');
     })->name('dashboard');
+
+    Route::middleware('role:patient,citizen,driver')->group(function () {
+        Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+        Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    });
+
+    Route::middleware('role:patient,citizen')->group(function () {
+        Route::resource('emergency-requests', EmergencyRequestController::class)
+            ->only(['index', 'create', 'store', 'show']);
+
+        Route::get('/marketplace', [MarketplaceController::class, 'index'])->name('marketplace.index');
+        Route::post('/marketplace/ambulances/{ambulance}/book', [MarketplaceController::class, 'storeBooking'])
+            ->name('marketplace.book');
+        Route::get('/bookings', [MarketplaceController::class, 'bookings'])->name('bookings.index');
+        Route::get('/bookings/{booking}', [MarketplaceController::class, 'showBooking'])->name('bookings.show');
+        Route::post('/bookings/{booking}/cancel', [MarketplaceController::class, 'cancelBooking'])
+            ->name('bookings.cancel');
+    });
+
+    Route::middleware('role:admin,dispatcher')->group(function () {
+        Route::get('/dispatch/emergency-requests', [EmergencyRequestController::class, 'reviewIndex'])
+            ->name('dispatch.emergency-requests.index');
+        Route::get('/dispatch/emergency-requests/{emergencyRequest}', [EmergencyRequestController::class, 'show'])
+            ->name('dispatch.emergency-requests.show');
+    });
+
+    Route::get('/drivers/{driver}/photo', [DriverApplicationController::class, 'profilePhoto'])
+        ->middleware('role:patient,citizen')
+        ->name('drivers.photo');
+
+    Route::prefix('driver')->name('driver.')->middleware('role:driver')->group(function () {
+        Route::get('/dashboard', [DriverPortalController::class, 'dashboard'])->name('dashboard');
+        Route::post('/profile/verification-update', [ProfileController::class, 'requestDriverVerificationUpdate'])
+            ->name('profile.verification-update');
+        Route::get('/profile/documents/{document}', [ProfileController::class, 'driverDocument'])
+            ->name('profile.documents.show');
+        Route::post('/availability', [DriverPortalController::class, 'updateAvailability'])
+            ->name('availability.update');
+        Route::get('/bookings', [DriverPortalController::class, 'bookings'])->name('bookings.index');
+        Route::get('/bookings/{booking}', [DriverPortalController::class, 'showBooking'])
+            ->name('bookings.show');
+        Route::post('/bookings/{booking}/respond', [DriverPortalController::class, 'respond'])
+            ->name('bookings.respond');
+    });
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
         Route::view('/dashboard', 'workspace', [
@@ -47,6 +122,26 @@ Route::middleware('auth')->group(function () {
 
         Route::resource('hospitals', HospitalController::class);
         Route::resource('ambulances', AmbulanceController::class);
+        Route::get('/driver-applications', [DriverApplicationController::class, 'adminIndex'])
+            ->name('driver-applications.index');
+        Route::get('/driver-applications/{driverApplication}', [DriverApplicationController::class, 'adminShow'])
+            ->name('driver-applications.show');
+        Route::get('/driver-applications/{driverApplication}/documents/{document}', [DriverApplicationController::class, 'document'])
+            ->name('driver-applications.document');
+        Route::post('/driver-applications/{driverApplication}/approve', [DriverApplicationController::class, 'approve'])
+            ->name('driver-applications.approve');
+        Route::post('/driver-applications/{driverApplication}/reject', [DriverApplicationController::class, 'reject'])
+            ->name('driver-applications.reject');
+        Route::get('/driver-profile-updates', [ProfileController::class, 'adminUpdateIndex'])
+            ->name('driver-profile-updates.index');
+        Route::get('/driver-profile-updates/{changeRequest}', [ProfileController::class, 'adminUpdateShow'])
+            ->name('driver-profile-updates.show');
+        Route::get('/driver-profile-updates/{changeRequest}/documents/{document}', [ProfileController::class, 'adminUpdateDocument'])
+            ->name('driver-profile-updates.documents.show');
+        Route::post('/driver-profile-updates/{changeRequest}/approve', [ProfileController::class, 'approveDriverUpdate'])
+            ->name('driver-profile-updates.approve');
+        Route::post('/driver-profile-updates/{changeRequest}/reject', [ProfileController::class, 'rejectDriverUpdate'])
+            ->name('driver-profile-updates.reject');
     });
 
     Route::prefix('dispatch')->name('dispatch.')->middleware('role:admin,dispatcher')->group(function () {
@@ -54,6 +149,7 @@ Route::middleware('auth')->group(function () {
             'title' => 'Dispatch Dashboard',
             'description' => 'Review emergency requests and coordinate ambulance assignments.',
         ])->name('dashboard');
+
     });
 
     Route::prefix('operator')->name('operator.')->middleware('role:admin,operator')->group(function () {
@@ -70,7 +166,7 @@ Route::middleware('auth')->group(function () {
         ])->name('dashboard');
     });
 
-    Route::prefix('citizen')->name('citizen.')->middleware('role:admin,citizen')->group(function () {
+    Route::prefix('citizen')->name('citizen.')->middleware('role:admin,patient,citizen')->group(function () {
         Route::view('/dashboard', 'workspace', [
             'title' => 'Citizen Dashboard',
             'description' => 'Create emergency requests and track your own requests.',
