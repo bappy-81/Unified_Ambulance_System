@@ -11,13 +11,9 @@
 <body>
 
     <nav class="navbar">
-        <h2>UEAS</h2>
+        <a class="workspace-brand" href="/">UEAS</a>
 
-        <div>
-            <a href="/">Home</a>
-            <a href="#services">Services</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
+        <div class="nav-links">
             @auth
                 <a href="{{ route('dashboard') }}">Dashboard</a>
                 <form class="nav-form" method="POST" action="{{ route('logout') }}">
@@ -25,9 +21,10 @@
                     <button class="link-button" type="submit">Log out</button>
                 </form>
             @else
+                <a href="#services">Services</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
                 <a href="{{ route('login') }}">Log in</a>
-                <a href="{{ route('admin.login') }}">Admin login</a>
-                <a href="{{ route('register') }}">Register</a>
             @endauth
         </div>
     </nav>

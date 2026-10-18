@@ -11,6 +11,9 @@
         <a class="auth-brand" href="/">UEAS</a>
         <h1>Admin login</h1>
         <p class="auth-intro">Sign in with an administrator account.</p>
+        @if (session('status'))
+            <p class="status-message">{{ session('status') }}</p>
+        @endif
 
         <form method="POST" action="{{ route('admin.login') }}">
             @csrf
@@ -35,7 +38,8 @@
             <button class="btn auth-submit" type="submit">Log in as admin</button>
         </form>
 
-        <p class="auth-switch"><a href="{{ route('login') }}">Regular user login</a></p>
+        <p class="auth-switch">Not an admin? <a href="{{ route('login') }}">Choose another login</a></p>
+        <p class="auth-switch">Don't have an account? <a href="{{ route('register') }}">Create account</a></p>
     </main>
 </body>
 </html>
