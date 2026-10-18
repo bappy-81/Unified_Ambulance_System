@@ -14,6 +14,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 16px;
     padding: 20px 8%;
     background: white;
 }
@@ -26,6 +27,17 @@ body {
     text-decoration: none;
     color: #374151;
     margin-left: 22px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.nav-links a {
+    margin-left: 18px;
 }
 
 .hero {
@@ -127,6 +139,73 @@ footer {
     border-radius: 12px;
     background: white;
     box-shadow: 0 15px 35px rgb(15 23 42 / 8%);
+}
+
+.auth-card-wide {
+    width: min(100%, 760px);
+}
+
+.auth-choice-card {
+    width: min(100%, 520px);
+}
+
+.auth-choice-list {
+    display: grid;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.auth-choice {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #1f2937;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.auth-choice:hover,
+.auth-choice:focus-visible {
+    border-color: #0f766e;
+    background: #f0fdfa;
+}
+
+.auth-choice-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    flex: 0 0 42px;
+    place-items: center;
+    border-radius: 50%;
+    background: #ccfbf1;
+    color: #0f766e;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.auth-choice-admin {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.auth-choice strong,
+.auth-choice small {
+    display: block;
+}
+
+.auth-choice small {
+    margin-top: 4px;
+    color: #6b7280;
+    line-height: 1.4;
+}
+
+.auth-choice-arrow {
+    margin-left: auto;
+    color: #0f766e;
+    font-size: 26px;
 }
 
 .auth-brand,
@@ -264,13 +343,195 @@ footer {
 }
 
 .management-form input:not([type="checkbox"]),
-.management-form select {
+.management-form select,
+.management-form textarea {
     width: 100%;
     padding: 12px;
     border: 1px solid #d1d5db;
     border-radius: 6px;
     background: white;
     font: inherit;
+}
+
+.management-form input[type="file"] {
+    padding: 8px;
+    background: #f9fafb;
+}
+
+.upload-help {
+    margin: 12px 0 4px;
+    color: #4b5563;
+    line-height: 1.6;
+}
+
+.driver-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin: 24px 0;
+}
+
+.driver-card {
+    display: flex;
+    gap: 18px;
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: white;
+}
+
+.driver-photo {
+    width: 88px;
+    height: 88px;
+    flex: 0 0 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e5e7eb;
+}
+
+.driver-photo-placeholder {
+    display: grid;
+    place-items: center;
+    color: #0f766e;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.driver-card-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.driver-card-content h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+}
+
+.driver-card-content p {
+    margin: 6px 0;
+    color: #4b5563;
+    overflow-wrap: anywhere;
+}
+
+.driver-card-content form {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.driver-card-content form label {
+    font-weight: bold;
+}
+
+.driver-card-content form input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+}
+
+.results-heading {
+    margin: 32px 0 10px;
+}
+
+.secondary-button,
+.danger-button {
+    padding: 11px 16px;
+    border: 1px solid #0f766e;
+    border-radius: 6px;
+    background: white;
+    color: #0f766e;
+    cursor: pointer;
+    font: inherit;
+    font-weight: bold;
+}
+
+.danger-button {
+    border-color: #b91c1c;
+    color: #b91c1c;
+}
+
+.document-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 20px 0 28px;
+}
+
+.document-card {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: white;
+}
+
+.document-card figcaption {
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.document-card img {
+    width: 100%;
+    height: 180px;
+    border-radius: 4px;
+    object-fit: contain;
+    background: #f3f4f6;
+}
+
+.review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px;
+    margin-top: 28px;
+}
+
+.reject-form {
+    display: grid;
+    gap: 10px;
+    width: min(100%, 420px);
+}
+
+.reject-form textarea {
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.booking-cancel-form {
+    margin-top: 24px;
+}
+
+.form-intro {
+    margin: -10px 0 20px;
+    color: #4b5563;
+    line-height: 1.7;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.status-pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.emergency-details {
+    max-width: 900px;
+}
+
+.emergency-details dd {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .management-form .checkbox-label {
@@ -413,6 +674,11 @@ footer {
         gap: 15px;
     }
 
+    .nav-links {
+        justify-content: center;
+        row-gap: 12px;
+    }
+
     .navbar a {
         margin: 0 6px;
     }
@@ -459,5 +725,19 @@ footer {
 
     .details-grid dd {
         padding-top: 0;
+    }
+
+    .driver-card {
+        flex-direction: column;
+    }
+
+    .driver-photo {
+        width: 72px;
+        height: 72px;
+        flex-basis: 72px;
+    }
+
+    .review-actions {
+        flex-direction: column;
     }
 }

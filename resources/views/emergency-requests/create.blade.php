@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request an ambulance | UEAS</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    <main class="management-page">
+        <a class="back-link" href="{{ route('emergency-requests.index') }}">← My requests</a>
+        <p class="tagline">EMERGENCY INTAKE</p>
+        <h1>Request an ambulance</h1>
+        <p class="form-intro">Submit an emergency request. A dispatcher will review it as soon as possible.</p>
+        @if ($errors->any())
+            <div class="validation-errors"><p>Please correct the following:</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+        @endif
+        <form class="management-form" method="POST" action="{{ route('emergency-requests.store') }}">
+            @csrf
+            <label for="caller_name">Caller name</label>
+            <input id="caller_name" name="caller_name" value="{{ old('caller_name', auth()->user()->name) }}" maxlength="120" required>
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" maxlength="30" autocomplete="tel" placeholder="+880 1XXXXXXXXX" required>
+            <label for="emergency_type">Emergency type</label>
+            <input id="emergency_type" name="emergency_type" value="{{ old('emergency_type') }}" maxlength="80" placeholder="Medical, accident, ..." required>
+            <label for="patient_count">Patient count (optional)</label>
+            <input id="patient_count" name="patient_count" type="number" min="1" max="50" value="{{ old('patient_count') }}">
+            <label for="pickup_address">Pickup address</label>
+            <textarea id="pickup_address" name="pickup_address" rows="3" maxlength="500" placeholder="Type a location name or full address" required>{{ old('pickup_address') }}</textarea>
+            <p class="upload-help">You can enter the location name without sharing your coordinates.</p>
+            <div class="form-grid">
+                <div><label for="latitude">Pickup latitude (optional)</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="{{ old('latitude') }}"></div>
+                <div><label for="longitude">Pickup longitude (optional)</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" value="{{ old('longitude') }}"></div>
+            </div>
+            <label for="destination_hospital_id">Destination hospital (optional)</label>
+            <select id="destination_hospital_id" name="destination_hospital_id">
+                <option value="">Not selected</option>
+                @foreach ($hospitals as $hospital)
+                    <option value="{{ $hospital->id }}" @selected((string) old('destination_hospital_id') === (string) $hospital->id)>{{ $hospital->name }} — {{ $hospital->address }}</option>
+                @endforeach
+            </select>
+            <label for="notes">Additional notes (optional)</label>
+            <textarea id="notes" name="notes" rows="4" maxlength="2000">{{ old('notes') }}</textarea>
+            <button class="btn" type="submit">Submit emergency request</button>
+        </form>
+    </main>
+</body>
+</html>

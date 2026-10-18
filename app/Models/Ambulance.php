@@ -5,12 +5,14 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ambulance extends Model
 {
     use HasFactory;
 
     protected $fillable = [
+        'driver_user_id',
         'vehicle_number',
         'type',
         'status',
@@ -32,5 +34,15 @@ class Ambulance extends Model
     public function hospital(): BelongsTo
     {
         return $this->belongsTo(Hospital::class);
+    }
+
+    public function driver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'driver_user_id');
+    }
+
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(AmbulanceBooking::class);
     }
 }

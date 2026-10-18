@@ -5,6 +5,8 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -22,6 +24,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
+        'address',
+        'profile_photo_path',
     ];
 
     /**
@@ -45,5 +50,30 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function emergencyRequests(): HasMany
+    {
+        return $this->hasMany(EmergencyRequest::class);
+    }
+
+    public function driverApplication(): HasOne
+    {
+        return $this->hasOne(DriverApplication::class);
+    }
+
+    public function ambulance(): HasOne
+    {
+        return $this->hasOne(Ambulance::class, 'driver_user_id');
+    }
+
+    public function driverProfileChangeRequests(): HasMany
+    {
+        return $this->hasMany(DriverProfileChangeRequest::class);
+    }
+
+    public function ambulanceBookings(): HasMany
+    {
+        return $this->hasMany(AmbulanceBooking::class, 'patient_user_id');
     }
 }

@@ -11,11 +11,54 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_homepage_keeps_only_one_login_entry_for_guest_authentication(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Log in', false)
+            ->assertDontSee('Admin login', false)
+            ->assertDontSee('Patient registration', false)
+            ->assertDontSee('Driver application', false);
+    }
+
+    public function test_authenticated_users_are_redirected_from_homepage_to_their_dashboard(): void
+    {
+        $patient = User::factory()->create(['role' => 'patient']);
+
+        $this->actingAs($patient)
+            ->get('/')
+            ->assertRedirect(route('citizen.dashboard'));
+
+        $this->get(route('citizen.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Back to home');
+    }
+
+    public function test_patient_dashboard_shows_one_profile_link_and_no_my_requests_navigation_link(): void
+    {
+        $patient = User::factory()->create(['role' => 'patient']);
+
+        $response = $this->actingAs($patient)->get(route('citizen.dashboard'));
+
+        $response->assertOk()
+            ->assertDontSee('>My requests</a>', false);
+        $this->assertSame(1, substr_count($response->getContent(), '>My profile</a>'));
+    }
+
     public function test_login_and_registration_pages_are_available_to_guests(): void
     {
-        $this->get(route('login'))->assertOk();
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Patient', false)
+            ->assertSee('Ambulance driver', false)
+            ->assertSee('Admin', false);
         $this->get(route('admin.login'))->assertOk();
-        $this->get(route('register'))->assertOk();
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('Patient account', false)
+            ->assertSee('Ambulance driver', false);
+        $this->get(route('register.patient'))->assertOk();
+        $this->get(route('login', ['type' => 'driver']))->assertSee('Log in as ambulance driver');
     }
 
     public function test_admin_login_accepts_admin_credentials_and_redirects_to_admin_dashboard(): void
@@ -51,11 +94,12 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_registration_creates_a_hashed_citizen_account_and_logs_in(): void
+    public function test_registration_creates_a_hashed_patient_account_and_logs_in(): void
     {
-        $response = $this->post(route('register'), [
+        $response = $this->post(route('register.patient'), [
             'name' => 'New Citizen',
             'email' => 'citizen@example.com',
+            'phone' => '01712345678',
             'password' => 'safe-password-123',
             'password_confirmation' => 'safe-password-123',
             'role' => 'admin',
@@ -63,11 +107,44 @@ class AuthenticationTest extends TestCase
 
         $user = User::where('email', 'citizen@example.com')->firstOrFail();
 
-        $this->assertSame('citizen', $user->role);
+        $this->assertSame('patient', $user->role);
         $this->assertTrue(Hash::check('safe-password-123', $user->password));
         $this->assertNotSame('safe-password-123', $user->password);
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('citizen.dashboard'));
+    }
+
+    public function test_patient_and_driver_login_choices_only_allow_the_matching_role(): void
+    {
+        $patient = User::factory()->create([
+            'role' => 'patient',
+            'password' => 'patient-password-123',
+        ]);
+        $driver = User::factory()->create([
+            'role' => 'driver',
+            'password' => 'driver-password-123',
+        ]);
+
+        $this->post(route('login'), [
+            'account_type' => 'driver',
+            'email' => $patient->email,
+            'password' => 'patient-password-123',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $this->post(route('login'), [
+            'account_type' => 'patient',
+            'email' => $driver->email,
+            'password' => 'driver-password-123',
+        ])->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $this->post(route('login'), [
+            'account_type' => 'driver',
+            'email' => $driver->email,
+            'password' => 'driver-password-123',
+        ])->assertRedirect(route('driver.dashboard'));
+        $this->assertAuthenticatedAs($driver);
     }
 
     public function test_invalid_login_returns_a_validation_error(): void
@@ -79,6 +156,7 @@ class AuthenticationTest extends TestCase
 
         $this->from(route('login'))
             ->post(route('login'), [
+                'account_type' => 'patient',
                 'email' => 'citizen@example.com',
                 'password' => 'wrong-password',
             ])
