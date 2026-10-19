@@ -1,20 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Log in | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body class="auth-page">
-    <main class="auth-card {{ $accountType ? '' : 'auth-choice-card' }}">
+@extends('layouts.app')
+
+@section('title')
+Log in | UEAS
+@endsection
+
+@section('body-class', 'auth-page')
+
+@section('content')
+<main class="auth-card {{ $accountType ? '' : 'auth-choice-card' }}">
         <a class="auth-brand" href="/">UEAS</a>
         @if ($accountType)
             <h1>Log in as {{ $accountType === 'patient' ? 'patient' : 'ambulance driver' }}</h1>
             <p class="auth-intro">Enter the email and password for your {{ $accountType }} account.</p>
-            @if (session('status'))
-                <p class="status-message">{{ session('status') }}</p>
-            @endif
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
@@ -65,5 +62,4 @@
 
         <p class="auth-switch">Don't have an account? <a href="{{ route('register') }}">Create account</a></p>
     </main>
-</body>
-</html>
+@endsection

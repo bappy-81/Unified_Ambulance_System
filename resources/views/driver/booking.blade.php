@@ -1,16 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Review booking #{{ $booking->id }} | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Review booking #{{ $booking->id }} | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ route('driver.bookings.index') }}">← Booking requests</a>
-        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
-        @if ($errors->any())<div class="validation-errors"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <div class="page-heading"><div><p class="tagline">PATIENT BOOKING REQUEST</p><h1>Booking #{{ $booking->id }}</h1></div><span class="status-badge status-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span></div>
         <dl class="details-grid">
             <dt>Patient</dt><dd>{{ $booking->patient->name }}</dd><dt>Contact</dt><dd><a href="tel:{{ $booking->patient->phone }}">{{ $booking->patient->phone }}</a></dd>
@@ -31,5 +27,4 @@
             @endif
         @endif
     </main>
-</body>
-</html>
+@endsection

@@ -21,6 +21,20 @@ class AuthenticationTest extends TestCase
             ->assertDontSee('Driver application', false);
     }
 
+    public function test_guest_homepage_shows_landing_sections_and_existing_account_routes(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Every Second')
+            ->assertSee('Find an ambulance')
+            ->assertSee('Built around the people in care.')
+            ->assertSee('A simple start to connected care.')
+            ->assertSee('Care starts with a connection.')
+            ->assertSee(route('marketplace.index'), false)
+            ->assertSee(route('register.patient'), false)
+            ->assertSee('Ambulance ready to respond', false);
+    }
+
     public function test_authenticated_users_are_redirected_from_homepage_to_their_dashboard(): void
     {
         $patient = User::factory()->create(['role' => 'patient']);
@@ -34,15 +48,48 @@ class AuthenticationTest extends TestCase
             ->assertDontSee('Back to home');
     }
 
-    public function test_patient_dashboard_shows_one_profile_link_and_no_my_requests_navigation_link(): void
+    public function test_patient_dashboard_shows_role_navigation_and_one_profile_link(): void
     {
         $patient = User::factory()->create(['role' => 'patient']);
 
         $response = $this->actingAs($patient)->get(route('citizen.dashboard'));
 
         $response->assertOk()
-            ->assertDontSee('>My requests</a>', false);
+            ->assertSee('>My requests</a>', false)
+            ->assertSee('>Find an ambulance</a>', false)
+            ->assertDontSee('>Reports</a>', false)
+            ->assertSee('class="app-footer"', false);
         $this->assertSame(1, substr_count($response->getContent(), '>My profile</a>'));
+    }
+
+    public function test_shared_navigation_shows_only_links_for_the_authenticated_role(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('>Reports</a>', false)
+            ->assertSee('>Hospitals</a>', false)
+            ->assertSee('>Dispatch queue</a>', false)
+            ->assertDontSee('>My bookings</a>', false);
+
+        $dispatcher = User::factory()->create(['role' => 'dispatcher']);
+        $this->actingAs($dispatcher)
+            ->get(route('dispatch.dashboard'))
+            ->assertOk()
+            ->assertSee('>Dispatch queue</a>', false)
+            ->assertDontSee('>Hospitals</a>', false)
+            ->assertDontSee('>Reports</a>', false);
+    }
+
+    public function test_shared_guest_navigation_and_flash_components_render_on_login_pages(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('class="app-nav-toggle"', false)
+            ->assertSee('id="app-navigation"', false)
+            ->assertSee('href="'.route('register.patient').'"', false)
+            ->assertSee('class="app-footer"', false);
     }
 
     public function test_login_and_registration_pages_are_available_to_guests(): void

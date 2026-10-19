@@ -1,16 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Booking #{{ $booking->id }} | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Booking #{{ $booking->id }} | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ route('bookings.index') }}">← My bookings</a>
-        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
-        @if ($errors->any())<div class="validation-errors"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <div class="page-heading"><div><p class="tagline">DRIVER CONFIRMATION</p><h1>Booking #{{ $booking->id }}</h1></div><span class="status-badge status-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span></div>
         <p class="form-intro">{{ $booking->status === 'pending' ? 'Waiting for the driver to accept or reject your request.' : 'Booking status: '.ucfirst($booking->status) }}</p>
         <dl class="details-grid">
@@ -25,11 +21,10 @@
             <dt>Requested</dt><dd>{{ $booking->created_at->format('F j, Y H:i') }}</dd>
         </dl>
         @if (in_array($booking->status, ['pending', 'accepted'], true))
-            <form class="booking-cancel-form" method="POST" action="{{ route('bookings.cancel', $booking) }}" onsubmit="return confirm('Cancel this booking?')">
+            <form class="booking-cancel-form" method="POST" action="{{ route('bookings.cancel', $booking) }}" data-confirm="Cancel this booking?">
                 @csrf
                 <button class="danger-button" type="submit">Cancel booking</button>
             </form>
         @endif
     </main>
-</body>
-</html>
+@endsection

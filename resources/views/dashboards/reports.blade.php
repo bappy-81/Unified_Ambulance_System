@@ -1,24 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Emergency reports | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <a class="workspace-brand" href="{{ route('admin.dashboard') }}">UEAS</a>
-        <div class="workspace-nav">
-            <a href="{{ route('notifications.index') }}">Notifications</a>
-            <a href="{{ route('admin.dashboard') }}">Admin dashboard</a>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="link-button" type="submit">Log out</button></form>
-        </div>
-    </nav>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Emergency reports | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <p class="tagline">OPERATIONS ANALYTICS</p>
         <h1>Emergency reports</h1>
-        @if ($errors->any())<div class="validation-errors"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <form method="GET" action="{{ route('admin.reports') }}" class="report-filters">
             <label>From date <input type="date" name="date_from" value="{{ $dateFrom }}" required></label>
             <label>To date <input type="date" name="date_to" value="{{ $dateTo }}" required></label>
@@ -77,5 +66,4 @@
             </table></div>
         </section>
     </main>
-</body>
-</html>
+@endsection

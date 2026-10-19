@@ -1,16 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My bookings | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+My bookings | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ route('dashboard') }}">← Dashboard</a>
         <div class="page-heading"><div><p class="tagline">AMBULANCE SERVICE</p><h1>My bookings</h1></div><a class="btn" href="{{ route('marketplace.index') }}">Find an ambulance</a></div>
-        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
         <div class="table-scroll"><table class="management-table">
             <thead><tr><th>Booking</th><th>Driver</th><th>Ambulance</th><th>Pickup</th><th>Requested</th><th>Status</th><th></th></tr></thead>
             <tbody>
@@ -29,5 +26,4 @@
         </table></div>
         {{ $bookings->links() }}
     </main>
-</body>
-</html>
+@endsection

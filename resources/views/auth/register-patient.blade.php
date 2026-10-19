@@ -1,13 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patient registration | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body class="auth-page">
-    <main class="auth-card">
+@extends('layouts.app')
+
+@section('title')
+Patient registration | UEAS
+@endsection
+
+@section('body-class', 'auth-page')
+
+@section('content')
+<main class="auth-card">
         <a class="auth-brand" href="/">UEAS</a>
         <h1>Create a patient account</h1>
         <p class="auth-intro">Register with your contact details and start using the service.</p>
@@ -48,5 +48,4 @@
         <p class="auth-switch">Wrong account type? <a href="{{ route('register') }}">Choose again</a></p>
         <p class="auth-switch">Already registered? <a href="{{ route('login', ['type' => 'patient']) }}">Log in</a></p>
     </main>
-</body>
-</html>
+@endsection

@@ -1,17 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dispatch request #{{ $emergencyRequest->id }} | UEAS</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Dispatch request #{{ $emergencyRequest->id }} | UEAS
+@endsection
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+@endpush
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ route('dispatch.emergency-requests.index') }}">← Dispatch queue</a>
-        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
-        @if ($errors->any())<div class="validation-errors"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <div class="page-heading">
             <div><p class="tagline">DISPATCH REQUEST</p><h1>Emergency request #{{ $emergencyRequest->id }}</h1></div>
             <span class="status-badge status-{{ $emergencyRequest->status }}">{{ ucfirst($emergencyRequest->status) }}</span>
@@ -66,12 +65,12 @@
                 </form>
             </section>
             @if ($activeAssignment)
-                <form method="POST" action="{{ route('dispatch.assignments.cancel', $activeAssignment) }}" class="review-actions">
+                <form method="POST" action="{{ route('dispatch.assignments.cancel', $activeAssignment) }}" class="review-actions" data-confirm="Cancel this assignment and return the request to pending?">
                     @csrf
                     <button class="danger-button" type="submit">Cancel assignment and return request to pending</button>
                 </form>
             @endif
-            <form method="POST" action="{{ route('dispatch.emergency-requests.cancel', $emergencyRequest) }}" class="review-actions">
+            <form method="POST" action="{{ route('dispatch.emergency-requests.cancel', $emergencyRequest) }}" class="review-actions" data-confirm="Cancel this emergency request?">
                 @csrf
                 <button class="danger-button" type="submit">Cancel emergency request</button>
             </form>
@@ -162,5 +161,4 @@
             window.addEventListener('pagehide', () => window.clearInterval(locationPolling), { once: true });
         @endif
     </script>
-</body>
-</html>
+@endsection

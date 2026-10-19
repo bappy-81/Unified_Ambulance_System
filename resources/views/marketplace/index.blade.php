@@ -1,17 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Find an ambulance | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <a class="workspace-brand" href="{{ route('dashboard') }}">UEAS</a>
-        <div class="workspace-nav"><a href="{{ route('bookings.index') }}">My bookings</a><a href="{{ route('dashboard') }}">Dashboard</a></div>
-    </nav>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Find an ambulance | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ route('dashboard') }}">← Dashboard</a>
         <p class="tagline">PATIENT AMBULANCE SEARCH</p>
         <h1>Available ambulances near you</h1>
@@ -26,9 +20,6 @@
             <button class="secondary-button" type="button" id="use-location">Use my current location</button>
             <button class="btn" type="submit">Search available ambulances</button>
         </form>
-        @if ($errors->any())
-            <div class="validation-errors"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
-        @endif
         @isset($ambulances)
             <h2 class="results-heading">Available drivers ({{ $ambulances->count() }})</h2>
             <div class="driver-cards">
@@ -84,5 +75,4 @@
             );
         });
     </script>
-</body>
-</html>
+@endsection

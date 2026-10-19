@@ -1,21 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patient dashboard | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <a class="workspace-brand" href="{{ route('dashboard') }}">UEAS</a>
-        <div class="workspace-nav">
-            <a href="{{ route('notifications.index') }}">Notifications ({{ auth()->user()->unreadNotifications()->count() }})</a>
-            <a href="{{ route('profile.show') }}">My profile</a>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="link-button" type="submit">Log out</button></form>
-        </div>
-    </nav>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Patient dashboard | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <p class="tagline">YOUR EMERGENCY REQUESTS</p>
         <h1>Patient dashboard</h1>
         <div class="management-actions">
@@ -64,5 +54,4 @@
             {{ $emergencyRequests->links() }}
         </section>
     </main>
-</body>
-</html>
+@endsection

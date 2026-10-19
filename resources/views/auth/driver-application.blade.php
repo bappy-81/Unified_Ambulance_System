@@ -1,19 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Driver application | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body class="auth-page">
-    <main class="auth-card auth-card-wide">
+@extends('layouts.app')
+
+@section('title')
+Driver application | UEAS
+@endsection
+
+@section('body-class', 'auth-page')
+
+@section('content')
+<main class="auth-card auth-card-wide">
         <a class="auth-brand" href="/">UEAS</a>
         <h1>Apply as an ambulance driver</h1>
         <p class="auth-intro">An administrator will review your details and documents before creating your driver account.</p>
-        @if ($errors->any())
-            <div class="validation-errors"><p>Please correct the following:</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
-        @endif
         <form class="management-form" method="POST" action="{{ route('driver-application.store') }}" enctype="multipart/form-data">
             @csrf
             <label for="name">Full name</label>
@@ -53,5 +50,4 @@
         </form>
         <p class="auth-switch">Already approved? <a href="{{ route('login') }}">Log in</a></p>
     </main>
-</body>
-</html>
+@endsection

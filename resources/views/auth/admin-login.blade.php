@@ -1,19 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin login | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body class="auth-page">
-    <main class="auth-card">
+@extends('layouts.app')
+
+@section('title')
+Admin login | UEAS
+@endsection
+
+@section('body-class', 'auth-page')
+
+@section('content')
+<main class="auth-card">
         <a class="auth-brand" href="/">UEAS</a>
         <h1>Admin login</h1>
         <p class="auth-intro">Sign in with an administrator account.</p>
-        @if (session('status'))
-            <p class="status-message">{{ session('status') }}</p>
-        @endif
 
         <form method="POST" action="{{ route('admin.login') }}">
             @csrf
@@ -41,5 +38,4 @@
         <p class="auth-switch">Not an admin? <a href="{{ route('login') }}">Choose another login</a></p>
         <p class="auth-switch">Don't have an account? <a href="{{ route('register') }}">Create account</a></p>
     </main>
-</body>
-</html>
+@endsection
