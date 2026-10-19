@@ -6,6 +6,7 @@ use App\Models\Ambulance;
 use App\Models\User;
 use Database\Seeders\DemoDriverSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RuntimeException;
 use Tests\TestCase;
 
 class DemoDriverSeederTest extends TestCase
@@ -41,5 +42,19 @@ class DemoDriverSeederTest extends TestCase
             ->assertSee('TEST Driver 01')
             ->assertSee('TEST-AMB-01')
             ->assertSee('driver-photo-placeholder');
+    }
+
+    public function test_demo_driver_seeder_refuses_to_run_in_production(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+
+        try {
+            (new DemoDriverSeeder)->run();
+            $this->fail('Demo drivers must not be seeded in production.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('local or testing', $exception->getMessage());
+        } finally {
+            $this->app->detectEnvironment(fn () => 'testing');
+        }
     }
 }

@@ -102,6 +102,12 @@ Database notifications are available at `/notifications`. Patients receive notif
 
 Role-specific dashboards are available at `/admin/dashboard`, `/dispatch/dashboard`, `/operator/dashboard`, and `/citizen/dashboard`. The admin dashboard shows operational totals, a seven-day request summary, and paginated recent requests. Dispatchers can filter their request queue by emergency type and date and see available ambulances and active assignments. Operators only see their own active trips; patients only see their own requests and unread notifications. Admin reports at `/admin/reports` aggregate request status, daily counts, hospital assignments, and ambulance assignment counts for a validated date range of up to 366 days.
 
+## Local test accounts and security checks
+
+`php artisan db:seed` does not create a login account. To create synthetic accounts for local testing, set a unique `DEMO_ACCOUNTS_PASSWORD` of at least 16 characters in your untracked `.env`, then run `php artisan db:seed --class=DemoAccountsSeeder`. The seeder is restricted to `local` and `testing`, creates only reserved `.test` email addresses, and provisions admin, dispatcher, operator, hospital staff, and two patient accounts. These accounts share the configured demo-only password; never configure it or run this seeder in production. Do not put real patient information in demo data.
+
+Run `php artisan test` to verify authentication and role access, request ownership, dispatch and status transitions, location validation and privacy, notifications, dashboards, reports, and demo-account seeding safeguards.
+
 ## Dispatch and trip assignment
 
 Dispatchers review pending emergency requests at `/dispatch/emergency-requests`, then assign an available active ambulance and an operator account. Assignments are retained as history; dispatchers can reassign or cancel an assignment before the trip starts, or cancel a pending/assigned request. Operators see only their own assigned trips at `/operator/dashboard` and can advance statuses in order: `assigned` → `accepted` → `en_route` → `arrived` → `transporting` → `completed`. Status changes and assignment updates are transactional and recorded in the database; completing or cancelling an assignment releases the ambulance.
