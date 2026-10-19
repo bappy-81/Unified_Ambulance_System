@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class EmergencyRequest extends Model
 {
@@ -41,5 +42,15 @@ class EmergencyRequest extends Model
     public function destinationHospital(): BelongsTo
     {
         return $this->belongsTo(Hospital::class, 'destination_hospital_id');
+    }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(AmbulanceAssignment::class);
+    }
+
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(EmergencyRequestStatusHistory::class);
     }
 }

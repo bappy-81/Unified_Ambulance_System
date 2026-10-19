@@ -10,6 +10,13 @@
     <nav class="navbar">
         <a class="workspace-brand" href="{{ route('dashboard') }}">UEAS</a>
         <div class="workspace-nav">
+            @php($unreadNotificationCount = auth()->user()->unreadNotifications()->count())
+            <a href="{{ route('notifications.index') }}">
+                Notifications
+                @if ($unreadNotificationCount)
+                    ({{ $unreadNotificationCount }})
+                @endif
+            </a>
             @if (in_array(auth()->user()->role, ['patient', 'citizen', 'driver'], true))
                 <a href="{{ route('profile.show') }}">My profile</a>
             @endif

@@ -132,6 +132,12 @@ class ProfileController extends Controller
                 ]);
             }
 
+            if ($lockedAmbulance->assignments()->whereNull('released_at')->exists()) {
+                throw ValidationException::withMessages([
+                    'verification' => 'Finish the active emergency dispatch before submitting verification updates.',
+                ]);
+            }
+
             $changes = array_filter([
                 ...collect($documentFields)
                     ->filter(fn ($column, $field) => $request->hasFile($field))
