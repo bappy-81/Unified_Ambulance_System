@@ -76,4 +76,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(AmbulanceBooking::class, 'patient_user_id');
     }
+
+    public function operatorAssignments(): HasMany
+    {
+        return $this->hasMany(AmbulanceAssignment::class, 'operator_id');
+    }
 }

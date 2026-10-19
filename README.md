@@ -89,3 +89,15 @@ Verified drivers set their availability and current coordinates at `/driver/dash
 For local marketplace testing, run `php artisan db:seed --class=DemoDriverSeeder` to add ten clearly labelled demo drivers and available ambulances around BAUST in Saidpur. The seeder is safe to rerun and uses reserved `.test` email addresses and placeholder phone numbers; these are not real drivers or contact details.
 
 Patients and verified drivers can view and edit their name, email, mobile number, and address from **My profile** in their dashboard. Driver replacement documents and ambulance registration details are submitted as an admin-reviewed request; existing verified information remains in use until approval. Admins review these at `/admin/driver-profile-updates`.
+
+## Maps and trip location sharing
+
+Patients can enter pickup coordinates manually, select a point on the emergency request map, or optionally use browser geolocation. Address-only requests remain supported if location permission is denied. During an accepted trip, the assigned operator can explicitly start location sharing; the browser sends validated coordinates to an authenticated, rate-limited endpoint about every 15 seconds. The request owner and dispatchers can view the latest shared point on the map; this periodic polling is not real-time tracking. Location updates stop when sharing is stopped or the assignment ends. Maps use Leaflet and the OpenStreetMap public tile service with attribution; avoid bulk tile downloads or prefetching and follow the tile usage policy at https://operations.osmfoundation.org/policies/tiles/.
+
+## Emergency notifications
+
+Database notifications are available at `/notifications`. Patients receive notifications when an emergency request is submitted, an ambulance is assigned, the trip status changes, or dispatch cancels the request/assignment. Notification access and mark-as-read actions are scoped to the signed-in user. If notification storage fails, the error is logged and the emergency request or trip update remains saved; no SMS or email is sent.
+
+## Dispatch and trip assignment
+
+Dispatchers review pending emergency requests at `/dispatch/emergency-requests`, then assign an available active ambulance and an operator account. Assignments are retained as history; dispatchers can reassign or cancel an assignment before the trip starts, or cancel a pending/assigned request. Operators see only their own assigned trips at `/operator/dashboard` and can advance statuses in order: `assigned` → `accepted` → `en_route` → `arrived` → `transporting` → `completed`. Status changes and assignment updates are transactional and recorded in the database; completing or cancelling an assignment releases the ambulance.

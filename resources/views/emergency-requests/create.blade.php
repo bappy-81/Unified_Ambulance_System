@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Request an ambulance | UEAS</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
@@ -32,6 +33,12 @@
                 <div><label for="latitude">Pickup latitude (optional)</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="{{ old('latitude') }}"></div>
                 <div><label for="longitude">Pickup longitude (optional)</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" value="{{ old('longitude') }}"></div>
             </div>
+            <div class="location-actions">
+                <button class="secondary-button" id="use-current-location" type="button">Use my current location</button>
+                <span id="location-message" class="form-intro" role="status">Location permission is optional. You can enter an address without sharing coordinates.</span>
+            </div>
+            <div id="pickup-map" class="location-map" role="region" aria-label="Choose pickup location on map"></div>
+            <p class="upload-help">Click the map to set pickup coordinates. If location permission is denied, use the map or address fields instead.</p>
             <label for="destination_hospital_id">Destination hospital (optional)</label>
             <select id="destination_hospital_id" name="destination_hospital_id">
                 <option value="">Not selected</option>
@@ -44,5 +51,65 @@
             <button class="btn" type="submit">Submit emergency request</button>
         </form>
     </main>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const latitudeInput = document.getElementById('latitude');
+        const longitudeInput = document.getElementById('longitude');
+        const locationMessage = document.getElementById('location-message');
+        const currentLatitude = Number(latitudeInput.value);
+        const currentLongitude = Number(longitudeInput.value);
+        const hasPickupCoordinates = latitudeInput.value !== '' && longitudeInput.value !== ''
+            && Number.isFinite(currentLatitude) && Number.isFinite(currentLongitude);
+        const pickupMap = L.map('pickup-map').setView(
+            hasPickupCoordinates ? [currentLatitude, currentLongitude] : [25.75, 88.9],
+            hasPickupCoordinates ? 14 : 7
+        );
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+        }).addTo(pickupMap);
+
+        let pickupMarker = hasPickupCoordinates
+            ? L.marker([currentLatitude, currentLongitude]).addTo(pickupMap)
+            : null;
+
+        function setPickupLocation(latitude, longitude) {
+            const point = [latitude, longitude];
+            latitudeInput.value = latitude.toFixed(7);
+            longitudeInput.value = longitude.toFixed(7);
+
+            if (pickupMarker) {
+                pickupMarker.setLatLng(point);
+            } else {
+                pickupMarker = L.marker(point).addTo(pickupMap);
+            }
+
+            pickupMap.setView(point, Math.max(pickupMap.getZoom(), 14));
+        }
+
+        pickupMap.on('click', (event) => {
+            setPickupLocation(event.latlng.lat, event.latlng.lng);
+            locationMessage.textContent = 'Pickup coordinates selected on the map.';
+        });
+
+        document.getElementById('use-current-location').addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                locationMessage.textContent = 'Location is not supported by this browser. Select a map point or enter an address.';
+                return;
+            }
+
+            locationMessage.textContent = 'Waiting for location permission…';
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    setPickupLocation(position.coords.latitude, position.coords.longitude);
+                    locationMessage.textContent = 'Current coordinates added. You can adjust the marker on the map.';
+                },
+                () => {
+                    locationMessage.textContent = 'Location was unavailable or permission was denied. Select a map point or enter an address.';
+                },
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+            );
+        });
+    </script>
 </body>
 </html>

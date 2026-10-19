@@ -668,6 +668,78 @@ footer {
     line-height: 1.8;
 }
 
+.location-map {
+    width: 100%;
+    min-height: 360px;
+    margin: 16px 0;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #f3f4f6;
+    z-index: 0;
+}
+
+.location-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.location-actions .form-intro {
+    flex: 1 1 260px;
+    margin: 0;
+}
+
+.management-section {
+    margin: 28px 0;
+}
+
+.management-section h2 {
+    margin-bottom: 12px;
+}
+
+.notification-list {
+    display: grid;
+    gap: 12px;
+}
+
+.notification-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 18px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.notification-card.is-unread {
+    border-left: 4px solid #0f766e;
+}
+
+.notification-card p {
+    margin: 0 0 8px;
+}
+
+.notification-time {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.notification-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.notification-actions a,
+.notification-actions button {
+    color: #0f766e;
+}
+
 @media (max-width: 700px) {
     .navbar {
         flex-direction: column;
@@ -738,6 +810,11 @@ footer {
     }
 
     .review-actions {
+        flex-direction: column;
+    }
+
+    .notification-card {
+        align-items: flex-start;
         flex-direction: column;
     }
 }
