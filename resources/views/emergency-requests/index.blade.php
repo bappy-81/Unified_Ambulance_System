@@ -1,20 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $reviewQueue ? 'Emergency request review' : 'My emergency requests' }} | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <a class="workspace-brand" href="{{ route('dashboard') }}">UEAS</a>
-        <div class="workspace-nav">
-            <span>{{ auth()->user()->name }} · {{ str_replace('_', ' ', ucfirst(auth()->user()->role)) }}</span>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="link-button" type="submit">Log out</button></form>
-        </div>
-    </nav>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+{{ $reviewQueue ? 'Emergency request review' : 'My emergency requests' }} | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <div class="page-heading">
             <div>
                 <p class="tagline">{{ $reviewQueue ? 'DISPATCH REVIEW' : 'CITIZEN TRACKING' }}</p>
@@ -24,7 +15,6 @@
                 <a class="btn" href="{{ route('emergency-requests.create') }}">New emergency request</a>
             @endunless
         </div>
-        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
         <div class="table-scroll">
             <table class="management-table">
                 <thead><tr><th>Request</th><th>Submitted</th><th>Emergency</th><th>Pickup address</th><th>Destination</th><th>Status</th><th>Details</th></tr></thead>
@@ -47,5 +37,4 @@
         </div>
         {{ $emergencyRequests->links() }}
     </main>
-</body>
-</html>
+@endsection

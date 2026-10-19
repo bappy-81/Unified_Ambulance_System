@@ -45,4 +45,9 @@ class Ambulance extends Model
     {
         return $this->hasMany(AmbulanceBooking::class);
     }
+
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(AmbulanceAssignment::class);
+    }
 }

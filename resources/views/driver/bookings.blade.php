@@ -1,16 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Driver bookings | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Driver bookings | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ route('driver.dashboard') }}">← Driver dashboard</a>
         <h1>Booking requests</h1>
-        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
         <div class="table-scroll"><table class="management-table">
             <thead><tr><th>Booking</th><th>Patient</th><th>Mobile</th><th>Pickup</th><th>Requested</th><th>Status</th><th></th></tr></thead>
             <tbody>
@@ -28,5 +25,4 @@
         </table></div>
         {{ $bookings->links() }}
     </main>
-</body>
-</html>
+@endsection

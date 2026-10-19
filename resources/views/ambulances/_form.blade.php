@@ -1,9 +1,6 @@
 <form class="management-form" method="POST" action="{{ $ambulance->exists ? route('admin.ambulances.update', $ambulance) : route('admin.ambulances.store') }}">
     @csrf
     @if ($ambulance->exists) @method('PUT') @endif
-    @if ($errors->any())
-        <div class="validation-errors"><p>Please correct the following:</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
-    @endif
     <label for="vehicle_number">Vehicle number</label>
     <input id="vehicle_number" name="vehicle_number" value="{{ old('vehicle_number', $ambulance->vehicle_number) }}" maxlength="50" required>
     <label for="type">Type</label>

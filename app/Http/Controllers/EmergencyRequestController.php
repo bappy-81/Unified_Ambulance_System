@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EmergencyRequest;
 use App\Models\Hospital;
+use App\Services\EmergencyStatusNotifier;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -35,7 +36,7 @@ class EmergencyRequestController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, EmergencyStatusNotifier $notifier): RedirectResponse
     {
         $validated = $request->validate([
             'caller_name' => ['required', 'string', 'max:120'],
@@ -70,6 +71,11 @@ class EmergencyRequestController extends Controller
             ...$validated,
             'status' => 'pending',
         ]);
+        $notifier->send(
+            $request->user(),
+            $emergencyRequest,
+            'Your emergency request has been submitted and is waiting for dispatch review.',
+        );
 
         return redirect()
             ->route('emergency-requests.show', $emergencyRequest)
@@ -85,9 +91,13 @@ class EmergencyRequestController extends Controller
             404
         );
 
-        $emergencyRequest->load('destinationHospital');
+        $emergencyRequest->load([
+            'destinationHospital',
+            'assignments' => fn ($query) => $query->whereNull('released_at')->latest('assigned_at'),
+        ]);
+        $activeAssignment = $emergencyRequest->assignments->first();
 
-        return view('emergency-requests.show', compact('emergencyRequest'));
+        return view('emergency-requests.show', compact('emergencyRequest', 'activeAssignment'));
     }
 
     public function reviewIndex(): View
