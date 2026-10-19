@@ -1,113 +1,161 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Unified Emergency Ambulance System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A web-based ambulance coordination platform for submitting emergency requests, managing ambulance availability, assigning operators, and following trip progress.
 
-## About Laravel
+> **Emergency notice:** UEAS is a coordination and demonstration platform. If someone is in immediate danger, contact your local emergency services directly. Do not use this application as a replacement for emergency dispatch services.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Ambulance used on the UEAS homepage](public/images/ambulance-hero.png)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Highlights
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Emergency requests:** Patients can submit and track requests, provide a pickup address, and optionally select map coordinates.
+- **Ambulance marketplace:** Search for available verified driver-operated ambulances by pickup location and submit a booking.
+- **Dispatch and assignment:** Dispatchers review the request queue, assign or reassign available ambulances and operators, and review assignment history.
+- **Trip workflow:** Operators manage only their own assigned trips and advance requests through validated status transitions.
+- **Location sharing:** Operators can explicitly share their location during an active trip. Authorized dispatchers and the request owner can see updates; location refresh uses periodic polling, not real-time streaming.
+- **Hospital and vehicle administration:** Administrators manage hospitals, ambulances, driver applications, and driver verification updates.
+- **Role-specific workspaces:** Dashboards and links are tailored for administrators, dispatchers, operators, drivers, hospital staff, and patients.
+- **Reports and notifications:** Admin reports aggregate request activity; database notifications keep relevant users informed of emergency request changes.
+- **Responsive interface:** Shared navigation, feedback messages, and responsive layouts support desktop and mobile screens.
 
-## Learning Laravel
+## Technology
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- PHP 8.2+
+- Laravel 12
+- MySQL or SQLite
+- Blade templates, CSS, and browser JavaScript
+- Leaflet with OpenStreetMap tiles for maps
+- Vite and npm for the configured frontend asset build
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Getting started
 
-## Laravel Sponsors
+### Requirements
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- PHP 8.2 or later and Composer
+- Node.js and npm
+- A supported Laravel database, such as MySQL or SQLite
 
-### Premium Partners
+### Install
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+From the project directory:
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-
-## UEAS authentication and roles
-
-Run `php artisan migrate` to add the `role` column to users. Public patient registration does not allow users to choose privileged roles; driver accounts require administrator approval. Passwords are hashed by Laravel, and login uses session authentication.
-
-Available roles are `admin`, `dispatcher`, `operator`, `driver`, `hospital_staff`, `patient`, and the legacy `citizen` role. Admins can sign in at `/admin/login`. Their protected workspaces are `/admin/dashboard`, `/dispatch/dashboard`, `/operator/dashboard`, `/driver/dashboard`, `/hospital/dashboard`, and `/citizen/dashboard`.
-
-To promote a user to administrator, use Laravel Tinker from a trusted local environment:
-
-```php
-$user = App\Models\User::where('email', 'admin@example.com')->firstOrFail();
-$user->role = 'admin';
-$user->save();
+```bash
+composer install
 ```
 
-## Hospital and ambulance management
+Create your local environment file and application key:
 
-Admins can manage hospitals and ambulances from the admin dashboard or directly at `/admin/hospitals` and `/admin/ambulances`. Hospital and ambulance records can be edited or deactivated; ambulance records are not hard-deleted, preserving their identifiers and hospital association for historical references. Vehicle numbers are unique, and ambulance coordinates and statuses are validated.
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Emergency requests
+On Windows PowerShell, use:
 
-Authenticated patients (and legacy citizen accounts) can submit and track their own requests at `/emergency-requests`. Requests are created with `pending` status, and only the submitting user can view their request history. Admins and dispatchers can review the request queue at `/dispatch/emergency-requests`. Optional destination hospitals must be active.
+```powershell
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-## Patient and ambulance driver accounts
+Configure the database in `.env` before migrating. For MySQL, set `DB_CONNECTION=mysql`, the database name, host, port, username, and password. For SQLite, set `DB_CONNECTION=sqlite` and configure `DB_DATABASE` to point to a writable SQLite database file.
 
-Patient accounts register immediately with their name, email, and mobile number at `/register`. Drivers apply at `/driver/apply` with their contact, ambulance, and five verification images. Uploaded documents are stored on the private local disk; only admins can review them at `/admin/driver-applications`. Approval creates the driver account and ambulance; pending or rejected applicants cannot log in as drivers.
+Run migrations and install/build frontend dependencies:
 
-Verified drivers set their availability and current coordinates at `/driver/dashboard`. Patients search `/marketplace` by pickup coordinates; every available verified ambulance is listed nearest first. A booking starts as `pending`, and the driver accepts or rejects it from `/driver/bookings`. Acceptance reserves the ambulance; patient cancellation releases it. No payment processing is included.
+```bash
+php artisan migrate
+npm install
+npm run build
+```
 
-For local marketplace testing, run `php artisan db:seed --class=DemoDriverSeeder` to add ten clearly labelled demo drivers and available ambulances around BAUST in Saidpur. The seeder is safe to rerun and uses reserved `.test` email addresses and placeholder phone numbers; these are not real drivers or contact details.
+Start the local Laravel server:
 
-Patients and verified drivers can view and edit their name, email, mobile number, and address from **My profile** in their dashboard. Driver replacement documents and ambulance registration details are submitted as an admin-reviewed request; existing verified information remains in use until approval. Admins review these at `/admin/driver-profile-updates`.
+```bash
+php artisan serve
+```
 
-## Maps and trip location sharing
+Open the URL printed by Artisan, usually `http://127.0.0.1:8000`.
 
-Patients can enter pickup coordinates manually, select a point on the emergency request map, or optionally use browser geolocation. Address-only requests remain supported if location permission is denied. During an accepted trip, the assigned operator can explicitly start location sharing; the browser sends validated coordinates to an authenticated, rate-limited endpoint about every 15 seconds. The request owner and dispatchers can view the latest shared point on the map; this periodic polling is not real-time tracking. Location updates stop when sharing is stopped or the assignment ends. Maps use Leaflet and the OpenStreetMap public tile service with attribution; avoid bulk tile downloads or prefetching and follow the tile usage policy at https://operations.osmfoundation.org/policies/tiles/.
+During frontend development, `npm run dev` starts Vite. The application also serves its shared UI stylesheet and JavaScript from `public/css/app.css` and `public/js/app.js`.
 
-## Emergency notifications
+## Roles and workspaces
 
-Database notifications are available at `/notifications`. Patients receive notifications when an emergency request is submitted, an ambulance is assigned, the trip status changes, or dispatch cancels the request/assignment. Notification access and mark-as-read actions are scoped to the signed-in user. If notification storage fails, the error is logged and the emergency request or trip update remains saved; no SMS or email is sent.
+| Role | Main workspace | Responsibilities |
+| --- | --- | --- |
+| Administrator | `/admin/dashboard` | Manage hospitals, ambulances, driver applications, reports, and dispatch operations |
+| Dispatcher | `/dispatch/dashboard` | Filter the request queue, inspect requests, and assign ambulances and operators |
+| Operator | `/operator/dashboard` | View assigned trips, update trip status, and share location during an active trip |
+| Driver | `/driver/dashboard` | Manage availability, bookings, and profile verification requests |
+| Hospital staff | `/hospital/dashboard` | Access the hospital workspace |
+| Patient | `/citizen/dashboard` | Submit and track personal emergency requests, find ambulances, and manage bookings |
 
-## Dashboards and reports
+Patients can register at `/register`. Driver accounts are created only after an administrator reviews and approves an application submitted at `/driver/apply`. Administrative access is not available through public registration.
 
-Role-specific dashboards are available at `/admin/dashboard`, `/dispatch/dashboard`, `/operator/dashboard`, and `/citizen/dashboard`. The admin dashboard shows operational totals, a seven-day request summary, and paginated recent requests. Dispatchers can filter their request queue by emergency type and date and see available ambulances and active assignments. Operators only see their own active trips; patients only see their own requests and unread notifications. Admin reports at `/admin/reports` aggregate request status, daily counts, hospital assignments, and ambulance assignment counts for a validated date range of up to 366 days.
+## Emergency dispatch workflow
 
-## Local test accounts and security checks
+The dispatcher assigns an active, available ambulance and an operator to an eligible request. The assignment and request updates are transactional and recorded in history. Operators can advance an assigned trip through:
 
-`php artisan db:seed` does not create a login account. To create synthetic accounts for local testing, set a unique `DEMO_ACCOUNTS_PASSWORD` of at least 16 characters in your untracked `.env`, then run `php artisan db:seed --class=DemoAccountsSeeder`. The seeder is restricted to `local` and `testing`, creates only reserved `.test` email addresses, and provisions admin, dispatcher, operator, hospital staff, and two patient accounts. These accounts share the configured demo-only password; never configure it or run this seeder in production. Do not put real patient information in demo data.
+```text
+assigned → accepted → en_route → arrived → transporting → completed
+```
 
-Run `php artisan test` to verify authentication and role access, request ownership, dispatch and status transitions, location validation and privacy, notifications, dashboards, reports, and demo-account seeding safeguards.
+The server validates each transition and verifies that the operator owns the assignment. Completing or cancelling an assignment releases the ambulance. Dispatchers can review the queue at `/dispatch/emergency-requests`.
 
-## Dispatch and trip assignment
+## Maps and location privacy
 
-Dispatchers review pending emergency requests at `/dispatch/emergency-requests`, then assign an available active ambulance and an operator account. Assignments are retained as history; dispatchers can reassign or cancel an assignment before the trip starts, or cancel a pending/assigned request. Operators see only their own assigned trips at `/operator/dashboard` and can advance statuses in order: `assigned` → `accepted` → `en_route` → `arrived` → `transporting` → `completed`. Status changes and assignment updates are transactional and recorded in the database; completing or cancelling an assignment releases the ambulance.
+Patients can enter an address without sharing coordinates, choose a pickup point on the map, or optionally allow browser geolocation. Coordinate values are validated by the server.
+
+An operator must explicitly start location sharing during an active trip. Updates are authenticated, ownership-checked, and rate-limited. The request owner and dispatchers can access the latest location for the relevant assignment; this is periodic polling, not real-time tracking.
+
+Maps use Leaflet and the OpenStreetMap public tile service with attribution. Follow the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/); do not bulk-download or prefetch tiles.
+
+## Local demo data
+
+The default command `php artisan db:seed` does **not** create a login account. Never use real patient information in test or demo environments.
+
+To create synthetic accounts for local testing:
+
+1. Set a unique password of at least 16 characters in the untracked `.env` file:
+
+   ```dotenv
+   DEMO_ACCOUNTS_PASSWORD=use-a-unique-local-demo-password
+   ```
+
+2. Run the seeder:
+
+   ```bash
+   php artisan db:seed --class=DemoAccountsSeeder
+   ```
+
+This creates reserved `.test` email accounts for an administrator, dispatcher, operator, hospital staff, and two patients. All six accounts use the configured demo-only password. The seeder only runs in `local` or `testing`; do not configure this password or run demo seeders in production.
+
+For marketplace-only local testing, `php artisan db:seed --class=DemoDriverSeeder` creates clearly labelled synthetic drivers and ambulances around BAUST in Saidpur. It is also restricted to `local` and `testing`.
+
+## Tests
+
+The PHPUnit feature suite covers authentication and role access, request ownership, dispatch assignment and status transitions, location validation and privacy, notifications, dashboards, reporting, and demo seeder safeguards.
+
+```bash
+php artisan test
+```
+
+## Security and operational notes
+
+- Protected routes enforce authentication and role access on the server; hiding a navigation link does not grant or revoke permissions.
+- User-submitted content is validated and rendered with Blade escaping.
+- Passwords are hashed, and role changes are not accepted from public registration or profile forms.
+- Assignment, ownership, and status transition checks are enforced server-side.
+- Keep `.env` out of version control. Use unique production secrets, set `APP_DEBUG=false`, and configure production storage, database backups, logging, and HTTPS before deployment.
+- Database notifications are not SMS or email delivery. No payment processing is included.
+
+## Project layout
+
+```text
+app/                    Controllers, middleware, models, and services
+database/migrations/    Database schema
+database/seeders/       Safe default and local demo seeders
+public/css/             Shared application stylesheet
+public/js/              Shared navigation and confirmation behavior
+resources/views/        Blade pages and shared layouts
+routes/web.php          Web routes and role-protected route groups
+tests/Feature/          Authentication and workflow tests
+```
