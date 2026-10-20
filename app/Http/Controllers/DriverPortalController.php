@@ -46,6 +46,12 @@ class DriverPortalController extends Controller
                 ->where('driver_user_id', $request->user()->id)
                 ->firstOrFail();
 
+            if ($ambulance->assignments()->whereNull('released_at')->exists()) {
+                throw ValidationException::withMessages([
+                    'status' => 'Your ambulance is reserved for an active emergency dispatch.',
+                ]);
+            }
+
             $this->ensureNoPendingVerificationUpdate($request->user()->id);
 
             if ($validated['status'] === 'available' && $ambulance->bookings()->where('status', 'accepted')->exists()) {

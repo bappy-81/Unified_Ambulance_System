@@ -3,11 +3,13 @@
 use App\Http\Controllers\AmbulanceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\DispatchController;
 use App\Http\Controllers\DriverApplicationController;
 use App\Http\Controllers\DriverPortalController;
 use App\Http\Controllers\EmergencyRequestController;
 use App\Http\Controllers\HospitalController;
 use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +56,9 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
 
     Route::get('/dashboard', function () {
         $dashboardRoutes = [
@@ -78,6 +83,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:patient,citizen')->group(function () {
         Route::resource('emergency-requests', EmergencyRequestController::class)
             ->only(['index', 'create', 'store', 'show']);
+        Route::get('/emergency-requests/{emergencyRequest}/ambulance-location', [DispatchController::class, 'requestLocation'])
+            ->middleware('throttle:120,1')
+            ->name('emergency-requests.location');
 
         Route::get('/marketplace', [MarketplaceController::class, 'index'])->name('marketplace.index');
         Route::post('/marketplace/ambulances/{ambulance}/book', [MarketplaceController::class, 'storeBooking'])
@@ -89,10 +97,19 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:admin,dispatcher')->group(function () {
-        Route::get('/dispatch/emergency-requests', [EmergencyRequestController::class, 'reviewIndex'])
+        Route::get('/dispatch/emergency-requests', [DispatchController::class, 'index'])
             ->name('dispatch.emergency-requests.index');
-        Route::get('/dispatch/emergency-requests/{emergencyRequest}', [EmergencyRequestController::class, 'show'])
+        Route::get('/dispatch/emergency-requests/{emergencyRequest}', [DispatchController::class, 'show'])
             ->name('dispatch.emergency-requests.show');
+        Route::post('/dispatch/emergency-requests/{emergencyRequest}/assign', [DispatchController::class, 'assign'])
+            ->name('dispatch.emergency-requests.assign');
+        Route::post('/dispatch/emergency-requests/{emergencyRequest}/cancel', [DispatchController::class, 'cancelRequest'])
+            ->name('dispatch.emergency-requests.cancel');
+        Route::post('/dispatch/assignments/{assignment}/cancel', [DispatchController::class, 'cancelAssignment'])
+            ->name('dispatch.assignments.cancel');
+        Route::get('/dispatch/assignments/{assignment}/location', [DispatchController::class, 'assignmentLocation'])
+            ->middleware('throttle:120,1')
+            ->name('dispatch.assignments.location');
     });
 
     Route::get('/drivers/{driver}/photo', [DriverApplicationController::class, 'profilePhoto'])
@@ -153,10 +170,16 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('operator')->name('operator.')->middleware('role:admin,operator')->group(function () {
-        Route::view('/dashboard', 'workspace', [
-            'title' => 'Operator Dashboard',
-            'description' => 'Manage assigned ambulance jobs and trip updates.',
-        ])->name('dashboard');
+        Route::get('/dashboard', [DispatchController::class, 'operatorIndex'])->name('dashboard');
+        Route::get('/assignments/{assignment}', [DispatchController::class, 'operatorShow'])
+            ->middleware('role:operator')
+            ->name('assignments.show');
+        Route::post('/assignments/{assignment}/status', [DispatchController::class, 'updateStatus'])
+            ->middleware('role:operator')
+            ->name('assignments.status');
+        Route::post('/assignments/{assignment}/location', [DispatchController::class, 'updateLocation'])
+            ->middleware(['role:operator', 'throttle:30,1'])
+            ->name('assignments.location');
     });
 
     Route::prefix('hospital')->name('hospital.')->middleware('role:admin,hospital_staff')->group(function () {

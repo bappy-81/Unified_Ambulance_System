@@ -6,7 +6,9 @@ use App\Models\Ambulance;
 use App\Models\Hospital;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AmbulanceController extends Controller
@@ -78,15 +80,32 @@ class AmbulanceController extends Controller
         ]);
 
         $validated['is_active'] = $request->boolean('is_active');
-        $ambulance->update($validated);
+        DB::transaction(function () use ($ambulance, $validated): void {
+            $lockedAmbulance = Ambulance::query()->lockForUpdate()->findOrFail($ambulance->id);
+            $this->ensureNoActiveDispatchAssignment($lockedAmbulance);
+            $lockedAmbulance->update($validated);
+        });
 
         return redirect()->route('admin.ambulances.show', $ambulance)->with('status', 'Ambulance updated.');
     }
 
     public function destroy(Ambulance $ambulance): RedirectResponse
     {
-        $ambulance->update(['is_active' => false]);
+        DB::transaction(function () use ($ambulance): void {
+            $lockedAmbulance = Ambulance::query()->lockForUpdate()->findOrFail($ambulance->id);
+            $this->ensureNoActiveDispatchAssignment($lockedAmbulance);
+            $lockedAmbulance->update(['is_active' => false]);
+        });
 
         return redirect()->route('admin.ambulances.index')->with('status', 'Ambulance deactivated.');
+    }
+
+    private function ensureNoActiveDispatchAssignment(Ambulance $ambulance): void
+    {
+        if ($ambulance->assignments()->whereNull('released_at')->exists()) {
+            throw ValidationException::withMessages([
+                'ambulance' => 'This ambulance cannot be changed while it has an active dispatch assignment.',
+            ]);
+        }
     }
 }
