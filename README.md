@@ -1,10 +1,8 @@
-# Unified Emergency Ambulance System
+# Unified Emergency Ambulance System-UEAS
 
 A web-based ambulance coordination platform for submitting emergency requests, managing ambulance availability, assigning operators, and following trip progress.
 
 > **Emergency notice:** UEAS is a coordination and demonstration platform. If someone is in immediate danger, contact your local emergency services directly. Do not use this application as a replacement for emergency dispatch services.
-
-![Ambulance used on the UEAS homepage](public/images/ambulance-hero.png)
 
 ## Highlights
 
