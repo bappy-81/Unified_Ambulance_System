@@ -109,6 +109,8 @@ class MarketplaceController extends Controller
                                 (float) $ambulance->latitude,
                                 (float) $ambulance->longitude,
                             );
+                            $ambulance->has_fresh_live_location = $ambulance->location_updated_at !== null
+                                && $ambulance->location_updated_at->gte(now()->subSeconds(60));
 
                             return $ambulance;
                         })
@@ -391,11 +393,22 @@ class MarketplaceController extends Controller
         string $districtId,
         string $upazilaId
     ): int {
+        if ($first->has_fresh_live_location !== $second->has_fresh_live_location) {
+            return $first->has_fresh_live_location ? -1 : 1;
+        }
+
+        if ($first->has_fresh_live_location) {
+            return ($first->distance_km <=> $second->distance_km)
+                ?: ($this->locationPriority($first, $districtId, $upazilaId)
+                    <=> $this->locationPriority($second, $districtId, $upazilaId))
+                ?: strcmp($first->vehicle_number, $second->vehicle_number);
+        }
+
         $firstPriority = $this->locationPriority($first, $districtId, $upazilaId);
         $secondPriority = $this->locationPriority($second, $districtId, $upazilaId);
 
         return ($firstPriority <=> $secondPriority)
-            ?: ($first->distance_km <=> $second->distance_km);
+            ?: strcmp($first->vehicle_number, $second->vehicle_number);
     }
 
     private function searchRules(BangladeshGeography $geography, array $input): array

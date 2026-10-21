@@ -385,6 +385,16 @@ footer {
     margin: 20px 0 28px;
 }
 
+.driver-live-location-toggle {
+    margin: 0 0 12px;
+}
+
+.driver-live-location-map {
+    height: 260px;
+    min-height: 260px;
+    margin: 0 0 20px;
+}
+
 .management-form label {
     margin-top: 8px;
     font-weight: bold;

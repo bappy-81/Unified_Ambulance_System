@@ -145,6 +145,9 @@ class AmbulanceMarketplaceTest extends TestCase
             ->assertSee('aria-expanded="false"', false)
             ->assertSee('id="ambulance-search-map"', false)
             ->assertSee('id="ambulance-search-map" class="location-map ambulance-search-map" role="region" aria-label="Map of pickup, destination, and available ambulances" hidden', false)
+            ->assertSee('Show live location')
+            ->assertSee('id="show-driver-location-', false)
+            ->assertSee('class="location-map driver-live-location-map"', false)
             ->assertSee('data-selected-id="56"', false)
             ->assertSee('BAUST main gate')
             ->assertSee('Saidpur General Hospital');
@@ -214,6 +217,75 @@ class AmbulanceMarketplaceTest extends TestCase
                 $drivers['Same District']->name,
                 $drivers['Nearby District']->name,
                 $drivers['Far District']->name,
+            ]);
+    }
+
+    public function test_search_sorts_fresh_live_locations_by_pickup_distance_then_falls_back_to_service_area(): void
+    {
+        $this->fakeGeocoder();
+        $patient = User::factory()->create(['role' => 'patient']);
+        $drivers = collect([
+            'Live nearest other district' => [
+                'district' => '47',
+                'upazila' => '423',
+                'latitude' => '25.771',
+                'longitude' => '88.891',
+                'updated_at' => now(),
+            ],
+            'Live farther pickup upazila' => [
+                'district' => '56',
+                'upazila' => '422',
+                'latitude' => '26.5',
+                'longitude' => '90',
+                'updated_at' => now(),
+            ],
+            'Untracked pickup upazila' => [
+                'district' => '56',
+                'upazila' => '422',
+                'latitude' => '25.771',
+                'longitude' => '88.891',
+                'updated_at' => null,
+            ],
+            'Untracked same district' => [
+                'district' => '56',
+                'upazila' => '421',
+                'latitude' => '25.771',
+                'longitude' => '88.891',
+                'updated_at' => null,
+            ],
+            'Untracked other district' => [
+                'district' => '47',
+                'upazila' => '423',
+                'latitude' => '25.771',
+                'longitude' => '88.891',
+                'updated_at' => now()->subSeconds(61),
+            ],
+        ])->map(function (array $location, string $name): User {
+            $driver = User::factory()->create(['name' => $name, 'role' => 'driver']);
+            Ambulance::create([
+                'driver_user_id' => $driver->id,
+                'vehicle_number' => str_replace(' ', '-', strtoupper($name)),
+                'type' => AmbulanceType::BasicLifeSupport->value,
+                'primary_district_id' => $location['district'],
+                'primary_upazila_id' => $location['upazila'],
+                'status' => 'available',
+                'latitude' => $location['latitude'],
+                'longitude' => $location['longitude'],
+                'location_updated_at' => $location['updated_at'],
+            ]);
+
+            return $driver;
+        });
+
+        $this->actingAs($patient)
+            ->post(route('marketplace.search'), $this->validLocationInput())
+            ->assertOk()
+            ->assertSeeInOrder([
+                $drivers['Live nearest other district']->name,
+                $drivers['Live farther pickup upazila']->name,
+                $drivers['Untracked pickup upazila']->name,
+                $drivers['Untracked same district']->name,
+                $drivers['Untracked other district']->name,
             ]);
     }
 

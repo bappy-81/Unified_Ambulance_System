@@ -61,6 +61,23 @@ Find an ambulance | UEAS
                             <h2>{{ $ambulance->driver->name }}</h2>
                             <p>{{ $ambulance->type }} ambulance · {{ $ambulance->vehicle_number }}</p>
                             <p>Service area: {{ $ambulance->primary_service_area }}</p>
+                            <button
+                                class="secondary-button driver-live-location-toggle"
+                                id="show-driver-location-{{ $ambulance->id }}"
+                                type="button"
+                                aria-expanded="false"
+                                aria-controls="driver-live-location-{{ $ambulance->id }}"
+                                data-location-url="{{ route('marketplace.ambulances.location', $ambulance) }}"
+                                data-driver-label="{{ $ambulance->driver->name }} · {{ $ambulance->vehicle_number }}"
+                            >Show live location</button>
+                            <p class="field-error driver-live-location-status" id="driver-live-location-status-{{ $ambulance->id }}" role="status" aria-live="polite" hidden></p>
+                            <div
+                                id="driver-live-location-{{ $ambulance->id }}"
+                                class="location-map driver-live-location-map"
+                                role="region"
+                                aria-label="Live location of {{ $ambulance->driver->name }}"
+                                hidden
+                            ></div>
                             <p>Driver contact details will be shared after the driver accepts your request.</p>
                             @if ($ambulance->hospital)<p>Based at {{ $ambulance->hospital->name }}</p>@endif
                             <form method="POST" action="{{ route('marketplace.book', $ambulance) }}">
@@ -229,6 +246,99 @@ Find an ambulance | UEAS
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         <p id="search-map-error" class="field-error" role="alert" hidden>Map could not be loaded. Please try again later.</p>
         <script>
+            const driverLocationButtons = document.querySelectorAll('.driver-live-location-toggle');
+            const driverLocationMaps = new Map();
+            const driverLocationTimers = new Map();
+
+            async function updateDriverLocation(button, mapState) {
+                const status = document.getElementById(
+                    `driver-live-location-status-${button.id.replace('show-driver-location-', '')}`
+                );
+
+                try {
+                    const response = await fetch(button.dataset.locationUrl, {
+                        headers: { Accept: 'application/json' },
+                        credentials: 'same-origin'
+                    });
+                    const location = await response.json();
+
+                    if (!response.ok || !location.available) {
+                        mapState.marker?.remove();
+                        mapState.marker = null;
+                        status.textContent = location.message || 'This driver is not currently sharing a live location.';
+                        status.hidden = false;
+                        return;
+                    }
+
+                    const point = [location.latitude, location.longitude];
+                    if (mapState.marker) {
+                        mapState.marker.setLatLng(point);
+                    } else {
+                        mapState.marker = L.marker(point)
+                            .addTo(mapState.map)
+                            .bindPopup(button.dataset.driverLabel)
+                            .openPopup();
+                    }
+                    mapState.map.setView(point, 15);
+                    status.hidden = true;
+                } catch (error) {
+                    status.textContent = 'Could not load this driver’s live location. Please try again.';
+                    status.hidden = false;
+                    console.error('Could not refresh a driver live location.', error);
+                }
+            }
+
+            driverLocationButtons.forEach((button) => {
+                button.addEventListener('click', function () {
+                    const ambulanceId = button.id.replace('show-driver-location-', '');
+                    const mapContainer = document.getElementById(`driver-live-location-${ambulanceId}`);
+                    const status = document.getElementById(`driver-live-location-status-${ambulanceId}`);
+                    const isExpanded = button.getAttribute('aria-expanded') === 'true';
+
+                    if (isExpanded) {
+                        mapContainer.hidden = true;
+                        button.setAttribute('aria-expanded', 'false');
+                        button.textContent = 'Show live location';
+                        clearInterval(driverLocationTimers.get(ambulanceId));
+                        driverLocationTimers.delete(ambulanceId);
+                        return;
+                    }
+
+                    if (!window.L) {
+                        status.textContent = 'Map could not be loaded. Please try again later.';
+                        status.hidden = false;
+                        return;
+                    }
+
+                    mapContainer.hidden = false;
+                    button.setAttribute('aria-expanded', 'true');
+                    button.textContent = 'Hide live location';
+
+                    let mapState = driverLocationMaps.get(ambulanceId);
+                    if (!mapState) {
+                        mapState = {
+                            map: L.map(mapContainer).setView([23.8103, 90.4125], 7),
+                            marker: null
+                        };
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                            maxZoom: 19,
+                            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+                        }).addTo(mapState.map);
+                        driverLocationMaps.set(ambulanceId, mapState);
+                    } else {
+                        mapState.map.invalidateSize();
+                    }
+
+                    status.textContent = 'Loading live location...';
+                    status.hidden = false;
+                    updateDriverLocation(button, mapState);
+                    driverLocationTimers.set(
+                        ambulanceId,
+                        setInterval(() => updateDriverLocation(button, mapState), 10000)
+                    );
+                });
+            });
+
             const mapToggle = document.getElementById('show-search-map');
             const mapContainer = document.getElementById('ambulance-search-map');
             const mapError = document.getElementById('search-map-error');
