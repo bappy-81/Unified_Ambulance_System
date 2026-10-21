@@ -84,6 +84,37 @@
                 let lastLocationSentAt = 0;
                 let latestPosition = null;
                 let shutdownStarted = false;
+                let screenWakeLock = null;
+                let screenWakeLockRequest = null;
+
+                async function keepScreenAwake() {
+                    if (
+                        !navigator.wakeLock
+                        || document.visibilityState !== 'visible'
+                        || screenWakeLock
+                        || screenWakeLockRequest
+                    ) {
+                        return;
+                    }
+
+                    screenWakeLockRequest = navigator.wakeLock.request('screen')
+                        .then((wakeLock) => {
+                            screenWakeLock = wakeLock;
+                            wakeLock.addEventListener('release', function () {
+                                if (screenWakeLock === wakeLock) {
+                                    screenWakeLock = null;
+                                }
+                            });
+                        })
+                        .catch((error) => {
+                            console.warn('Could not keep the screen awake during location sharing.', error);
+                        })
+                        .finally(() => {
+                            screenWakeLockRequest = null;
+                        });
+
+                    await screenWakeLockRequest;
+                }
 
                 function stopLocationWatch() {
                     if (locationWatchId !== null && navigator.geolocation) {
@@ -93,6 +124,13 @@
                     if (locationHeartbeatId !== null) {
                         clearInterval(locationHeartbeatId);
                         locationHeartbeatId = null;
+                    }
+                    if (screenWakeLock) {
+                        const wakeLock = screenWakeLock;
+                        screenWakeLock = null;
+                        wakeLock.release().catch((error) => {
+                            console.warn('Could not release the screen wake lock.', error);
+                        });
                     }
                 }
 
@@ -171,6 +209,7 @@
                         turnAvailabilityOff('This browser does not support location sharing. Your ambulance is being set to unavailable.');
                         return;
                     }
+                    keepScreenAwake();
                     if (sharingStatus) {
                         sharingStatus.textContent = 'Waiting for your device location...';
                     }
@@ -188,6 +227,27 @@
                         }
                     }, 15000);
                 }
+
+                document.addEventListener('visibilitychange', function () {
+                    if (document.visibilityState !== 'visible' || currentStatus !== 'available') {
+                        return;
+                    }
+
+                    keepScreenAwake();
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(
+                            function (position) {
+                                latestPosition = position;
+                                lastLocationSentAt = 0;
+                                shareLocation(position);
+                            },
+                            function (error) {
+                                console.warn('Could not refresh driver location after returning to the browser.', error);
+                            },
+                            { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+                        );
+                    }
+                });
 
                 if (availabilityForm) {
                     availabilitySelect.addEventListener('change', function () {

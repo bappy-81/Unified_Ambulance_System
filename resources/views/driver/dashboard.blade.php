@@ -18,7 +18,7 @@ Driver dashboard | UEAS
         </dl>
         @unless ($verificationUpdatePending)
         <h2>Update availability and location</h2>
-        <p class="form-intro">When you choose Available, your browser will ask for location permission. Keep this page open to share live updates; choosing Unavailable stops sharing and removes your current coordinates.</p>
+        <p class="form-intro availability-help">Keep your browser or mobile open to share live updates.</p>
         <form class="management-form" id="availability-form" method="POST" action="{{ route('driver.availability.update') }}">
             @csrf
             <label for="status">Availability</label>

@@ -71,6 +71,8 @@ class ProfileManagementTest extends TestCase
         $this->actingAs($driver)
             ->get(route('driver.dashboard'))
             ->assertOk()
+            ->assertSee('Keep your browser or mobile open to share live updates.')
+            ->assertDontSee('Keep this page open to share live updates')
             ->assertSee('availability-indicator--available');
 
         $this->actingAs($driver)

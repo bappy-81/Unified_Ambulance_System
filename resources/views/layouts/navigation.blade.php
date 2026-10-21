@@ -13,10 +13,16 @@
                 @php($navigationRole = auth()->user()->role)
                 <a href="{{ route('dashboard') }}">Dashboard</a>
                 @if ($navigationRole === 'admin')
-                    <a href="{{ route('admin.reports') }}">Reports</a>
-                    <a href="{{ route('admin.hospitals.index') }}">Hospitals</a>
+                    <span class="app-nav-section">Operations</span>
+                    <a href="{{ route('dispatch.emergency-requests.index') }}">Dispatch queue @if ($adminActionCounts['requests'])<span class="nav-count" aria-label="{{ $adminActionCounts['requests'] }} pending">{{ $adminActionCounts['requests'] }}</span>@endif</a>
+                    <span class="app-nav-section">Verification</span>
+                    <a href="{{ route('admin.driver-applications.index') }}">Driver applications @if ($adminActionCounts['applications'])<span class="nav-count" aria-label="{{ $adminActionCounts['applications'] }} pending">{{ $adminActionCounts['applications'] }}</span>@endif</a>
+                    <a href="{{ route('admin.driver-profile-updates.index') }}">Profile updates @if ($adminActionCounts['profile_updates'])<span class="nav-count" aria-label="{{ $adminActionCounts['profile_updates'] }} pending">{{ $adminActionCounts['profile_updates'] }}</span>@endif</a>
+                    <span class="app-nav-section">Fleet</span>
                     <a href="{{ route('admin.ambulances.index') }}">Ambulances</a>
-                    <a href="{{ route('dispatch.emergency-requests.index') }}">Dispatch queue</a>
+                    <a href="{{ route('admin.hospitals.index') }}">Hospitals</a>
+                    <span class="app-nav-section">Analytics</span>
+                    <a href="{{ route('admin.reports') }}">Reports</a>
                 @elseif ($navigationRole === 'dispatcher')
                     <a href="{{ route('dispatch.emergency-requests.index') }}">Dispatch queue</a>
                 @elseif (in_array($navigationRole, ['patient', 'citizen'], true))
@@ -34,10 +40,6 @@
                     Notifications
                     <span id="notification-unread-count">{{ $unreadNotificationCount ? '('.$unreadNotificationCount.')' : '' }}</span>
                 </a>
-                @if ($navigationRole === 'admin')
-                    <a href="{{ route('admin.driver-applications.index') }}">Driver applications</a>
-                    <a href="{{ route('admin.driver-profile-updates.index') }}">Profile updates</a>
-                @endif
                 <span class="app-nav-user">{{ auth()->user()->name }}</span>
                 <form method="POST" action="{{ route('logout') }}" data-confirm="Are you sure you want to log out?">
                     @csrf

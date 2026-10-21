@@ -20,6 +20,21 @@ Emergency reports | UEAS
             <article><span>Cancelled</span><strong>{{ number_format($cancelledRequests) }}</strong></article>
         </div>
         <section class="management-section">
+            <h2>Daily request trend</h2>
+            @php($dailyRequestMaximum = max($dateRows->max('count'), 1))
+            <div class="request-chart-scroll">
+                <div class="request-chart request-chart-wide" role="img" aria-label="Daily emergency request counts for the selected reporting period">
+                    @foreach ($dateRows as $day)
+                        <div class="request-chart-day" title="{{ $day['date'] }}: {{ $day['count'] }} requests">
+                            <span>{{ number_format($day['count']) }}</span>
+                            <div class="request-chart-track"><div class="request-chart-bar" style="height: {{ $day['count'] ? max(8, (int) round($day['count'] / $dailyRequestMaximum * 100)) : 0 }}%"></div></div>
+                            <time datetime="{{ $day['date'] }}">{{ \Illuminate\Support\Carbon::parse($day['date'])->format('M j') }}</time>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+        <section class="management-section">
             <h2>Requests by status</h2>
             <div class="table-scroll"><table class="management-table">
                 <thead><tr><th>Status</th><th>Requests</th></tr></thead>
