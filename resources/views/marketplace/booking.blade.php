@@ -14,6 +14,8 @@ Booking #{{ $booking->id }} | UEAS
             <dt>Ambulance</dt><dd>{{ $booking->ambulance->vehicle_number }} · {{ $booking->ambulance->type }}</dd>
             @if ($booking->status === 'accepted')
                 <dt>Driver contact</dt><dd><a href="tel:{{ $booking->ambulance->driver->phone }}">{{ $booking->ambulance->driver->phone }}</a></dd>
+            @elseif ($booking->status === 'pending')
+                <dt>Driver contact</dt><dd>Shared after the driver accepts your request</dd>
             @endif
             <dt>Your contact number</dt><dd><a href="tel:{{ $booking->contact_phone }}">{{ $booking->contact_phone }}</a></dd>
             <dt>Pickup</dt><dd>{{ $booking->pickup_address }}, {{ $booking->pickup_upazila }}, {{ $booking->pickup_district }}</dd>

@@ -6,8 +6,10 @@ use App\Enums\AmbulanceType;
 use App\Exceptions\LocationLookupException;
 use App\Models\Ambulance;
 use App\Models\AmbulanceBooking;
+use App\Services\AmbulanceBookingNotifier;
 use App\Services\BangladeshGeography;
 use App\Services\LocationGeocoder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +39,9 @@ class MarketplaceController extends Controller
         ];
         $input = $request->isMethod('POST') ? $request->all() : [];
         $hasSearchInput = $request->isMethod('POST');
+        if ($hasSearchInput) {
+            $request->session()->forget('marketplace.live_location_ids');
+        }
         $ambulances = null;
         $otherAmbulances = collect();
         $locations = [];
@@ -114,7 +119,6 @@ class MarketplaceController extends Controller
                             $validated['pickup_upazila_id']
                         ))
                         ->values();
-
                     $ambulances = $availableAmbulances
                         ->where('type', $validated['ambulance_type'])
                         ->values();
@@ -124,13 +128,50 @@ class MarketplaceController extends Controller
                             ->where('type', '!=', $validated['ambulance_type'])
                             ->values();
                     }
+                    $displayedAmbulances = $ambulances->isEmpty() ? $otherAmbulances : $ambulances;
+                    $request->session()->put(
+                        'marketplace.live_location_ids',
+                        $displayedAmbulances->pluck('id')->all()
+                    );
                 }
             }
         }
 
+        foreach ($ambulances ?? collect() as $ambulance) {
+            $district = $ambulance->primary_district_id
+                ? $geography->district((string) $ambulance->primary_district_id)
+                : null;
+            $upazila = $ambulance->primary_upazila_id
+                ? $geography->upazila((string) $ambulance->primary_upazila_id)
+                : null;
+            $ambulance->primary_service_area = $district && $upazila
+                ? $upazila['name'].', '.$district['name']
+                : 'Area not provided';
+        }
+        foreach ($otherAmbulances as $ambulance) {
+            $district = $ambulance->primary_district_id
+                ? $geography->district((string) $ambulance->primary_district_id)
+                : null;
+            $upazila = $ambulance->primary_upazila_id
+                ? $geography->upazila((string) $ambulance->primary_upazila_id)
+                : null;
+            $ambulance->primary_service_area = $district && $upazila
+                ? $upazila['name'].', '.$district['name']
+                : 'Area not provided';
+        }
+        $displayedAmbulances = $ambulances !== null && $ambulances->isEmpty()
+            ? $otherAmbulances
+            : ($ambulances ?? collect());
+        $liveLocationAmbulances = $displayedAmbulances->map(fn (Ambulance $ambulance): array => [
+            'id' => $ambulance->id,
+            'label' => $ambulance->driver->name.' · '.$ambulance->vehicle_number,
+            'url' => route('marketplace.ambulances.location', $ambulance),
+        ])->values();
+
         $view = view('marketplace.index', [
             'ambulances' => $ambulances,
             'otherAmbulances' => $otherAmbulances,
+            'liveLocationAmbulances' => $liveLocationAmbulances,
             'pickup' => $pickup,
             'locations' => $locations,
             'districts' => $geography->districts(),
@@ -146,7 +187,8 @@ class MarketplaceController extends Controller
         Request $request,
         Ambulance $ambulance,
         BangladeshGeography $geography,
-        LocationGeocoder $geocoder
+        LocationGeocoder $geocoder,
+        AmbulanceBookingNotifier $notifier
     ): RedirectResponse {
         $validator = Validator::make($request->all(), [
             ...$this->searchRules($geography, $request->all()),
@@ -233,8 +275,46 @@ class MarketplaceController extends Controller
             ]);
         });
 
+        $booking->load('ambulance.driver');
+        $notifier->send(
+            $booking->ambulance->driver,
+            $booking,
+            'A patient has requested your ambulance. Review the booking to respond.'
+        );
+
         return redirect()->route('bookings.show', $booking)
             ->with('success', 'Booking request sent. It will be confirmed when the driver accepts.');
+    }
+
+    public function liveLocation(Request $request, Ambulance $ambulance): JsonResponse
+    {
+        $searchedAmbulanceIds = $request->session()->get('marketplace.live_location_ids', []);
+        abort_unless(
+            is_array($searchedAmbulanceIds)
+            && in_array($ambulance->id, array_map('intval', $searchedAmbulanceIds), true),
+            404
+        );
+
+        if (
+            ! $ambulance->is_active
+            || $ambulance->status !== 'available'
+            || $ambulance->latitude === null
+            || $ambulance->longitude === null
+            || $ambulance->location_updated_at === null
+            || $ambulance->location_updated_at->lt(now()->subSeconds(60))
+        ) {
+            return response()->json([
+                'available' => false,
+                'message' => 'The driver is no longer sharing a live location.',
+            ], 409);
+        }
+
+        return response()->json([
+            'available' => true,
+            'latitude' => (float) $ambulance->latitude,
+            'longitude' => (float) $ambulance->longitude,
+            'updated_at' => $ambulance->location_updated_at->toIso8601String(),
+        ]);
     }
 
     public function bookings(Request $request): View

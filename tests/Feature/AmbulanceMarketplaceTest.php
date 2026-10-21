@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\User;
+use App\Notifications\AmbulanceBookingNotification;
 use App\Services\BangladeshGeography;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
@@ -400,7 +401,8 @@ class AmbulanceMarketplaceTest extends TestCase
             ]))
             ->assertOk()
             ->assertSeeInOrder(['First Driver', 'Second Driver'])
-            ->assertSee('km from pickup')
+            ->assertSee('Service area:')
+            ->assertDontSee('km from pickup')
             ->assertSee('name="contact_phone"', false)
             ->assertSee('value="01712345678"', false);
 
@@ -479,6 +481,128 @@ class AmbulanceMarketplaceTest extends TestCase
             'id' => $ambulance->id,
             'status' => 'booked',
         ]);
+    }
+
+    public function test_booking_contacts_are_private_until_acceptance_and_notifications_go_to_both_parties(): void
+    {
+        $this->fakeGeocoder();
+        $patient = User::factory()->create(['role' => 'patient', 'phone' => '01711112222']);
+        $driver = User::factory()->create(['role' => 'driver', 'phone' => '01822223333']);
+        $ambulance = Ambulance::create([
+            'driver_user_id' => $driver->id,
+            'vehicle_number' => 'PRIVACY-1001',
+            'type' => AmbulanceType::BasicLifeSupport->value,
+            'status' => 'available',
+            'latitude' => '25.77',
+            'longitude' => '88.89',
+            'location_updated_at' => now(),
+        ]);
+
+        $this->actingAs($patient)
+            ->post(route('marketplace.search'), $this->validLocationInput())
+            ->assertOk()
+            ->assertDontSee($driver->phone);
+
+        $this->post(route('marketplace.book', $ambulance), $this->validBookingInput())
+            ->assertRedirect(route('bookings.show', 1));
+        $booking = $patient->ambulanceBookings()->firstOrFail();
+
+        $driverNotification = $driver->notifications()->firstOrFail();
+        $this->assertSame(AmbulanceBookingNotification::class, $driverNotification->type);
+        $this->assertSame('pending', $driverNotification->data['status']);
+        $this->assertSame(route('driver.bookings.show', $booking), $driverNotification->data['url']);
+
+        $this->get(route('bookings.show', $booking))
+            ->assertOk()
+            ->assertSee('Shared after the driver accepts')
+            ->assertDontSee($driver->phone);
+
+        $this->actingAs($driver)
+            ->get(route('driver.bookings.show', $booking))
+            ->assertOk()
+            ->assertSee('Shared after you accept the booking')
+            ->assertDontSee($booking->contact_phone);
+
+        $this->post(route('driver.bookings.respond', $booking), ['decision' => 'accepted'])
+            ->assertRedirect(route('driver.bookings.show', $booking));
+
+        $patientNotification = $patient->notifications()->firstOrFail();
+        $this->assertSame(AmbulanceBookingNotification::class, $patientNotification->type);
+        $this->assertSame('accepted', $patientNotification->data['status']);
+        $this->assertSame(route('bookings.show', $booking), $patientNotification->data['url']);
+
+        $this->actingAs($patient)
+            ->get(route('bookings.show', $booking))
+            ->assertOk()
+            ->assertSee($driver->phone)
+            ->assertSee($booking->contact_phone);
+
+        $this->actingAs($driver)
+            ->get(route('driver.bookings.show', $booking))
+            ->assertOk()
+            ->assertSee($booking->contact_phone);
+    }
+
+    public function test_live_location_requires_search_and_available_fresh_sharing_and_stops_when_unavailable(): void
+    {
+        $this->fakeGeocoder();
+        $patient = User::factory()->create(['role' => 'patient']);
+        $anotherPatient = User::factory()->create(['role' => 'patient']);
+        $driver = User::factory()->create(['role' => 'driver']);
+        $ambulance = Ambulance::create([
+            'driver_user_id' => $driver->id,
+            'vehicle_number' => 'LIVE-1001',
+            'type' => AmbulanceType::BasicLifeSupport->value,
+            'status' => 'available',
+            'latitude' => '25.77',
+            'longitude' => '88.89',
+            'location_updated_at' => now(),
+        ]);
+
+        $this->actingAs($anotherPatient)
+            ->get(route('marketplace.ambulances.location', $ambulance))
+            ->assertNotFound();
+
+        $this->actingAs($patient)
+            ->post(route('marketplace.search'), $this->validLocationInput())
+            ->assertOk();
+
+        $this->getJson(route('marketplace.ambulances.location', $ambulance))
+            ->assertOk()
+            ->assertJsonPath('latitude', 25.77);
+
+        $this->actingAs($driver)
+            ->postJson(route('driver.location.update'), [
+                'latitude' => '25.80',
+                'longitude' => '88.92',
+            ])
+            ->assertOk();
+        $this->assertDatabaseHas('ambulances', [
+            'id' => $ambulance->id,
+            'latitude' => '25.8000000',
+            'longitude' => '88.9200000',
+        ]);
+
+        $this->actingAs($patient)
+            ->getJson(route('marketplace.ambulances.location', $ambulance))
+            ->assertOk()
+            ->assertJsonPath('latitude', 25.8);
+
+        $this->actingAs($driver)
+            ->post(route('driver.availability.update'), ['status' => 'unavailable'])
+            ->assertRedirect(route('driver.dashboard'));
+        $this->assertDatabaseHas('ambulances', [
+            'id' => $ambulance->id,
+            'status' => 'unavailable',
+            'latitude' => null,
+            'longitude' => null,
+            'location_updated_at' => null,
+        ]);
+
+        $this->actingAs($patient)
+            ->getJson(route('marketplace.ambulances.location', $ambulance))
+            ->assertStatus(409)
+            ->assertJsonPath('available', false);
     }
 
     public function test_patient_must_provide_a_contact_number_to_request_an_ambulance(): void

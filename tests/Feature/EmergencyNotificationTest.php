@@ -149,6 +149,34 @@ class EmergencyNotificationTest extends TestCase
         $this->assertNull($otherNotification->fresh()->read_at);
     }
 
+    public function test_authenticated_users_can_poll_only_their_own_notification_summary(): void
+    {
+        $patient = User::factory()->create(['role' => 'patient']);
+        $otherPatient = User::factory()->create(['role' => 'patient']);
+        $notification = $patient->notifications()->create([
+            'id' => (string) str()->uuid(),
+            'type' => EmergencyStatusNotification::class,
+            'data' => [
+                'message' => 'Your request was accepted.',
+                'url' => route('notifications.index'),
+            ],
+        ]);
+        $otherPatient->notifications()->create([
+            'id' => (string) str()->uuid(),
+            'type' => EmergencyStatusNotification::class,
+            'data' => ['message' => 'Another user notification.'],
+        ]);
+
+        $this->actingAs($patient)
+            ->getJson(route('notifications.summary'))
+            ->assertOk()
+            ->assertJsonPath('unread_count', 1)
+            ->assertJsonPath('latest.id', $notification->id)
+            ->assertJsonPath('latest.message', 'Your request was accepted.')
+            ->assertJsonPath('latest.url', route('notifications.index'))
+            ->assertDontSee('Another user notification.');
+    }
+
     public function test_notification_storage_failure_is_logged_without_rolling_back_request(): void
     {
         $patient = User::factory()->create(['role' => 'patient']);

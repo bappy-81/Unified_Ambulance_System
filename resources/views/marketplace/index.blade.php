@@ -45,6 +45,7 @@ Find an ambulance | UEAS
             @if ($displayedAmbulances->isNotEmpty())
                 <button class="secondary-button map-toggle" id="show-search-map" type="button" aria-expanded="false" aria-controls="ambulance-search-map">Show map</button>
                 <div id="ambulance-search-map" class="location-map ambulance-search-map" role="region" aria-label="Map of pickup, destination, and available ambulances" hidden></div>
+                <p class="upload-help">Driver locations are shown on the map only when you open it and update every 10 seconds while location sharing is active.</p>
             @endif
             <div class="driver-cards">
                 @forelse ($displayedAmbulances as $ambulance)
@@ -59,8 +60,8 @@ Find an ambulance | UEAS
                         <div class="driver-card-content">
                             <h2>{{ $ambulance->driver->name }}</h2>
                             <p>{{ $ambulance->type }} ambulance · {{ $ambulance->vehicle_number }}</p>
-                            <p>{{ number_format($ambulance->distance_km, 1) }} km from pickup</p>
-                            <p>Driver contact: <a href="tel:{{ $ambulance->driver->phone }}">{{ $ambulance->driver->phone }}</a></p>
+                            <p>Service area: {{ $ambulance->primary_service_area }}</p>
+                            <p>Driver contact details will be shared after the driver accepts your request.</p>
                             @if ($ambulance->hospital)<p>Based at {{ $ambulance->hospital->name }}</p>@endif
                             <form method="POST" action="{{ route('marketplace.book', $ambulance) }}">
                                 @csrf
@@ -240,6 +241,10 @@ Find an ambulance | UEAS
                 mapToggle.textContent = shouldShowMap ? 'Hide map' : 'Show map';
 
                 if (!shouldShowMap) {
+                    if (liveLocationTimer) {
+                        clearInterval(liveLocationTimer);
+                        liveLocationTimer = null;
+                    }
                     return;
                 }
 
@@ -270,18 +275,51 @@ Find an ambulance | UEAS
                         .bindPopup('Destination upazila: ' + @json($locations['dropoff']['upazila'].', '.$locations['dropoff']['district']));
                     mapPoints.push(pickupPoint, dropoffPoint);
 
-                    @foreach ($displayedAmbulances as $ambulance)
-                        const ambulancePoint{{ $ambulance->id }} = [{{ (float) $ambulance->latitude }}, {{ (float) $ambulance->longitude }}];
-                        L.marker(ambulancePoint{{ $ambulance->id }}).addTo(searchMap)
-                            .bindPopup(@json($ambulance->driver->name.' · '.$ambulance->vehicle_number));
-                        mapPoints.push(ambulancePoint{{ $ambulance->id }});
-                    @endforeach
-
                     searchMap.fitBounds(mapPoints, { padding: [24, 24] });
                 } else {
                     searchMap.invalidateSize();
                 }
+
+                startLiveLocationUpdates();
             });
+
+            const liveLocationAmbulances = @json($liveLocationAmbulances);
+            const liveMarkers = new Map();
+            let liveLocationTimer = null;
+
+            async function refreshLiveLocations() {
+                for (const ambulance of liveLocationAmbulances) {
+                    try {
+                        const response = await fetch(ambulance.url, {
+                            headers: { Accept: 'application/json' },
+                            credentials: 'same-origin'
+                        });
+                        if (!response.ok) {
+                            liveMarkers.get(ambulance.id)?.remove();
+                            liveMarkers.delete(ambulance.id);
+                            continue;
+                        }
+                        const location = await response.json();
+                        const point = [location.latitude, location.longitude];
+                        if (liveMarkers.has(ambulance.id)) {
+                            liveMarkers.get(ambulance.id).setLatLng(point);
+                        } else if (searchMap) {
+                            const marker = L.marker(point).addTo(searchMap).bindPopup(ambulance.label);
+                            liveMarkers.set(ambulance.id, marker);
+                        }
+                    } catch (error) {
+                        mapError.hidden = false;
+                    }
+                }
+            }
+
+            function startLiveLocationUpdates() {
+                if (liveLocationTimer) {
+                    clearInterval(liveLocationTimer);
+                }
+                refreshLiveLocations();
+                liveLocationTimer = setInterval(refreshLiveLocations, 10000);
+            }
         </script>
     @endif
 @endsection

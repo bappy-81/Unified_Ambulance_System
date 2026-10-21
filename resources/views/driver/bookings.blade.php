@@ -13,7 +13,8 @@ Driver bookings | UEAS
             <tbody>
                 @forelse ($bookings as $booking)
                     <tr>
-                        <td>#{{ $booking->id }}</td><td>{{ $booking->patient->name }}</td><td>{{ $booking->patient->phone }}</td>
+                        <td>#{{ $booking->id }}</td><td>{{ $booking->patient->name }}</td>
+                        <td>{{ $booking->status === 'accepted' ? $booking->contact_phone : 'Shared after acceptance' }}</td>
                         <td>{{ $booking->pickup_address }}</td><td>{{ $booking->created_at->format('Y-m-d H:i') }}</td>
                         <td><span class="status-badge status-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span></td>
                         <td><a href="{{ route('driver.bookings.show', $booking) }}">Review</a></td>

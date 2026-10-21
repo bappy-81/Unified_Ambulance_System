@@ -30,11 +30,9 @@
                     <a href="{{ route('profile.show') }}">My profile</a>
                 @endif
                 @php($unreadNotificationCount = auth()->user()->unreadNotifications()->count())
-                <a href="{{ route('notifications.index') }}">
+                <a id="notification-nav-link" href="{{ route('notifications.index') }}" data-latest-id="{{ auth()->user()->notifications()->latest()->value('id') ?? '' }}" data-unread-count="{{ $unreadNotificationCount }}">
                     Notifications
-                    @if ($unreadNotificationCount)
-                        ({{ $unreadNotificationCount }})
-                    @endif
+                    <span id="notification-unread-count">{{ $unreadNotificationCount ? '('.$unreadNotificationCount.')' : '' }}</span>
                 </a>
                 @if ($navigationRole === 'admin')
                     <a href="{{ route('admin.driver-applications.index') }}">Driver applications</a>
