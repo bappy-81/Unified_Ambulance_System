@@ -27,13 +27,13 @@
                 <a href="#how-it-works">How it works</a>
                 @auth
                     <a class="landing-button landing-button-primary landing-nav-action" href="{{ route('dashboard') }}">Dashboard</a>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" data-confirm="Are you sure you want to log out?">
                         @csrf
                         <button class="landing-nav-login" type="submit">Log out</button>
                     </form>
                 @else
                     <a class="landing-nav-login" href="{{ route('login') }}">Log in</a>
-                    <a class="landing-button landing-button-primary landing-nav-action" href="{{ route('register.patient') }}">Create account</a>
+                    <a class="landing-button landing-button-primary landing-nav-action" href="{{ route('register') }}">Create account</a>
                 @endauth
             </div>
         </nav>
@@ -153,7 +153,7 @@
                 <p>Create your account or log in to continue with UEAS.</p>
             </div>
             <div class="landing-actions">
-                <a class="landing-button landing-button-primary" href="{{ route('register.patient') }}">Create account <span aria-hidden="true">→</span></a>
+                <a class="landing-button landing-button-primary" href="{{ route('register') }}">Create account <span aria-hidden="true">→</span></a>
                 <a class="landing-button landing-button-light" href="{{ route('login') }}">Log in</a>
             </div>
         </section>

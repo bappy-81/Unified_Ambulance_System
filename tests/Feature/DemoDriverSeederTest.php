@@ -6,6 +6,8 @@ use App\Models\Ambulance;
 use App\Models\User;
 use Database\Seeders\DemoDriverSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -31,13 +33,19 @@ class DemoDriverSeederTest extends TestCase
     {
         $patient = User::factory()->create(['role' => 'patient']);
         $this->seed(DemoDriverSeeder::class);
+        Cache::flush();
+        Http::fake(fn () => Http::response([['lat' => '25.7750', 'lon' => '88.8910']], 200));
 
         $this->actingAs($patient)
-            ->get(route('marketplace.index', [
+            ->post(route('marketplace.search'), [
+                'contact_phone' => '01711112222',
                 'pickup_address' => 'BAUST, Saidpur',
-                'latitude' => '25.7750',
-                'longitude' => '88.8910',
-            ]))
+                'pickup_district_id' => '56',
+                'pickup_upazila_id' => '422',
+                'dropoff_address' => 'Saidpur General Hospital',
+                'dropoff_district_id' => '56',
+                'dropoff_upazila_id' => '422',
+            ])
             ->assertOk()
             ->assertSee('TEST Driver 01')
             ->assertSee('TEST-AMB-01')

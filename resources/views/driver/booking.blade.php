@@ -9,9 +9,11 @@ Review booking #{{ $booking->id }} | UEAS
         <a class="back-link" href="{{ route('driver.bookings.index') }}">← Booking requests</a>
         <div class="page-heading"><div><p class="tagline">PATIENT BOOKING REQUEST</p><h1>Booking #{{ $booking->id }}</h1></div><span class="status-badge status-{{ $booking->status }}">{{ ucfirst($booking->status) }}</span></div>
         <dl class="details-grid">
-            <dt>Patient</dt><dd>{{ $booking->patient->name }}</dd><dt>Contact</dt><dd><a href="tel:{{ $booking->patient->phone }}">{{ $booking->patient->phone }}</a></dd>
-            <dt>Pickup address</dt><dd>{{ $booking->pickup_address }}</dd>
+            <dt>Patient</dt><dd>{{ $booking->patient->name }}</dd><dt>Contact</dt><dd><a href="tel:{{ $booking->contact_phone ?: $booking->patient->phone }}">{{ $booking->contact_phone ?: $booking->patient->phone }}</a></dd>
+            <dt>Pickup address</dt><dd>{{ $booking->pickup_address }}, {{ $booking->pickup_upazila }}, {{ $booking->pickup_district }}</dd>
             <dt>Pickup coordinates</dt><dd>{{ $booking->pickup_latitude }}, {{ $booking->pickup_longitude }}</dd>
+            <dt>Destination</dt><dd>{{ $booking->dropoff_address }}, {{ $booking->dropoff_upazila }}, {{ $booking->dropoff_district }}</dd>
+            <dt>Destination coordinates</dt><dd>{{ $booking->dropoff_latitude }}, {{ $booking->dropoff_longitude }}</dd>
             <dt>Emergency type</dt><dd>{{ $booking->emergency_type ?: 'Not specified' }}</dd>
             <dt>Notes</dt><dd>{{ $booking->notes ?: 'None' }}</dd>
             <dt>Requested</dt><dd>{{ $booking->created_at->format('F j, Y H:i') }}</dd>

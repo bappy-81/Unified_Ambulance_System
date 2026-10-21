@@ -9,7 +9,7 @@ A web-based ambulance coordination platform for submitting emergency requests, m
 ## Highlights
 
 - **Emergency requests:** Patients can submit and track requests, provide a pickup address, and optionally select map coordinates.
-- **Ambulance marketplace:** Search for available verified driver-operated ambulances by pickup location and submit a booking.
+- **Ambulance marketplace:** Patients choose pickup and destination district/upazila, enter local addresses, and see available verified ambulances ordered by distance from the mapped pickup.
 - **Dispatch and assignment:** Dispatchers review the request queue, assign or reassign available ambulances and operators, and review assignment history.
 - **Trip workflow:** Operators manage only their own assigned trips and advance requests through validated status transitions.
 - **Location sharing:** Operators can explicitly share their location during an active trip. Authorized dispatchers and the request owner can see updates; location refresh uses periodic polling, not real-time streaming.
@@ -102,11 +102,13 @@ The server validates each transition and verifies that the operator owns the ass
 
 ## Maps and location privacy
 
-Patients can enter an address without sharing coordinates, choose a pickup point on the map, or optionally allow browser geolocation. Coordinate values are validated by the server.
+Emergency requests can use a typed address, a selected point on the map, or browser geolocation. Marketplace searches require a contact number, a Bangladesh district, its matching upazila, and local pickup and destination addresses. The contact number is pre-filled from the patient profile and can be edited for the trip. OpenStreetMap Nominatim maps the typed locations; the contact number is not sent to the geocoder. The patient can review pickup, destination, and available ambulance locations on the map. Search results are ordered by straight-line distance from the mapped pickup point, not road travel time.
+
+The Nominatim public service receives the location text entered for pickup and destination. Location results are cached for 30 days and uncached requests are throttled to no more than one per second. Configure an identifiable `NOMINATIM_USER_AGENT` for production and follow the [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
 
 An operator must explicitly start location sharing during an active trip. Updates are authenticated, ownership-checked, and rate-limited. The request owner and dispatchers can access the latest location for the relevant assignment; this is periodic polling, not real-time tracking.
 
-Maps use Leaflet and the OpenStreetMap public tile service with attribution. Follow the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/); do not bulk-download or prefetch tiles.
+Maps use Leaflet and the OpenStreetMap public tile service with attribution. Follow the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/); do not bulk-download or prefetch tiles. The Bangladesh district/upazila reference list is derived from [Bangladesh GeoCode](https://github.com/nuhil/bangladesh-geocode) and distributed under its MIT license; see `public/data/LICENSE.txt`.
 
 ## Local demo data
 

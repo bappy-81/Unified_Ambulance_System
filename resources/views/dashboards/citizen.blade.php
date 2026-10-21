@@ -10,8 +10,9 @@ Patient dashboard | UEAS
         <h1>Patient dashboard</h1>
         <div class="management-actions">
             <a class="btn" href="{{ route('emergency-requests.create') }}">Request an ambulance</a>
-            <a class="secondary-button" href="{{ route('marketplace.index') }}">Find an available ambulance</a>
+            <a class="secondary-button" href="{{ route('marketplace.index') }}">Find an ambulance</a>
         </div>
+        <p class="form-intro">Enter your pickup and destination locations with district, upazila, and contact number to find nearby available ambulances.</p>
         @if ($recentNotifications->isNotEmpty())
             <section class="management-section">
                 <div class="page-heading"><h2>Unread notifications</h2><a href="{{ route('notifications.index') }}">View all</a></div>

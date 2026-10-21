@@ -35,4 +35,20 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    document.querySelectorAll('.password-toggle').forEach((button) => {
+        button.addEventListener('click', () => {
+            const field = button.closest('.password-field');
+            const input = field?.querySelector('input');
+            if (!input) {
+                return;
+            }
+
+            const isVisible = input.type === 'password';
+            input.type = isVisible ? 'text' : 'password';
+            button.setAttribute('aria-label', isVisible ? 'Hide password' : 'Show password');
+            button.setAttribute('aria-pressed', String(isVisible));
+            button.classList.toggle('is-visible', isVisible);
+        });
+    });
 });

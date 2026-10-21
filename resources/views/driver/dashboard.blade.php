@@ -18,12 +18,13 @@ Driver dashboard | UEAS
         </dl>
         @unless ($verificationUpdatePending)
         <h2>Update availability and location</h2>
+        <p class="form-intro">Patients can find your ambulance in search only while it is marked available. Set it to unavailable whenever you are off duty.</p>
         <form class="management-form" method="POST" action="{{ route('driver.availability.update') }}">
             @csrf
             <label for="status">Availability</label>
             <select id="status" name="status" required>
-                <option value="available" @selected($ambulance->status === 'available')>Available for bookings</option>
-                <option value="unavailable" @selected($ambulance->status !== 'available')>Unavailable</option>
+                <option value="available" @selected($ambulance->status === 'available')>Available — visible in patient search</option>
+                <option value="unavailable" @selected($ambulance->status !== 'available')>Unavailable — hidden from patient search</option>
             </select>
             <div class="form-grid">
                 <div><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="{{ old('latitude', $ambulance->latitude) }}" required></div>

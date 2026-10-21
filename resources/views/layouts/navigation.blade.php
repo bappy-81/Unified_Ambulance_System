@@ -41,7 +41,7 @@
                     <a href="{{ route('admin.driver-profile-updates.index') }}">Profile updates</a>
                 @endif
                 <span class="app-nav-user">{{ auth()->user()->name }}</span>
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" data-confirm="Are you sure you want to log out?">
                     @csrf
                     <button class="app-nav-logout" type="submit">Log out</button>
                 </form>

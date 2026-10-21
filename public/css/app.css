@@ -346,6 +346,45 @@ footer {
     background: white;
 }
 
+.management-form .trip-location {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.trip-location legend {
+    padding: 0 6px;
+    color: #0f766e;
+    font-weight: bold;
+}
+
+.management-form .trip-location label {
+    margin-top: 4px;
+}
+
+.management-form .trip-location select,
+.management-form .trip-location textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: white;
+    font: inherit;
+}
+
+.management-form .trip-location select:disabled {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.ambulance-search-map {
+    height: 380px;
+    margin: 20px 0 28px;
+}
+
 .management-form label {
     margin-top: 8px;
     font-weight: bold;
@@ -360,6 +399,55 @@ footer {
     border-radius: 6px;
     background: white;
     font: inherit;
+}
+
+.password-field {
+    position: relative;
+    width: 100%;
+}
+
+.management-form .password-field input,
+.auth-card .password-field input {
+    padding-right: 46px;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    background: #f1f5f9;
+    color: #0f766e;
+}
+
+.password-toggle svg {
+    width: 20px;
+    height: 20px;
+}
+
+.password-toggle .password-toggle-hide {
+    display: none;
+}
+
+.password-toggle.is-visible .password-toggle-show {
+    display: none;
+}
+
+.password-toggle.is-visible .password-toggle-hide {
+    display: block;
 }
 
 .management-form input[type="file"] {

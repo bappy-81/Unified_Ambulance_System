@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Ambulance;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -31,6 +32,8 @@ class AuthenticationTest extends TestCase
             ->assertSee('A simple start to connected care.')
             ->assertSee('Care starts with a connection.')
             ->assertSee(route('marketplace.index'), false)
+            ->assertSee('class="landing-button landing-button-primary landing-nav-action" href="'.route('register').'"', false)
+            ->assertSee('class="landing-button landing-button-primary" href="'.route('register').'"', false)
             ->assertSee(route('register.patient'), false)
             ->assertSee('Ambulance ready to respond', false);
     }
@@ -68,6 +71,7 @@ class AuthenticationTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
+            ->assertSee('data-confirm="Are you sure you want to log out?"', false)
             ->assertSee('>Reports</a>', false)
             ->assertSee('>Hospitals</a>', false)
             ->assertSee('>Dispatch queue</a>', false)
@@ -80,6 +84,29 @@ class AuthenticationTest extends TestCase
             ->assertSee('>Dispatch queue</a>', false)
             ->assertDontSee('>Hospitals</a>', false)
             ->assertDontSee('>Reports</a>', false);
+    }
+
+    public function test_patient_and_driver_navigation_show_logout_confirmation(): void
+    {
+        $patient = User::factory()->create(['role' => 'patient']);
+        $this->actingAs($patient)
+            ->get(route('citizen.dashboard'))
+            ->assertOk()
+            ->assertSee('data-confirm="Are you sure you want to log out?"', false);
+
+        $driver = User::factory()->create(['role' => 'driver']);
+        Ambulance::create([
+            'driver_user_id' => $driver->id,
+            'vehicle_number' => 'CONFIRM-LOGOUT',
+            'type' => 'Basic',
+            'status' => 'available',
+            'latitude' => '25.77',
+            'longitude' => '88.89',
+        ]);
+        $this->actingAs($driver)
+            ->get(route('driver.dashboard'))
+            ->assertOk()
+            ->assertSee('data-confirm="Are you sure you want to log out?"', false);
     }
 
     public function test_shared_guest_navigation_and_flash_components_render_on_login_pages(): void
@@ -102,10 +129,34 @@ class AuthenticationTest extends TestCase
         $this->get(route('admin.login'))->assertOk();
         $this->get(route('register'))
             ->assertOk()
+            ->assertSee(route('register.patient'), false)
+            ->assertSee(route('register.driver'), false)
             ->assertSee('Patient account', false)
             ->assertSee('Ambulance driver', false);
         $this->get(route('register.patient'))->assertOk();
         $this->get(route('login', ['type' => 'driver']))->assertSee('Log in as ambulance driver');
+    }
+
+    public function test_password_fields_have_independent_visibility_controls(): void
+    {
+        $this->get(route('admin.login'))
+            ->assertOk()
+            ->assertSee('class="password-toggle"', false)
+            ->assertSee('aria-label="Show password"', false);
+
+        $this->get(route('login', ['type' => 'patient']))
+            ->assertOk()
+            ->assertSee('class="password-toggle"', false);
+
+        $this->get(route('register.patient'))
+            ->assertOk()
+            ->assertSee('class="password-toggle"', false)
+            ->assertSee('id="password_confirmation"', false);
+
+        $this->get(route('driver-application.create'))
+            ->assertOk()
+            ->assertSee('class="password-toggle"', false)
+            ->assertSee('id="password_confirmation"', false);
     }
 
     public function test_admin_login_accepts_admin_credentials_and_redirects_to_admin_dashboard(): void

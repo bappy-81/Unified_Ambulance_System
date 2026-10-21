@@ -15,7 +15,9 @@ Booking #{{ $booking->id }} | UEAS
             @if ($booking->status === 'accepted')
                 <dt>Driver contact</dt><dd><a href="tel:{{ $booking->ambulance->driver->phone }}">{{ $booking->ambulance->driver->phone }}</a></dd>
             @endif
-            <dt>Pickup</dt><dd>{{ $booking->pickup_address }}</dd>
+            <dt>Your contact number</dt><dd><a href="tel:{{ $booking->contact_phone }}">{{ $booking->contact_phone }}</a></dd>
+            <dt>Pickup</dt><dd>{{ $booking->pickup_address }}, {{ $booking->pickup_upazila }}, {{ $booking->pickup_district }}</dd>
+            <dt>Destination</dt><dd>{{ $booking->dropoff_address }}, {{ $booking->dropoff_upazila }}, {{ $booking->dropoff_district }}</dd>
             <dt>Emergency</dt><dd>{{ $booking->emergency_type ?: 'Not specified' }}</dd>
             <dt>Notes</dt><dd>{{ $booking->notes ?: 'None' }}</dd>
             <dt>Requested</dt><dd>{{ $booking->created_at->format('F j, Y H:i') }}</dd>
