@@ -1,13 +1,16 @@
-@extends('layouts.app')
-
-@section('title')
-Driver profile updates | UEAS
-@endsection
-
-@section('content')
-<main class="management-page">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver profile updates | UEAS</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    <main class="management-page">
         <a class="back-link" href="{{ route('admin.dashboard') }}">← Admin dashboard</a>
         <div class="page-heading"><div><p class="tagline">ADMIN VERIFICATION</p><h1>Driver profile updates</h1></div><a class="secondary-button" href="{{ route('admin.driver-applications.index') }}">Driver applications</a></div>
+        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
         <div class="table-scroll">
             <table class="management-table">
                 <thead><tr><th>Driver</th><th>Email</th><th>Requested changes</th><th>Submitted</th><th>Status</th><th>Review</th></tr></thead>
@@ -34,4 +37,5 @@ Driver profile updates | UEAS
         </div>
         {{ $changeRequests->links() }}
     </main>
-@endsection
+</body>
+</html>

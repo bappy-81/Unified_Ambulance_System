@@ -1,16 +1,17 @@
-@extends('layouts.app')
-
-@section('title')
-Trip #{{ $assignment->emergency_request_id }} | UEAS
-@endsection
-
-@push('styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-@endpush
-
-@section('content')
-<main class="management-page">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip #{{ $assignment->emergency_request_id }} | UEAS</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    <main class="management-page">
         <a class="back-link" href="{{ route('operator.dashboard') }}">← My assigned trips</a>
+        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
+        @if ($errors->any())<div class="validation-errors"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <div class="page-heading">
             <div><p class="tagline">ASSIGNED TRIP · {{ $assignment->ambulance->vehicle_number }}</p><h1>Emergency request #{{ $assignment->emergency_request_id }}</h1></div>
             <span class="status-badge status-{{ $assignment->emergencyRequest->status }}">{{ ucfirst($assignment->emergencyRequest->status) }}</span>
@@ -167,4 +168,5 @@ Trip #{{ $assignment->emergency_request_id }} | UEAS
             window.addEventListener('pagehide', stopLocationSharing, { once: true });
         </script>
     @endif
-@endsection
+</body>
+</html>

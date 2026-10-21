@@ -1,13 +1,16 @@
-@extends('layouts.app')
-
-@section('title')
-Dispatch queue | UEAS
-@endsection
-
-@section('content')
-<main class="management-page">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dispatch queue | UEAS</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    <main class="management-page">
         <a class="back-link" href="{{ route('dispatch.dashboard') }}">← Dispatcher dashboard</a>
         <div class="page-heading"><div><p class="tagline">DISPATCH QUEUE</p><h1>Pending and assigned requests</h1></div></div>
+        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
         <div class="table-scroll"><table class="management-table">
             <thead><tr><th>Request</th><th>Caller</th><th>Emergency</th><th>Pickup</th><th>Status</th><th>Assignment</th><th></th></tr></thead>
             <tbody>
@@ -27,4 +30,5 @@ Dispatch queue | UEAS
         </table></div>
         {{ $emergencyRequests->links() }}
     </main>
-@endsection
+</body>
+</html>

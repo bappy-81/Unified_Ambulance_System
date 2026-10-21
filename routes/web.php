@@ -89,8 +89,6 @@ Route::middleware('auth')->group(function () {
             ->name('emergency-requests.location');
 
         Route::get('/marketplace', [MarketplaceController::class, 'index'])->name('marketplace.index');
-        Route::get('/marketplace/search', [MarketplaceController::class, 'index'])->name('marketplace.search.form');
-        Route::post('/marketplace/search', [MarketplaceController::class, 'index'])->name('marketplace.search');
         Route::post('/marketplace/ambulances/{ambulance}/book', [MarketplaceController::class, 'storeBooking'])
             ->name('marketplace.book');
         Route::get('/bookings', [MarketplaceController::class, 'bookings'])->name('bookings.index');

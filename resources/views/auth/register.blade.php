@@ -1,13 +1,13 @@
-@extends('layouts.app')
-
-@section('title')
-Create an account | UEAS
-@endsection
-
-@section('body-class', 'auth-page')
-
-@section('content')
-<main class="auth-card auth-choice-card">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an account | UEAS</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body class="auth-page">
+    <main class="auth-card auth-choice-card">
         <a class="auth-brand" href="/">UEAS</a>
         <h1>Create an account</h1>
         <p class="auth-intro">Choose the type of account you want to create.</p>
@@ -27,4 +27,5 @@ Create an account | UEAS
 
         <p class="auth-switch">Already have an account? <a href="{{ route('login') }}">Log in</a></p>
     </main>
-@endsection
+</body>
+</html>

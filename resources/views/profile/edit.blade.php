@@ -1,14 +1,19 @@
-@extends('layouts.app')
-
-@section('title')
-Edit profile | UEAS
-@endsection
-
-@section('content')
-<main class="management-page">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit profile | UEAS</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    <main class="management-page">
         <a class="back-link" href="{{ route('profile.show') }}">← My profile</a>
         <p class="tagline">ACCOUNT SETTINGS</p>
         <h1>Edit profile</h1>
+        @if ($errors->any())
+            <div class="validation-errors"><p>Please correct the following:</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
+        @endif
         <form class="management-form" method="POST" action="{{ route('profile.update') }}">
             @csrf
             @method('PUT')
@@ -58,4 +63,5 @@ Edit profile | UEAS
             <p class="form-intro">This demo driver account has no verification documents to update.</p>
         @endif
     </main>
-@endsection
+</body>
+</html>

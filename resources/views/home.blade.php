@@ -3,188 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f3f9f7">
 
     <title>Unified Emergency Ambulance System</title>
 
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
-<body class="landing-page">
-    <header class="landing-header">
-        <nav class="landing-nav" aria-label="Main navigation">
-            <a class="landing-brand" href="/" aria-label="UEAS home">
-                <span class="landing-brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none">
-                        <path d="M3 12h4l2.1-5 4.1 10 2.1-5H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-                <span><strong>UEAS</strong><small>Unified Emergency Ambulance System</small></span>
+<body>
+
+    <nav class="navbar">
+        <a class="workspace-brand" href="/">UEAS</a>
+
+        <div class="nav-links">
+            @auth
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <form class="nav-form" method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="link-button" type="submit">Log out</button>
+                </form>
+            @else
+                <a href="#services">Services</a>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+                <a href="{{ route('login') }}">Log in</a>
+            @endauth
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <p class="tagline">UNIFIED EMERGENCY AMBULANCE SYSTEM</p>
+
+            <h1>Every Second Matters.</h1>
+
+            <p>
+                A centralized platform for emergency requests,
+                ambulance coordination and dispatch management.
+            </p>
+
+            <a href="#services" class="btn">
+                Explore Services
             </a>
+        </div>
+    </section>
 
-            <div class="landing-nav-links">
-                <a class="landing-nav-current" href="/">Home</a>
-                <a href="#services">Services</a>
-                <a href="#how-it-works">How it works</a>
-                @auth
-                    <a class="landing-button landing-button-primary landing-nav-action" href="{{ route('dashboard') }}">Dashboard</a>
-                    <form method="POST" action="{{ route('logout') }}" data-confirm="Are you sure you want to log out?">
-                        @csrf
-                        <button class="landing-nav-login" type="submit">Log out</button>
-                    </form>
-                @else
-                    <a class="landing-nav-login" href="{{ route('login') }}">Log in</a>
-                    <a class="landing-button landing-button-primary landing-nav-action" href="{{ route('register') }}">Create account</a>
-                @endauth
-            </div>
-        </nav>
-    </header>
+    <section id="services" class="services">
+        <h2>Our Services</h2>
 
-    <main>
-        <section class="landing-hero">
-            <div class="landing-hero-inner">
-                <div class="landing-hero-copy">
-                    <p class="landing-eyebrow">UNIFIED EMERGENCY AMBULANCE SYSTEM</p>
-                    <h1>Every Second<br>Matters.</h1>
-                    <p class="landing-hero-description">
-                        A centralized platform for emergency requests, ambulance coordination and dispatch management.
-                    </p>
-                    <div class="landing-actions">
-                        <a class="landing-button landing-button-primary" href="{{ route('marketplace.index') }}">
-                            Find an ambulance <span aria-hidden="true">→</span>
-                        </a>
-                        <a class="landing-button landing-button-light" href="#services">Explore services</a>
-                    </div>
-                    <ul class="landing-trust-list" aria-label="Service principles">
-                        <li><span aria-hidden="true">✓</span> Patient focused</li>
-                        <li><span aria-hidden="true">✓</span> Connected care</li>
-                    </ul>
-                </div>
-
-                <figure class="landing-hero-visual">
-                    <img
-                        src="{{ asset('images/ambulance-hero.png') }}"
-                        alt="Ambulance ready to respond"
-                        fetchpriority="high"
-                    >
-                    <figcaption class="landing-visual-caption">
-                        <span class="landing-caption-icon" aria-hidden="true">✚</span>
-                        <span><strong>One system. Better coordination.</strong><small>For patients, drivers and administrators.</small></span>
-                        <span class="landing-caption-arrow" aria-hidden="true">↗</span>
-                    </figcaption>
-                </figure>
-            </div>
-        </section>
-
-        <section class="landing-services" id="services">
-            <div class="landing-section-heading">
-                <div>
-                    <p class="landing-eyebrow">OUR SERVICES</p>
-                    <h2>Built around the people in care.</h2>
-                </div>
-                <p>Three connected roles. One place to make ambulance coordination simpler.</p>
+        <div class="service-container">
+            <div class="service-card">
+                <h3>Ambulance Management</h3>
+                <p>Manage vehicles and their availability.</p>
             </div>
 
-            <div class="landing-service-grid">
-                <article class="landing-service-card">
-                    <span class="landing-service-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none"><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7zM7 18a2 2 0 1 0 0 .01M18 18a2 2 0 1 0 0 .01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </span>
-                    <p class="landing-card-label">For patients</p>
-                    <h3>Emergency Requests</h3>
-                    <p>Record and monitor emergency requests.</p>
-                    <a href="{{ route('marketplace.index') }}">Find an ambulance <span aria-hidden="true">→</span></a>
-                </article>
+            <div class="service-card">
+                <h3>Emergency Requests</h3>
+                <p>Record and monitor emergency requests.</p>
+            </div>
 
-                <article class="landing-service-card">
-                    <span class="landing-service-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none"><path d="M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM5 20a7 7 0 0 1 14 0M3 4h18v16H3z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </span>
-                    <p class="landing-card-label">For ambulance drivers</p>
-                    <h3>Ambulance Management</h3>
-                    <p>Manage vehicles and their availability.</p>
-                    <a href="{{ route('login', ['type' => 'driver']) }}">Driver log in <span aria-hidden="true">→</span></a>
-                </article>
-
-                <article class="landing-service-card">
-                    <span class="landing-service-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4zM4 10h16M10 20V10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </span>
-                    <p class="landing-card-label">For administrators</p>
-                    <h3>Dispatch Management</h3>
-                    <p>Coordinate ambulances and assignments.</p>
-                    <a href="{{ route('admin.login') }}">Admin log in <span aria-hidden="true">→</span></a>
-                </article>
-            </div>
-        </section>
-
-        <section class="landing-how" id="how-it-works">
-            <div class="landing-how-inner">
-                <div class="landing-how-heading">
-                    <div>
-                        <p class="landing-eyebrow">HOW IT WORKS</p>
-                        <h2>A simple start to connected care.</h2>
-                    </div>
-                    <p><span aria-hidden="true">♧</span> Your journey with UEAS</p>
-                </div>
-                <ol class="landing-steps">
-                    <li>
-                        <span class="landing-step-number">01</span>
-                        <h3>Choose your account</h3>
-                        <p>Select Patient to find and book an ambulance, or choose your driver or admin account.</p>
-                    </li>
-                    <li>
-                        <span class="landing-step-number">02</span>
-                        <h3>Log in or create an account</h3>
-                        <p>Use your email and password to access the workspace that matches your role.</p>
-                    </li>
-                    <li>
-                        <span class="landing-step-number">03</span>
-                        <h3>Take the next step</h3>
-                        <p>Find an ambulance as a patient, manage bookings as a driver, or administer the system.</p>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <section class="landing-cta" id="about">
-            <div>
-                <p class="landing-cta-label">YOUR NEXT STEP</p>
-                <h2>Care starts with a connection.</h2>
-                <p>Create your account or log in to continue with UEAS.</p>
-            </div>
-            <div class="landing-actions">
-                <a class="landing-button landing-button-primary" href="{{ route('register') }}">Create account <span aria-hidden="true">→</span></a>
-                <a class="landing-button landing-button-light" href="{{ route('login') }}">Log in</a>
-            </div>
-        </section>
-    </main>
-
-    <footer class="landing-footer" id="contact">
-        <div class="landing-footer-main">
-            <div class="landing-footer-about">
-                <a class="landing-brand" href="/" aria-label="UEAS home">
-                    <span class="landing-brand-mark" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2.1-5 4.1 10 2.1-5H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    </span>
-                    <span><strong>UEAS</strong><small>Unified Emergency Ambulance System</small></span>
-                </a>
-                <p>Bringing patients, ambulance drivers and administrators together for better coordination.</p>
-            </div>
-            <div class="landing-footer-links">
-                <h2>Explore UEAS</h2>
-                <a href="/">Home</a>
-                <a href="#services">Services</a>
-                <a href="#how-it-works">How it works</a>
-            </div>
-            <div class="landing-footer-links">
-                <h2>Your account</h2>
-                <a href="{{ route('register.patient') }}">Patient account</a>
-                <a href="{{ route('login', ['type' => 'driver']) }}">Ambulance driver log in</a>
-                <a href="{{ route('admin.login') }}">Admin log in</a>
+            <div class="service-card">
+                <h3>Dispatch Management</h3>
+                <p>Coordinate ambulances and assignments.</p>
             </div>
         </div>
-        <p class="landing-emergency-note"><span aria-hidden="true">ⓘ</span> If someone is in immediate danger, contact your local emergency services directly.</p>
-        <div class="landing-footer-bottom"><span>© {{ date('Y') }} UEAS. All rights reserved.</span><span>Unified Emergency Ambulance System</span></div>
+    </section>
+
+    <footer id="contact">
+        <p>Unified Emergency Ambulance System</p>
+        <p>Emergency coordination and monitoring platform</p>
     </footer>
+
 </body>
 </html>

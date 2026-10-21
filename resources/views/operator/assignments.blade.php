@@ -1,11 +1,13 @@
-@extends('layouts.app')
-
-@section('title')
-Operator assignments | UEAS
-@endsection
-
-@section('content')
-<main class="management-page">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operator assignments | UEAS</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    <main class="management-page">
         <a class="back-link" href="{{ route('dashboard') }}">← Dashboard</a>
         <h1>{{ auth()->user()->role === 'operator' ? 'My assigned trips' : 'Operator assignments' }}</h1>
         <div class="table-scroll"><table class="management-table">
@@ -25,4 +27,5 @@ Operator assignments | UEAS
         </table></div>
         {{ $assignments->links() }}
     </main>
-@endsection
+</body>
+</html>

@@ -1,16 +1,19 @@
-@extends('layouts.app')
-
-@section('title')
-Review driver profile update | UEAS
-@endsection
-
-@section('content')
-<main class="management-page">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review driver profile update | UEAS</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    <main class="management-page">
         <a class="back-link" href="{{ route('admin.driver-profile-updates.index') }}">← Driver profile updates</a>
         <div class="page-heading">
             <div><p class="tagline">ADMIN VERIFICATION</p><h1>{{ $changeRequest->user->name }} — Update #{{ $changeRequest->id }}</h1></div>
             <span class="status-badge status-{{ $changeRequest->status }}">{{ ucfirst($changeRequest->status) }}</span>
         </div>
+        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
         <h2>Current and requested vehicle details</h2>
         <dl class="details-grid">
             <dt>Current vehicle number</dt><dd>{{ $changeRequest->user->ambulance?->vehicle_number }}</dd>
@@ -46,4 +49,5 @@ Review driver profile update | UEAS
             </div>
         @endif
     </main>
-@endsection
+</body>
+</html>

@@ -6,16 +6,11 @@ use App\Models\Ambulance;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
-use RuntimeException;
 
 class DemoDriverSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment(['local', 'testing'])) {
-            throw new RuntimeException('Demo drivers may only be seeded in local or testing environments.');
-        }
-
         $locations = [
             [25.7750, 88.8910],
             [25.7820, 88.8850],

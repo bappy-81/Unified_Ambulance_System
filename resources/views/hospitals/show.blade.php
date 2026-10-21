@@ -1,13 +1,16 @@
-@extends('layouts.app')
-
-@section('title')
-{{ $hospital->name }} | UEAS
-@endsection
-
-@section('content')
-<main class="management-page">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $hospital->name }} | UEAS</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+    <main class="management-page">
         <a class="back-link" href="{{ route('admin.hospitals.index') }}">← Hospitals</a>
         <div class="page-heading"><div><p class="tagline">HOSPITAL DETAILS</p><h1>{{ $hospital->name }}</h1></div><a class="btn" href="{{ route('admin.hospitals.edit', $hospital) }}">Edit hospital</a></div>
+        @if (session('status'))<p class="status-message">{{ session('status') }}</p>@endif
         <dl class="details-grid">
             <dt>Address</dt><dd>{{ $hospital->address }}</dd><dt>Phone</dt><dd>{{ $hospital->phone ?: '—' }}</dd>
             <dt>Coordinates</dt><dd>{{ $hospital->latitude ?? '—' }}, {{ $hospital->longitude ?? '—' }}</dd>
@@ -22,4 +25,5 @@
             @endforelse
         </ul>
     </main>
-@endsection
+</body>
+</html>

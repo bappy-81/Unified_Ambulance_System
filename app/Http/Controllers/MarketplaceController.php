@@ -2,181 +2,78 @@
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\LocationLookupException;
 use App\Models\Ambulance;
 use App\Models\AmbulanceBooking;
-use App\Services\BangladeshGeography;
-use App\Services\LocationGeocoder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\MessageBag;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class MarketplaceController extends Controller
 {
-    public function index(
-        Request $request,
-        BangladeshGeography $geography,
-        LocationGeocoder $geocoder
-    ): View {
-        $searchFields = [
-            'contact_phone',
-            'pickup_address',
-            'pickup_district_id',
-            'pickup_upazila_id',
-            'dropoff_address',
-            'dropoff_district_id',
-            'dropoff_upazila_id',
-        ];
-        $input = $request->isMethod('POST') ? $request->all() : [];
-        $hasSearchInput = $request->isMethod('POST');
-        $ambulances = null;
-        $locations = [];
-        $errors = [];
-        $pickup = array_intersect_key($input, array_flip($searchFields));
-        foreach ($pickup as $field => $value) {
-            if (! is_string($value)) {
-                $pickup[$field] = '';
-            }
-        }
-
-        if ($hasSearchInput) {
-            $validator = Validator::make(
-                $input,
-                $this->searchRules($geography, $input)
-            );
-
-            if ($validator->fails()) {
-                $errors = $validator->errors()->toArray();
-            } else {
-                $validated = $validator->validated();
-
-                foreach (['pickup', 'dropoff'] as $prefix) {
-                    $district = $geography->district($validated[$prefix.'_district_id']);
-                    $upazila = $geography->upazila($validated[$prefix.'_upazila_id']);
-                    $query = $this->geocodingQuery(
-                        $validated[$prefix.'_address'],
-                        $upazila['name'],
-                        $district['name']
-                    );
-
-                    try {
-                        $coordinates = $geocoder->geocode($query);
-                    } catch (LocationLookupException $exception) {
-                        Log::warning('Marketplace location lookup failed.', [
-                            'location_type' => $prefix,
-                            'exception' => $exception::class,
-                        ]);
-                        $errors[$prefix.'_address'][] = $exception->getMessage();
-                        break;
-                    }
-
-                    if ($coordinates === null) {
-                        $errors[$prefix.'_address'][] = 'We could not find this location on the map. Add a more specific nearby place or road name.';
-                        break;
-                    }
-
-                    $locations[$prefix] = [
-                        ...$coordinates,
-                        'address' => $validated[$prefix.'_address'],
-                        'upazila' => $upazila['name'],
-                        'district' => $district['name'],
-                    ];
-                }
-
-                if ($errors === []) {
-                    $ambulances = Ambulance::query()
-                        ->where('is_active', true)
-                        ->where('status', 'available')
-                        ->whereNotNull('driver_user_id')
-                        ->whereNotNull('latitude')
-                        ->whereNotNull('longitude')
-                        ->orderBy('vehicle_number')
-                        ->with('driver')
-                        ->get()
-                        ->map(function (Ambulance $ambulance) use ($locations): Ambulance {
-                            $ambulance->distance_km = $this->distanceInKilometers(
-                                $locations['pickup']['latitude'],
-                                $locations['pickup']['longitude'],
-                                (float) $ambulance->latitude,
-                                (float) $ambulance->longitude,
-                            );
-
-                            return $ambulance;
-                        })
-                        ->sortBy('distance_km')
-                        ->values();
-                }
-            }
-        }
-
-        $view = view('marketplace.index', [
-            'ambulances' => $ambulances,
-            'pickup' => $pickup,
-            'locations' => $locations,
-            'districts' => $geography->districts(),
-            'upazilasByDistrict' => $geography->upazilasGroupedByDistrict(),
-            'searchErrors' => new MessageBag($errors),
-        ]);
-
-        return $view;
-    }
-
-    public function storeBooking(
-        Request $request,
-        Ambulance $ambulance,
-        BangladeshGeography $geography,
-        LocationGeocoder $geocoder
-    ): RedirectResponse {
-        $validator = Validator::make($request->all(), [
-            ...$this->searchRules($geography, $request->all()),
-            'emergency_type' => ['nullable', 'string', 'max:80'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-        ]);
-        $validated = $validator->validate();
-        $pickupDistrict = $geography->district($validated['pickup_district_id']);
-        $pickupUpazila = $geography->upazila($validated['pickup_upazila_id']);
-        $dropoffDistrict = $geography->district($validated['dropoff_district_id']);
-        $dropoffUpazila = $geography->upazila($validated['dropoff_upazila_id']);
-
-        try {
-            $pickupCoordinates = $geocoder->geocode($this->geocodingQuery(
-                $validated['pickup_address'],
-                $pickupUpazila['name'],
-                $pickupDistrict['name']
-            ));
-            $dropoffCoordinates = $geocoder->geocode($this->geocodingQuery(
-                $validated['dropoff_address'],
-                $dropoffUpazila['name'],
-                $dropoffDistrict['name']
-            ));
-        } catch (LocationLookupException $exception) {
-            Log::warning('Booking location verification failed.', ['exception' => $exception::class]);
-            abort(503, $exception->getMessage());
-        }
-
-        if ($pickupCoordinates === null || $dropoffCoordinates === null) {
-            throw ValidationException::withMessages([
-                $pickupCoordinates === null ? 'pickup_address' : 'dropoff_address' => 'We could not verify this location on the map. Please search again with a more specific place or road name.',
+    public function index(Request $request): View
+    {
+        if (
+            ! $request->query->has('latitude')
+            && ! $request->query->has('longitude')
+            && ! $request->query->has('pickup_address')
+        ) {
+            return view('marketplace.index', [
+                'ambulances' => null,
+                'pickup' => [],
             ]);
         }
 
-        $booking = DB::transaction(function () use (
-            $request,
-            $ambulance,
-            $validated,
-            $pickupDistrict,
-            $pickupUpazila,
-            $dropoffDistrict,
-            $dropoffUpazila,
-            $pickupCoordinates,
-            $dropoffCoordinates,
-        ): AmbulanceBooking {
+        $validated = $request->validate([
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
+            'pickup_address' => ['required', 'string', 'max:500'],
+        ]);
+
+        $ambulances = Ambulance::query()
+            ->where('is_active', true)
+            ->where('status', 'available')
+            ->whereNotNull('driver_user_id')
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->orderBy('vehicle_number')
+            ->with('driver')
+            ->get();
+
+        if (isset($validated['latitude'], $validated['longitude'])) {
+            $ambulances = $ambulances
+                ->map(function (Ambulance $ambulance) use ($validated): Ambulance {
+                    $ambulance->distance_km = $this->distanceInKilometers(
+                        (float) $validated['latitude'],
+                        (float) $validated['longitude'],
+                        (float) $ambulance->latitude,
+                        (float) $ambulance->longitude,
+                    );
+
+                    return $ambulance;
+                })
+                ->sortBy('distance_km')
+                ->values();
+        }
+
+        return view('marketplace.index', [
+            'ambulances' => $ambulances,
+            'pickup' => $validated,
+        ]);
+    }
+
+    public function storeBooking(Request $request, Ambulance $ambulance): RedirectResponse
+    {
+        $validated = $request->validate([
+            'pickup_address' => ['required', 'string', 'max:500'],
+            'pickup_latitude' => ['nullable', 'required_with:pickup_longitude', 'numeric', 'between:-90,90'],
+            'pickup_longitude' => ['nullable', 'required_with:pickup_latitude', 'numeric', 'between:-180,180'],
+            'emergency_type' => ['nullable', 'string', 'max:80'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $booking = DB::transaction(function () use ($request, $ambulance, $validated): AmbulanceBooking {
             $lockedAmbulance = Ambulance::query()->lockForUpdate()->findOrFail($ambulance->id);
 
             if (
@@ -203,19 +100,7 @@ class MarketplaceController extends Controller
 
             return $request->user()->ambulanceBookings()->create([
                 'ambulance_id' => $lockedAmbulance->id,
-                'contact_phone' => $validated['contact_phone'],
-                'pickup_address' => $validated['pickup_address'],
-                'pickup_district' => $pickupDistrict['name'],
-                'pickup_upazila' => $pickupUpazila['name'],
-                'pickup_latitude' => $pickupCoordinates['latitude'],
-                'pickup_longitude' => $pickupCoordinates['longitude'],
-                'dropoff_address' => $validated['dropoff_address'],
-                'dropoff_district' => $dropoffDistrict['name'],
-                'dropoff_upazila' => $dropoffUpazila['name'],
-                'dropoff_latitude' => $dropoffCoordinates['latitude'],
-                'dropoff_longitude' => $dropoffCoordinates['longitude'],
-                'emergency_type' => $validated['emergency_type'] ?? null,
-                'notes' => $validated['notes'] ?? null,
+                ...$validated,
                 'status' => 'pending',
             ]);
         });
@@ -281,44 +166,5 @@ class MarketplaceController extends Controller
         $a = min(1, max(0, $a));
 
         return $earthRadius * 2 * atan2(sqrt($a), sqrt(1 - $a));
-    }
-
-    private function searchRules(BangladeshGeography $geography, array $input): array
-    {
-        $rules = [
-            'contact_phone' => [
-                'required',
-                'string',
-                'max:30',
-                function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (
-                        ! is_string($value)
-                        || ! preg_match('/^\+?[0-9][0-9\s().-]{6,28}$/', $value)
-                        || preg_match_all('/[0-9]/', $value) < 7
-                    ) {
-                        $fail('Enter a valid contact number.');
-                    }
-                },
-            ],
-        ];
-        foreach (['pickup', 'dropoff'] as $prefix) {
-            $districtId = $input[$prefix.'_district_id'] ?? '';
-            $districtId = is_string($districtId) ? $districtId : '';
-
-            $rules[$prefix.'_address'] = ['required', 'string', 'max:500'];
-            $rules[$prefix.'_district_id'] = ['required', 'string', Rule::in($geography->districtIds())];
-            $rules[$prefix.'_upazila_id'] = [
-                'required',
-                'string',
-                Rule::in($geography->upazilaIdsForDistrict($districtId)),
-            ];
-        }
-
-        return $rules;
-    }
-
-    private function geocodingQuery(string $address, string $upazila, string $district): string
-    {
-        return implode(', ', array_filter([$address, $upazila, $district, 'Bangladesh']));
     }
 }
