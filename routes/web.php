@@ -3,6 +3,7 @@
 use App\Http\Controllers\AmbulanceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DispatchController;
 use App\Http\Controllers\DriverApplicationController;
 use App\Http\Controllers\DriverPortalController;
@@ -132,10 +133,8 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
-        Route::view('/dashboard', 'workspace', [
-            'title' => 'Admin Dashboard',
-            'description' => 'Manage system users, roles, and overall operations.',
-        ])->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+        Route::get('/reports', [DashboardController::class, 'reports'])->name('reports');
 
         Route::resource('hospitals', HospitalController::class);
         Route::resource('ambulances', AmbulanceController::class);
@@ -162,15 +161,12 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('dispatch')->name('dispatch.')->middleware('role:admin,dispatcher')->group(function () {
-        Route::view('/dashboard', 'workspace', [
-            'title' => 'Dispatch Dashboard',
-            'description' => 'Review emergency requests and coordinate ambulance assignments.',
-        ])->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'dispatcher'])->name('dashboard');
 
     });
 
     Route::prefix('operator')->name('operator.')->middleware('role:admin,operator')->group(function () {
-        Route::get('/dashboard', [DispatchController::class, 'operatorIndex'])->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'operator'])->name('dashboard');
         Route::get('/assignments/{assignment}', [DispatchController::class, 'operatorShow'])
             ->middleware('role:operator')
             ->name('assignments.show');
@@ -190,9 +186,6 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('citizen')->name('citizen.')->middleware('role:admin,patient,citizen')->group(function () {
-        Route::view('/dashboard', 'workspace', [
-            'title' => 'Citizen Dashboard',
-            'description' => 'Create emergency requests and track your own requests.',
-        ])->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'citizen'])->name('dashboard');
     });
 });
