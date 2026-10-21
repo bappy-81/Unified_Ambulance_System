@@ -23,6 +23,7 @@
             @if (auth()->user()->role === 'admin')
                 <a href="{{ route('admin.hospitals.index') }}">Hospitals</a>
                 <a href="{{ route('admin.ambulances.index') }}">Ambulances</a>
+                <a href="{{ route('admin.reports') }}">Reports</a>
                 <a href="{{ route('dispatch.emergency-requests.index') }}">Emergency requests</a>
                 <a href="{{ route('admin.driver-applications.index') }}">Driver applications</a>
             @elseif (auth()->user()->role === 'dispatcher')
