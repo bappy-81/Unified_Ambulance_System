@@ -97,19 +97,22 @@ class MarketplaceController extends Controller
                         ->where('is_active', true)
                         ->where('status', 'available')
                         ->whereNotNull('driver_user_id')
-                        ->whereNotNull('latitude')
-                        ->whereNotNull('longitude')
                         ->orderBy('vehicle_number')
                         ->with('driver')
                         ->get()
                         ->map(function (Ambulance $ambulance) use ($locations): Ambulance {
-                            $ambulance->distance_km = $this->distanceInKilometers(
-                                $locations['pickup']['latitude'],
-                                $locations['pickup']['longitude'],
-                                (float) $ambulance->latitude,
-                                (float) $ambulance->longitude,
-                            );
-                            $ambulance->has_fresh_live_location = $ambulance->location_updated_at !== null
+                            $hasCoordinates = $ambulance->latitude !== null
+                                && $ambulance->longitude !== null;
+                            $ambulance->distance_km = $hasCoordinates
+                                ? $this->distanceInKilometers(
+                                    $locations['pickup']['latitude'],
+                                    $locations['pickup']['longitude'],
+                                    (float) $ambulance->latitude,
+                                    (float) $ambulance->longitude,
+                                )
+                                : null;
+                            $ambulance->has_fresh_live_location = $hasCoordinates
+                                && $ambulance->location_updated_at !== null
                                 && $ambulance->location_updated_at->gte(now()->subSeconds(60));
 
                             return $ambulance;
