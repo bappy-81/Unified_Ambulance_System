@@ -13,7 +13,7 @@ Driver dashboard | UEAS
         @endif
         <dl class="details-grid">
             <dt>Ambulance</dt><dd>{{ $ambulance->vehicle_number }} · {{ $ambulance->type }}</dd>
-            <dt>Availability</dt><dd><span class="status-badge status-{{ $ambulance->status }}">{{ ucfirst($ambulance->status) }}</span></dd>
+            <dt>Availability</dt><dd><span class="status-badge availability-indicator availability-indicator--{{ $ambulance->status === 'available' ? 'available' : 'unavailable' }}">{{ ucfirst($ambulance->status) }}</span></dd>
             <dt>Live location</dt><dd>{{ $ambulance->location_updated_at ? 'Sharing while available' : 'Not sharing' }}</dd>
         </dl>
         @unless ($verificationUpdatePending)

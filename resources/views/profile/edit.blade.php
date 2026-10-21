@@ -20,6 +20,19 @@ Edit profile | UEAS
             <input id="phone" name="phone" type="tel" value="{{ old('phone', $user->phone) }}" maxlength="30" required autocomplete="tel">
             <label for="address">Address</label>
             <textarea id="address" name="address" rows="3" maxlength="500">{{ old('address', $user->address) }}</textarea>
+            @if ($user->role === 'driver')
+                <label for="district_id">Primary district (Zilla)</label>
+                <select id="district_id" name="district_id">
+                    <option value="">Select district</option>
+                    @foreach ($districts as $district)
+                        <option value="{{ $district['id'] }}" @selected(old('district_id', $user->ambulance?->primary_district_id ?? $user->driverApplication?->district_id) === $district['id'])>{{ $district['name'] }} ({{ $district['bn_name'] }})</option>
+                    @endforeach
+                </select>
+                <label for="upazila_id">Primary upazila</label>
+                <select id="upazila_id" name="upazila_id" disabled>
+                    <option value="">Select a district first</option>
+                </select>
+            @endif
             <button class="btn" type="submit">Save profile</button>
         </form>
 
@@ -63,4 +76,32 @@ Edit profile | UEAS
             <p class="form-intro">This demo driver account has no verification documents to update.</p>
         @endif
     </main>
+    @if ($user->role === 'driver')
+        <script>
+            const upazilasByDistrict = @json($upazilasByDistrict);
+            const districtSelect = document.getElementById('district_id');
+            const upazilaSelect = document.getElementById('upazila_id');
+            const selectedUpazilaId = @json(old('upazila_id', $user->ambulance?->primary_upazila_id ?? $user->driverApplication?->upazila_id ?? ''));
+
+            function populateUpazilas() {
+                const upazilas = upazilasByDistrict[districtSelect.value] || [];
+                upazilaSelect.replaceChildren(new Option(
+                    upazilas.length ? 'Select upazila' : 'Select a district first',
+                    ''
+                ));
+                upazilas.forEach((upazila) => {
+                    upazilaSelect.add(new Option(
+                        `${upazila.name} (${upazila.bn_name})`,
+                        upazila.id,
+                        false,
+                        upazila.id === selectedUpazilaId
+                    ));
+                });
+                upazilaSelect.disabled = upazilas.length === 0;
+            }
+
+            districtSelect.addEventListener('change', populateUpazilas);
+            populateUpazilas();
+        </script>
+    @endif
 @endsection

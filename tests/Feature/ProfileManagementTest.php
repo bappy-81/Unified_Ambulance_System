@@ -6,6 +6,7 @@ use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\DriverApplication;
 use App\Models\User;
+use App\Services\BangladeshGeography;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -68,6 +69,11 @@ class ProfileManagementTest extends TestCase
             ->assertRedirect(route('profile.show'));
 
         $this->actingAs($driver)
+            ->get(route('driver.dashboard'))
+            ->assertOk()
+            ->assertSee('availability-indicator--available');
+
+        $this->actingAs($driver)
             ->post(route('driver.profile.verification-update'), [
                 'confirm_temporary_block' => '1',
                 'vehicle_number' => 'NEW-AMB-9001',
@@ -110,6 +116,7 @@ class ProfileManagementTest extends TestCase
             ->get(route('driver.dashboard'))
             ->assertOk()
             ->assertSee('booking controls are temporarily blocked')
+            ->assertSee('availability-indicator--unavailable')
             ->assertDontSee('Save availability and location');
 
         $this->actingAs($driver)
@@ -119,6 +126,51 @@ class ProfileManagementTest extends TestCase
                 'longitude' => '88.89',
             ])
             ->assertSessionHasErrors('status');
+    }
+
+    public function test_driver_can_update_contact_details_and_primary_service_area_without_admin_approval(): void
+    {
+        [$driver, $application, $ambulance] = $this->createVerifiedDriver();
+        $geography = app(BangladeshGeography::class);
+        $district = $geography->districts()[0];
+        $upazila = $geography->upazilasForDistrict($district['id'])[0];
+
+        $this->actingAs($driver)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Primary district (Zilla)')
+            ->assertSee('Primary upazila');
+
+        $this->put(route('profile.update'), [
+            'name' => 'Driver Updated Immediately',
+            'email' => 'driver-updated@example.com',
+            'phone' => '01755555555',
+            'address' => 'Updated address',
+            'district_id' => $district['id'],
+            'upazila_id' => $upazila['id'],
+        ])->assertRedirect(route('profile.show'));
+
+        $this->assertDatabaseHas('users', [
+            'id' => $driver->id,
+            'name' => 'Driver Updated Immediately',
+            'email' => 'driver-updated@example.com',
+            'phone' => '01755555555',
+        ]);
+        $this->assertDatabaseHas('driver_applications', [
+            'id' => $application->id,
+            'name' => 'Driver Updated Immediately',
+            'email' => 'driver-updated@example.com',
+            'phone' => '01755555555',
+            'district_id' => $district['id'],
+            'upazila_id' => $upazila['id'],
+        ]);
+        $this->assertDatabaseHas('ambulances', [
+            'id' => $ambulance->id,
+            'primary_district_id' => $district['id'],
+            'primary_upazila_id' => $upazila['id'],
+            'status' => 'available',
+        ]);
+        $this->assertDatabaseCount('driver_profile_change_requests', 0);
     }
 
     public function test_admin_approval_applies_driver_documents_and_ambulance_changes(): void
@@ -153,6 +205,9 @@ class ProfileManagementTest extends TestCase
             'id' => $changeRequest->id,
             'status' => 'approved',
         ]);
+        $notification = $driver->notifications()->firstOrFail();
+        $this->assertSame('approved', $notification->data['status']);
+        $this->assertStringContainsString('approved', $notification->data['message']);
     }
 
     public function test_rejected_driver_document_update_keeps_existing_verified_documents(): void
@@ -164,6 +219,10 @@ class ProfileManagementTest extends TestCase
         ]);
         $driver->ambulance()->update(['status' => 'unavailable']);
         $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->post(route('admin.driver-profile-updates.reject', $changeRequest))
+            ->assertSessionHasErrors('admin_notes');
 
         $this->actingAs($admin)
             ->post(route('admin.driver-profile-updates.reject', $changeRequest), [
@@ -184,6 +243,9 @@ class ProfileManagementTest extends TestCase
             'driver_user_id' => $driver->id,
             'status' => 'available',
         ]);
+        $notification = $driver->notifications()->firstOrFail();
+        $this->assertSame('rejected', $notification->data['status']);
+        $this->assertStringContainsString('Image is unclear.', $notification->data['message']);
     }
 
     public function test_driver_must_accept_temporary_block_before_sending_update(): void

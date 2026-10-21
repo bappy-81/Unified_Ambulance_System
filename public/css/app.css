@@ -655,6 +655,31 @@ footer {
     font-weight: bold;
 }
 
+.availability-indicator--available {
+    animation: availability-pulse-green 1.2s ease-in-out infinite;
+}
+
+.availability-indicator--unavailable {
+    animation: availability-pulse-red 1.2s ease-in-out infinite;
+}
+
+@keyframes availability-pulse-green {
+    0%, 100% { background: #dcfce7; color: #166534; }
+    50% { background: #16a34a; color: #fff; }
+}
+
+@keyframes availability-pulse-red {
+    0%, 100% { background: #fee2e2; color: #991b1b; }
+    50% { background: #dc2626; color: #fff; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .availability-indicator--available,
+    .availability-indicator--unavailable {
+        animation: none;
+    }
+}
+
 .status-pending {
     background: #fef3c7;
     color: #92400e;

@@ -21,6 +21,8 @@ My profile | UEAS
             @if ($user->role === 'driver' && $user->ambulance)
                 <dt>Ambulance</dt><dd>{{ $user->ambulance->vehicle_number }} · {{ $user->ambulance->type }}</dd>
                 <dt>Availability</dt><dd>{{ ucfirst($user->ambulance->status) }}</dd>
+                <dt>Primary district</dt><dd>{{ $primaryDistrict['name'] ?? '—' }}</dd>
+                <dt>Primary upazila</dt><dd>{{ $primaryUpazila['name'] ?? '—' }}</dd>
             @endif
         </dl>
 
@@ -40,7 +42,7 @@ My profile | UEAS
                 <p class="form-intro">Verification documents are not available for this demo driver account.</p>
             @endif
             @if ($pendingChangeRequest)
-                <p class="status-message">Your document/vehicle update request #{{ $pendingChangeRequest->id }} is awaiting admin approval. Your current verified details remain active.</p>
+                <p class="status-message">Your document/vehicle update request #{{ $pendingChangeRequest->id }} is awaiting admin approval. Your ambulance is temporarily unavailable until review; your current verified details remain active.</p>
             @endif
         @endif
     </main>

@@ -38,8 +38,8 @@ Review driver profile update | UEAS
                 <form method="POST" action="{{ route('admin.driver-profile-updates.approve', $changeRequest) }}">@csrf<button class="btn" type="submit">Approve update</button></form>
                 <form class="reject-form" method="POST" action="{{ route('admin.driver-profile-updates.reject', $changeRequest) }}">
                     @csrf
-                    <label for="admin_notes">Reason for rejection (optional)</label>
-                    <textarea id="admin_notes" name="admin_notes" rows="2" maxlength="2000"></textarea>
+                    <label for="admin_notes">Reason for rejection (required)</label>
+                    <textarea id="admin_notes" name="admin_notes" rows="2" maxlength="2000" required>{{ old('admin_notes') }}</textarea>
                     @error('admin_notes')<p class="field-error">{{ $message }}</p>@enderror
                     <button class="danger-button" type="submit">Reject update</button>
                 </form>
