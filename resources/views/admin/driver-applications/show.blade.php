@@ -14,6 +14,7 @@ Review driver application | UEAS
         <dl class="details-grid">
             <dt>Email</dt><dd>{{ $application->email }}</dd><dt>Mobile</dt><dd>{{ $application->phone }}</dd>
             <dt>Address</dt><dd>{{ $application->address }}</dd><dt>Ambulance</dt><dd>{{ $application->vehicle_number }} · {{ $application->vehicle_type }}</dd>
+            <dt>Primary service area</dt><dd>{{ app(\App\Services\BangladeshGeography::class)->district($application->district_id)['name'] ?? '—' }} · {{ app(\App\Services\BangladeshGeography::class)->upazila($application->upazila_id)['name'] ?? '—' }}</dd>
             <dt>Submitted</dt><dd>{{ $application->created_at->format('F j, Y H:i') }}</dd>
             @if ($application->admin_notes)<dt>Review notes</dt><dd>{{ $application->admin_notes }}</dd>@endif
         </dl>

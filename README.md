@@ -9,7 +9,7 @@ A web-based ambulance coordination platform for submitting emergency requests, m
 ## Highlights
 
 - **Emergency requests:** Patients can submit and track requests, provide a pickup address, and optionally select map coordinates.
-- **Ambulance marketplace:** Patients choose pickup and destination district/upazila, enter local addresses, and see available verified ambulances ordered by distance from the mapped pickup.
+- **Ambulance marketplace:** Patients choose one of ten ambulance types, pickup and destination district/upazila, and local addresses. Search results show first, with the map hidden until requested and a collapsed option to modify the search. Matching available ambulances are prioritized from the pickup upazila, then the rest of that district, then other districts by distance from pickup. If no ambulance matches the selected type, the marketplace clearly says so and shows other available types in the same location priority order. Drivers choose their ambulance type and primary district/upazila when applying.
 - **Dispatch and assignment:** Dispatchers review the request queue, assign or reassign available ambulances and operators, and review assignment history.
 - **Trip workflow:** Operators manage only their own assigned trips and advance requests through validated status transitions.
 - **Location sharing:** Operators can explicitly share their location during an active trip. Authorized dispatchers and the request owner can see updates; location refresh uses periodic polling, not real-time streaming.
@@ -102,9 +102,9 @@ The server validates each transition and verifies that the operator owns the ass
 
 ## Maps and location privacy
 
-Emergency requests can use a typed address, a selected point on the map, or browser geolocation. Marketplace searches require a contact number, a Bangladesh district, its matching upazila, and local pickup and destination addresses. The contact number is pre-filled from the patient profile and can be edited for the trip. OpenStreetMap Nominatim maps the typed locations; the contact number is not sent to the geocoder. The patient can review pickup, destination, and available ambulance locations on the map. Search results are ordered by straight-line distance from the mapped pickup point, not road travel time.
+Emergency requests can use a typed address, a selected point on the map, or browser geolocation. Marketplace searches require a contact number, a Bangladesh district, its matching upazila, and local pickup and destination details. Ambulance matching uses the selected district/upazila and the driver's registered primary service area; local pickup/destination details are kept for the driver to identify the exact place and are not used to find or rank ambulances. OpenStreetMap Nominatim receives only the selected upazila and district names to estimate area coordinates; the contact number and local addresses are not sent. Search results prioritize the pickup upazila, then other upazilas in that district, then other districts by approximate straight-line distance from the selected upazila—not road travel time.
 
-The Nominatim public service receives the location text entered for pickup and destination. Location results are cached for 30 days and uncached requests are throttled to no more than one per second. Configure an identifiable `NOMINATIM_USER_AGENT` for production and follow the [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
+The Nominatim public service receives only selected upazila/district names for marketplace area-level distance estimates. Results are cached for 30 days and uncached requests are throttled to no more than one per second. Configure an identifiable `NOMINATIM_USER_AGENT` for production and follow the [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
 
 An operator must explicitly start location sharing during an active trip. Updates are authenticated, ownership-checked, and rate-limited. The request owner and dispatchers can access the latest location for the relevant assignment; this is periodic polling, not real-time tracking.
 

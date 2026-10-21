@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -49,7 +50,11 @@ class DemoDriverSeeder extends Seeder
                 ['vehicle_number' => "TEST-AMB-{$suffix}"],
                 [
                     'driver_user_id' => $driver->id,
-                    'type' => $number % 2 === 0 ? 'Advanced' : 'Basic',
+                    'type' => $number % 2 === 0
+                        ? AmbulanceType::AdvancedLifeSupport->value
+                        : AmbulanceType::BasicLifeSupport->value,
+                    'primary_district_id' => '56',
+                    'primary_upazila_id' => '422',
                     'status' => 'available',
                     'latitude' => $latitude,
                     'longitude' => $longitude,

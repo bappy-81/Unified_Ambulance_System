@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\Hospital;
 use App\Models\User;
@@ -63,7 +64,7 @@ class HospitalAmbulanceManagementTest extends TestCase
         $this->actingAs($admin)
             ->post(route('admin.ambulances.store'), [
                 'vehicle_number' => 'DHA-XX-1234',
-                'type' => 'Basic',
+                'type' => AmbulanceType::BasicLifeSupport->value,
                 'status' => 'available',
                 'hospital_id' => $hospital->id,
                 'latitude' => '25.77',
@@ -80,12 +81,43 @@ class HospitalAmbulanceManagementTest extends TestCase
             ->assertSee('BAUST Medical Center');
     }
 
+    public function test_admin_can_edit_an_ambulance_with_an_existing_legacy_type(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $ambulance = Ambulance::create([
+            'vehicle_number' => 'LEGACY-AMB-01',
+            'type' => 'Non AC',
+            'status' => 'available',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.ambulances.edit', $ambulance))
+            ->assertOk()
+            ->assertSee('Non AC (current type)');
+
+        $this->actingAs($admin)
+            ->put(route('admin.ambulances.update', $ambulance), [
+                'vehicle_number' => 'LEGACY-AMB-02',
+                'type' => 'Non AC',
+                'status' => 'unavailable',
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.ambulances.show', $ambulance));
+
+        $this->assertDatabaseHas('ambulances', [
+            'id' => $ambulance->id,
+            'vehicle_number' => 'LEGACY-AMB-02',
+            'type' => 'Non AC',
+            'status' => 'unavailable',
+        ]);
+    }
+
     public function test_duplicate_ambulance_number_is_rejected(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         Ambulance::create([
             'vehicle_number' => 'DHA-XX-1234',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
         ]);
 
@@ -93,7 +125,7 @@ class HospitalAmbulanceManagementTest extends TestCase
             ->from(route('admin.ambulances.create'))
             ->post(route('admin.ambulances.store'), [
                 'vehicle_number' => 'DHA-XX-1234',
-                'type' => 'Advanced',
+                'type' => AmbulanceType::AdvancedLifeSupport->value,
                 'status' => 'available',
             ])
             ->assertRedirect(route('admin.ambulances.create'))
@@ -110,7 +142,7 @@ class HospitalAmbulanceManagementTest extends TestCase
             ->from(route('admin.ambulances.create'))
             ->post(route('admin.ambulances.store'), [
                 'vehicle_number' => 'DHA-XX-9999',
-                'type' => 'Basic',
+                'type' => AmbulanceType::BasicLifeSupport->value,
                 'status' => 'on-fire',
                 'latitude' => '91',
                 'longitude' => '-181',
@@ -146,10 +178,16 @@ class HospitalAmbulanceManagementTest extends TestCase
         ]);
         $ambulance = Ambulance::create([
             'vehicle_number' => 'DHA-XX-1234',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'unavailable',
             'hospital_id' => $hospital->id,
         ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.ambulances.index'))
+            ->assertOk()
+            ->assertSee('data-confirm="Deactivate this ambulance? It will no longer appear in patient search."', false)
+            ->assertSee(route('admin.ambulances.destroy', $ambulance), false);
 
         $this->actingAs($admin)
             ->delete(route('admin.ambulances.destroy', $ambulance))

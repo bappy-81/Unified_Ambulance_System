@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\User;
 use App\Services\BangladeshGeography;
@@ -21,6 +22,31 @@ class AmbulanceMarketplaceTest extends TestCase
         Cache::flush();
     }
 
+    public function test_patient_can_request_an_available_ambulance_from_the_other_types_list(): void
+    {
+        $this->fakeGeocoder();
+        $patient = User::factory()->create(['role' => 'patient']);
+        $driver = User::factory()->create(['role' => 'driver']);
+        $ambulance = Ambulance::create([
+            'driver_user_id' => $driver->id,
+            'vehicle_number' => 'BLS-BOOK-01',
+            'type' => AmbulanceType::BasicLifeSupport->value,
+            'status' => 'available',
+        ]);
+
+        $this->actingAs($patient)
+            ->post(route('marketplace.book', $ambulance), $this->validBookingInput([
+                'ambulance_type' => AmbulanceType::AdvancedLifeSupport->value,
+            ]))
+            ->assertRedirect(route('bookings.show', 1));
+
+        $this->assertDatabaseHas('ambulance_bookings', [
+            'patient_user_id' => $patient->id,
+            'ambulance_id' => $ambulance->id,
+            'status' => 'pending',
+        ]);
+    }
+
     public function test_patient_can_open_marketplace_before_entering_search_location(): void
     {
         $patient = User::factory()->create(['role' => 'patient', 'phone' => '01711112222']);
@@ -32,9 +58,14 @@ class AmbulanceMarketplaceTest extends TestCase
             ->assertSee('District (Zilla)')
             ->assertSee('Upazila')
             ->assertSee('Destination')
+            ->assertSee('Ambulance type')
             ->assertSee('id="contact_phone"', false)
             ->assertSee('value="01711112222"', false)
             ->assertSee('method="POST" action="'.route('marketplace.search').'"', false);
+        $this->assertStringNotContainsString(
+            'Choose pickup and destination districts and upazilas.',
+            $this->get(route('marketplace.index'))->getContent()
+        );
     }
 
     public function test_district_and_upazila_suggestions_are_alphabetically_sorted_and_searchable(): void
@@ -47,6 +78,10 @@ class AmbulanceMarketplaceTest extends TestCase
             ->assertSee('list="pickup_upazila_options"', false)
             ->assertSee('list="dropoff_upazila_options"', false)
             ->assertSee('toLocaleLowerCase()', false);
+
+        foreach (AmbulanceType::cases() as $type) {
+            $response->assertSee($type->value)->assertSee($type->description());
+        }
 
         preg_match('/<datalist id="pickup_district_options">(.*?)<\/datalist>/s', $response->getContent(), $matches);
         preg_match_all('/<option value="([^"]+)"/', $matches[1] ?? '', $districtOptions);
@@ -72,7 +107,7 @@ class AmbulanceMarketplaceTest extends TestCase
         Ambulance::create([
             'driver_user_id' => $farDriver->id,
             'vehicle_number' => 'FAR-1001',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
             'latitude' => '23',
             'longitude' => '90',
@@ -80,7 +115,7 @@ class AmbulanceMarketplaceTest extends TestCase
         Ambulance::create([
             'driver_user_id' => $nearDriver->id,
             'vehicle_number' => 'NEAR-1001',
-            'type' => 'Advanced',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
             'latitude' => '25.77',
             'longitude' => '88.89',
@@ -88,7 +123,7 @@ class AmbulanceMarketplaceTest extends TestCase
         Ambulance::create([
             'driver_user_id' => $unavailableDriver->id,
             'vehicle_number' => 'OFF-1001',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'unavailable',
             'latitude' => '25.77',
             'longitude' => '88.89',
@@ -98,8 +133,154 @@ class AmbulanceMarketplaceTest extends TestCase
             ->post(route('marketplace.search'), $this->validLocationInput())
             ->assertOk()
             ->assertSeeInOrder(['Nearby Driver', 'Far Driver'])
+            ->assertSeeInOrder(['Available Basic Life Support (BLS) ambulances', 'Nearby Driver', 'Modify search'])
             ->assertDontSee('Unavailable Driver')
-            ->assertSee('ambulance-search-map');
+            ->assertSee('id="show-search-map"', false)
+            ->assertSee('id="modify-search-trigger"', false)
+            ->assertSee('id="modify-search"', false)
+            ->assertSee('modifySearch.scrollIntoView', false)
+            ->assertDontSee('Ambulance matching uses these areas only')
+            ->assertDontSee('Results prioritize ambulances registered in the pickup upazila')
+            ->assertSee('aria-expanded="false"', false)
+            ->assertSee('id="ambulance-search-map"', false)
+            ->assertSee('id="ambulance-search-map" class="location-map ambulance-search-map" role="region" aria-label="Map of pickup, destination, and available ambulances" hidden', false)
+            ->assertSee('data-selected-id="56"', false)
+            ->assertSee('BAUST main gate')
+            ->assertSee('Saidpur General Hospital');
+    }
+
+    public function test_patient_search_only_shows_ambulances_of_the_selected_type(): void
+    {
+        $this->fakeGeocoder();
+        $patient = User::factory()->create(['role' => 'patient']);
+        $matchingDriver = User::factory()->create(['name' => 'BLS Driver', 'role' => 'driver']);
+        $otherTypeDriver = User::factory()->create(['name' => 'ALS Driver', 'role' => 'driver']);
+
+        Ambulance::create([
+            'driver_user_id' => $matchingDriver->id,
+            'vehicle_number' => 'BLS-1001',
+            'type' => AmbulanceType::BasicLifeSupport->value,
+            'status' => 'available',
+            'latitude' => '25.77',
+            'longitude' => '88.89',
+        ]);
+        Ambulance::create([
+            'driver_user_id' => $otherTypeDriver->id,
+            'vehicle_number' => 'ALS-1001',
+            'type' => AmbulanceType::AdvancedLifeSupport->value,
+            'status' => 'available',
+            'latitude' => '25.77',
+            'longitude' => '88.89',
+        ]);
+
+        $this->actingAs($patient)
+            ->post(route('marketplace.search'), $this->validLocationInput())
+            ->assertOk()
+            ->assertSee('BLS Driver')
+            ->assertDontSee('ALS Driver');
+    }
+
+    public function test_search_prioritizes_primary_upazila_then_district_then_nearest_other_district(): void
+    {
+        $this->fakeGeocoder();
+        $patient = User::factory()->create(['role' => 'patient']);
+        $drivers = collect([
+            'Same Upazila' => ['district' => '56', 'upazila' => '422', 'latitude' => '25.80', 'longitude' => '88.92'],
+            'Same District' => ['district' => '56', 'upazila' => '421', 'latitude' => '25.77', 'longitude' => '88.89'],
+            'Nearby District' => ['district' => '47', 'upazila' => '422', 'latitude' => '25.77', 'longitude' => '88.89'],
+            'Far District' => ['district' => '1', 'upazila' => '1', 'latitude' => '23', 'longitude' => '90'],
+        ])->map(function (array $location, string $name): User {
+            $driver = User::factory()->create(['name' => $name, 'role' => 'driver']);
+            Ambulance::create([
+                'driver_user_id' => $driver->id,
+                'vehicle_number' => str_replace(' ', '-', strtoupper($name)).'-01',
+                'type' => AmbulanceType::BasicLifeSupport->value,
+                'primary_district_id' => $location['district'],
+                'primary_upazila_id' => $location['upazila'],
+                'status' => 'available',
+                'latitude' => $location['latitude'],
+                'longitude' => $location['longitude'],
+            ]);
+
+            return $driver;
+        });
+
+        $this->actingAs($patient)
+            ->post(route('marketplace.search'), $this->validLocationInput())
+            ->assertOk()
+            ->assertSeeInOrder([
+                $drivers['Same Upazila']->name,
+                $drivers['Same District']->name,
+                $drivers['Nearby District']->name,
+                $drivers['Far District']->name,
+            ]);
+    }
+
+    public function test_search_shows_other_available_types_in_location_priority_order_when_selected_type_is_unavailable(): void
+    {
+        $this->fakeGeocoder();
+        $patient = User::factory()->create(['role' => 'patient']);
+        $drivers = collect([
+            'Same Upazila' => [
+                'type' => AmbulanceType::AdvancedLifeSupport->value,
+                'district' => '56',
+                'upazila' => '422',
+                'latitude' => '25.80',
+                'longitude' => '88.92',
+            ],
+            'Same District' => [
+                'type' => AmbulanceType::Icu->value,
+                'district' => '56',
+                'upazila' => '421',
+                'latitude' => '25.77',
+                'longitude' => '88.89',
+            ],
+            'Nearby District' => [
+                'type' => AmbulanceType::Ac->value,
+                'district' => '47',
+                'upazila' => '423',
+                'latitude' => '25.77',
+                'longitude' => '88.89',
+            ],
+            'Far District' => [
+                'type' => AmbulanceType::Boat->value,
+                'district' => '1',
+                'upazila' => '1',
+                'latitude' => '23',
+                'longitude' => '90',
+            ],
+        ])->map(function (array $location, string $name): User {
+            $driver = User::factory()->create(['name' => $name, 'role' => 'driver']);
+            Ambulance::create([
+                'driver_user_id' => $driver->id,
+                'vehicle_number' => str_replace(' ', '-', strtoupper($name)).'-02',
+                'type' => $location['type'],
+                'primary_district_id' => $location['district'],
+                'primary_upazila_id' => $location['upazila'],
+                'status' => 'available',
+                'latitude' => $location['latitude'],
+                'longitude' => $location['longitude'],
+            ]);
+
+            return $driver;
+        });
+
+        $this->actingAs($patient)
+            ->post(route('marketplace.search'), $this->validLocationInput([
+                'ambulance_type' => AmbulanceType::BasicLifeSupport->value,
+            ]))
+            ->assertOk()
+            ->assertSee('Basic Life Support (BLS) is not currently available')
+            ->assertSee('Others Available Ambulances (4)')
+            ->assertSeeInOrder([
+                $drivers['Same Upazila']->name,
+                $drivers['Same District']->name,
+                $drivers['Nearby District']->name,
+                $drivers['Far District']->name,
+            ])
+            ->assertSeeInOrder(['Others Available Ambulances (4)', 'Same Upazila', 'Modify search'])
+            ->assertSee('id="ambulance-search-map"', false)
+            ->assertSee('id="ambulance-search-map" class="location-map ambulance-search-map" role="region" aria-label="Map of pickup, destination, and available ambulances" hidden', false);
     }
 
     public function test_search_requires_an_upazila_belonging_to_the_selected_district(): void
@@ -119,7 +300,7 @@ class AmbulanceMarketplaceTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_search_shows_a_clear_error_when_a_location_cannot_be_mapped(): void
+    public function test_search_shows_a_clear_error_when_the_selected_upazila_cannot_be_mapped(): void
     {
         $patient = User::factory()->create(['role' => 'patient']);
         Http::fake(fn () => Http::response([], 200));
@@ -129,7 +310,8 @@ class AmbulanceMarketplaceTest extends TestCase
                 'pickup_address' => 'No map target test location',
             ]))
             ->assertOk()
-            ->assertSee('We could not find this location on the map')
+            ->assertSee('We could not locate the selected upazila on the map')
+            ->assertSee('class="validation-errors" role="alert"', false)
             ->assertDontSee('ambulance-search-map');
     }
 
@@ -141,7 +323,7 @@ class AmbulanceMarketplaceTest extends TestCase
         $ambulance = Ambulance::create([
             'driver_user_id' => $driver->id,
             'vehicle_number' => 'TOGGLE-1001',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'unavailable',
             'latitude' => '25.77',
             'longitude' => '88.89',
@@ -196,7 +378,7 @@ class AmbulanceMarketplaceTest extends TestCase
         $firstAmbulance = Ambulance::create([
             'driver_user_id' => $firstDriver->id,
             'vehicle_number' => 'AAA-1001',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
             'latitude' => '25.77',
             'longitude' => '88.89',
@@ -204,7 +386,7 @@ class AmbulanceMarketplaceTest extends TestCase
         Ambulance::create([
             'driver_user_id' => $secondDriver->id,
             'vehicle_number' => 'BBB-1001',
-            'type' => 'Advanced',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
             'latitude' => '25.78',
             'longitude' => '88.90',
@@ -246,8 +428,10 @@ class AmbulanceMarketplaceTest extends TestCase
             'contact_phone' => '01712345678',
             'status' => 'pending',
         ]);
-        Http::assertSentCount(2);
-        Http::assertSent(fn ($request): bool => str_contains($request->url(), 'BAUST')
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request): bool => ($request['q'] ?? null) === 'Syedpur, Nilphamari, Bangladesh'
+            && ! str_contains($request->url(), 'BAUST main gate')
+            && ! str_contains($request->url(), 'Saidpur General Hospital')
             && ! str_contains($request->url(), '01712345678'));
     }
 
@@ -259,7 +443,7 @@ class AmbulanceMarketplaceTest extends TestCase
         $ambulance = Ambulance::create([
             'driver_user_id' => $driver->id,
             'vehicle_number' => 'DRV-2001',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
             'latitude' => '25.77',
             'longitude' => '88.89',
@@ -304,7 +488,7 @@ class AmbulanceMarketplaceTest extends TestCase
         $ambulance = Ambulance::create([
             'driver_user_id' => $driver->id,
             'vehicle_number' => 'DRV-PHONE-01',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
         ]);
 
@@ -329,7 +513,7 @@ class AmbulanceMarketplaceTest extends TestCase
         $ambulance = Ambulance::create([
             'driver_user_id' => $driver->id,
             'vehicle_number' => 'DRV-2002',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
         ]);
         $booking = $patient->ambulanceBookings()->create([
@@ -356,7 +540,7 @@ class AmbulanceMarketplaceTest extends TestCase
         $ambulance = Ambulance::create([
             'driver_user_id' => $driver->id,
             'vehicle_number' => 'DRV-2003',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
         ]);
         $booking = $owner->ambulanceBookings()->create([
@@ -380,7 +564,7 @@ class AmbulanceMarketplaceTest extends TestCase
         $ambulance = Ambulance::create([
             'driver_user_id' => $ownerDriver->id,
             'vehicle_number' => 'DRV-2004',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
         ]);
         $booking = $patient->ambulanceBookings()->create([
@@ -405,7 +589,7 @@ class AmbulanceMarketplaceTest extends TestCase
         $ambulance = Ambulance::create([
             'driver_user_id' => $driver->id,
             'vehicle_number' => 'DRV-2005',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'booked',
         ]);
         $booking = $patient->ambulanceBookings()->create([
@@ -427,6 +611,7 @@ class AmbulanceMarketplaceTest extends TestCase
     private function validLocationInput(array $overrides = []): array
     {
         return array_merge([
+            'ambulance_type' => AmbulanceType::BasicLifeSupport->value,
             'pickup_address' => 'BAUST main gate',
             'contact_phone' => '01711112222',
             'pickup_district_id' => '56',

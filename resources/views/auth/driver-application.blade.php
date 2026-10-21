@@ -58,7 +58,23 @@ Driver application | UEAS
             <label for="vehicle_number">Ambulance registration number</label>
             <input id="vehicle_number" name="vehicle_number" value="{{ old('vehicle_number') }}" maxlength="50" required>
             <label for="vehicle_type">Ambulance type</label>
-            <input id="vehicle_type" name="vehicle_type" value="{{ old('vehicle_type') }}" maxlength="50" placeholder="Basic, Advanced..." required>
+            <select id="vehicle_type" name="vehicle_type" required>
+                <option value="">Select ambulance type</option>
+                @foreach ($ambulanceTypes as $type)
+                    <option value="{{ $type->value }}" @selected(old('vehicle_type') === $type->value)>{{ $type->value }} — {{ $type->description() }}</option>
+                @endforeach
+            </select>
+            <label for="district_id">Primary district (Zilla)</label>
+            <select id="district_id" name="district_id" required>
+                <option value="">Select district</option>
+                @foreach ($districts as $district)
+                    <option value="{{ $district['id'] }}" @selected(old('district_id') === $district['id'])>{{ $district['name'] }} ({{ $district['bn_name'] }})</option>
+                @endforeach
+            </select>
+            <label for="upazila_id">Primary upazila</label>
+            <select id="upazila_id" name="upazila_id" required disabled>
+                <option value="">Select a district first</option>
+            </select>
             <p class="upload-help">Upload clear JPG, PNG, or WebP images. Each file must be 4 MB or smaller. Documents are stored privately and only admins can review them.</p>
             <label for="profile_photo">Your photo</label>
             <input id="profile_photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp" required>
@@ -74,4 +90,30 @@ Driver application | UEAS
         </form>
         <p class="auth-switch">Already approved? <a href="{{ route('login') }}">Log in</a></p>
     </main>
+    <script>
+        const upazilasByDistrict = @json($upazilasByDistrict);
+        const districtSelect = document.getElementById('district_id');
+        const upazilaSelect = document.getElementById('upazila_id');
+        const selectedUpazilaId = @json(old('upazila_id', ''));
+
+        function populateUpazilas() {
+            const upazilas = upazilasByDistrict[districtSelect.value] || [];
+            upazilaSelect.replaceChildren(new Option(
+                upazilas.length ? 'Select upazila' : 'Select a district first',
+                ''
+            ));
+            upazilas.forEach((upazila) => {
+                upazilaSelect.add(new Option(
+                    `${upazila.name} (${upazila.bn_name})`,
+                    upazila.id,
+                    false,
+                    upazila.id === selectedUpazilaId
+                ));
+            });
+            upazilaSelect.disabled = upazilas.length === 0;
+        }
+
+        districtSelect.addEventListener('change', populateUpazilas);
+        populateUpazilas();
+    </script>
 @endsection

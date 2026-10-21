@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -98,7 +99,7 @@ class AuthenticationTest extends TestCase
         Ambulance::create([
             'driver_user_id' => $driver->id,
             'vehicle_number' => 'CONFIRM-LOGOUT',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
             'latitude' => '25.77',
             'longitude' => '88.89',

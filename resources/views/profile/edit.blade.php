@@ -34,7 +34,12 @@ Edit profile | UEAS
                     <label for="vehicle_number">New ambulance registration number (optional)</label>
                     <input id="vehicle_number" name="vehicle_number" maxlength="50" value="{{ old('vehicle_number') }}">
                     <label for="vehicle_type">New ambulance type (optional)</label>
-                    <input id="vehicle_type" name="vehicle_type" maxlength="50" value="{{ old('vehicle_type') }}">
+                    <select id="vehicle_type" name="vehicle_type">
+                        <option value="">No change</option>
+                        @foreach ($ambulanceTypes as $type)
+                            <option value="{{ $type->value }}" @selected(old('vehicle_type') === $type->value)>{{ $type->value }}</option>
+                        @endforeach
+                    </select>
                     <p class="upload-help">Leave unchanged documents empty. JPG, PNG, or WebP only; maximum 4 MB per file.</p>
                     <label for="profile_photo">Replacement profile photo</label>
                     <input id="profile_photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp">

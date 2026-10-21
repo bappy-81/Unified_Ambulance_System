@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\AmbulanceAssignment;
 use App\Models\EmergencyRequest;
@@ -201,7 +202,7 @@ class DashboardReportTest extends TestCase
     ): Ambulance {
         return Ambulance::create([
             'vehicle_number' => $vehicleNumber,
-            'type' => 'Basic Life Support',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => $status,
             'hospital_id' => $hospital?->id,
             'is_active' => true,

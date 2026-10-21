@@ -15,6 +15,8 @@ class Ambulance extends Model
         'driver_user_id',
         'vehicle_number',
         'type',
+        'primary_district_id',
+        'primary_upazila_id',
         'status',
         'hospital_id',
         'latitude',

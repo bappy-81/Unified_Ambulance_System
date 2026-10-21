@@ -4,7 +4,15 @@
     <label for="vehicle_number">Vehicle number</label>
     <input id="vehicle_number" name="vehicle_number" value="{{ old('vehicle_number', $ambulance->vehicle_number) }}" maxlength="50" required>
     <label for="type">Type</label>
-    <input id="type" name="type" value="{{ old('type', $ambulance->type) }}" maxlength="50" placeholder="Basic, Advanced..." required>
+    <select id="type" name="type" required>
+        <option value="">Select ambulance type</option>
+        @if ($ambulance->exists && ! in_array($ambulance->type, \App\Enums\AmbulanceType::values(), true))
+            <option value="{{ $ambulance->type }}" @selected(old('type', $ambulance->type) === $ambulance->type)>{{ $ambulance->type }} (current type)</option>
+        @endif
+        @foreach ($ambulanceTypes as $type)
+            <option value="{{ $type->value }}" @selected(old('type', $ambulance->type) === $type->value)>{{ $type->value }}</option>
+        @endforeach
+    </select>
     <label for="status">Status</label>
     <select id="status" name="status" required>
         @foreach (['available' => 'Available', 'maintenance' => 'Maintenance', 'unavailable' => 'Unavailable'] as $value => $label)

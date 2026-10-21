@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\DriverProfileChangeRequest;
 use App\Models\User;
@@ -41,6 +42,7 @@ class ProfileController extends Controller
 
         return view('profile.edit', [
             'user' => $user,
+            'ambulanceTypes' => AmbulanceType::cases(),
             'pendingChangeRequest' => $user->role === 'driver'
                 ? $user->driverProfileChangeRequests()->where('status', 'pending')->latest()->first()
                 : null,
@@ -98,7 +100,7 @@ class ProfileController extends Controller
                 Rule::unique('driver_profile_change_requests', 'vehicle_number')
                     ->where(fn ($query) => $query->where('status', 'pending')),
             ],
-            'vehicle_type' => ['nullable', 'required_with:vehicle_number', 'string', 'max:50'],
+            'vehicle_type' => ['nullable', 'required_with:vehicle_number', Rule::in(AmbulanceType::values())],
         ]);
 
         $documentFields = [

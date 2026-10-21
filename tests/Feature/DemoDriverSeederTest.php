@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\User;
 use Database\Seeders\DemoDriverSeeder;
@@ -26,6 +27,8 @@ class DemoDriverSeederTest extends TestCase
         $this->assertSame(10, User::where('role', 'driver')->count());
         $this->assertSame(10, Ambulance::where('status', 'available')->count());
         $this->assertSame(10, Ambulance::where('is_active', true)->count());
+        $this->assertSame(10, Ambulance::where('primary_district_id', '56')->count());
+        $this->assertSame(10, Ambulance::where('primary_upazila_id', '422')->count());
         $this->assertSame(10, User::where('email', 'like', 'test-driver-%@example.test')->count());
     }
 
@@ -38,6 +41,7 @@ class DemoDriverSeederTest extends TestCase
 
         $this->actingAs($patient)
             ->post(route('marketplace.search'), [
+                'ambulance_type' => AmbulanceType::BasicLifeSupport->value,
                 'contact_phone' => '01711112222',
                 'pickup_address' => 'BAUST, Saidpur',
                 'pickup_district_id' => '56',

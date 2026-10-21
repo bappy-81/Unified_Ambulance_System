@@ -23,7 +23,7 @@ Ambulances | UEAS
                                 <a href="{{ route('admin.ambulances.show', $ambulance) }}">View</a>
                                 <a href="{{ route('admin.ambulances.edit', $ambulance) }}">Edit</a>
                                 @if ($ambulance->is_active)
-                                    <form method="POST" action="{{ route('admin.ambulances.destroy', $ambulance) }}">@csrf @method('DELETE')<button class="text-button" type="submit">Deactivate</button></form>
+                                    <form method="POST" action="{{ route('admin.ambulances.destroy', $ambulance) }}" data-confirm="Deactivate this ambulance? It will no longer appear in patient search.">@csrf @method('DELETE')<button class="text-button" type="submit">Deactivate</button></form>
                                 @endif
                             </td>
                         </tr>

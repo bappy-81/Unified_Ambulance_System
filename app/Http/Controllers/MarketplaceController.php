@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AmbulanceType;
 use App\Exceptions\LocationLookupException;
 use App\Models\Ambulance;
 use App\Models\AmbulanceBooking;
@@ -26,9 +27,10 @@ class MarketplaceController extends Controller
     ): View {
         $searchFields = [
             'contact_phone',
-            'pickup_address',
+            'ambulance_type',
             'pickup_district_id',
             'pickup_upazila_id',
+            'pickup_address',
             'dropoff_address',
             'dropoff_district_id',
             'dropoff_upazila_id',
@@ -36,6 +38,7 @@ class MarketplaceController extends Controller
         $input = $request->isMethod('POST') ? $request->all() : [];
         $hasSearchInput = $request->isMethod('POST');
         $ambulances = null;
+        $otherAmbulances = collect();
         $locations = [];
         $errors = [];
         $pickup = array_intersect_key($input, array_flip($searchFields));
@@ -59,11 +62,7 @@ class MarketplaceController extends Controller
                 foreach (['pickup', 'dropoff'] as $prefix) {
                     $district = $geography->district($validated[$prefix.'_district_id']);
                     $upazila = $geography->upazila($validated[$prefix.'_upazila_id']);
-                    $query = $this->geocodingQuery(
-                        $validated[$prefix.'_address'],
-                        $upazila['name'],
-                        $district['name']
-                    );
+                    $query = $this->geocodingQuery($upazila['name'], $district['name']);
 
                     try {
                         $coordinates = $geocoder->geocode($query);
@@ -77,20 +76,19 @@ class MarketplaceController extends Controller
                     }
 
                     if ($coordinates === null) {
-                        $errors[$prefix.'_address'][] = 'We could not find this location on the map. Add a more specific nearby place or road name.';
+                        $errors[$prefix.'_upazila_id'][] = 'We could not locate the selected upazila on the map. Please check your district and upazila selection.';
                         break;
                     }
 
                     $locations[$prefix] = [
                         ...$coordinates,
-                        'address' => $validated[$prefix.'_address'],
                         'upazila' => $upazila['name'],
                         'district' => $district['name'],
                     ];
                 }
 
                 if ($errors === []) {
-                    $ambulances = Ambulance::query()
+                    $availableAmbulances = Ambulance::query()
                         ->where('is_active', true)
                         ->where('status', 'available')
                         ->whereNotNull('driver_user_id')
@@ -109,18 +107,35 @@ class MarketplaceController extends Controller
 
                             return $ambulance;
                         })
-                        ->sortBy('distance_km')
+                        ->sort(fn (Ambulance $first, Ambulance $second): int => $this->compareAmbulanceLocations(
+                            $first,
+                            $second,
+                            $validated['pickup_district_id'],
+                            $validated['pickup_upazila_id']
+                        ))
                         ->values();
+
+                    $ambulances = $availableAmbulances
+                        ->where('type', $validated['ambulance_type'])
+                        ->values();
+
+                    if ($ambulances->isEmpty()) {
+                        $otherAmbulances = $availableAmbulances
+                            ->where('type', '!=', $validated['ambulance_type'])
+                            ->values();
+                    }
                 }
             }
         }
 
         $view = view('marketplace.index', [
             'ambulances' => $ambulances,
+            'otherAmbulances' => $otherAmbulances,
             'pickup' => $pickup,
             'locations' => $locations,
             'districts' => $geography->districts(),
             'upazilasByDistrict' => $geography->upazilasGroupedByDistrict(),
+            'ambulanceTypes' => AmbulanceType::cases(),
             'searchErrors' => new MessageBag($errors),
         ]);
 
@@ -146,12 +161,10 @@ class MarketplaceController extends Controller
 
         try {
             $pickupCoordinates = $geocoder->geocode($this->geocodingQuery(
-                $validated['pickup_address'],
                 $pickupUpazila['name'],
                 $pickupDistrict['name']
             ));
             $dropoffCoordinates = $geocoder->geocode($this->geocodingQuery(
-                $validated['dropoff_address'],
                 $dropoffUpazila['name'],
                 $dropoffDistrict['name']
             ));
@@ -162,7 +175,7 @@ class MarketplaceController extends Controller
 
         if ($pickupCoordinates === null || $dropoffCoordinates === null) {
             throw ValidationException::withMessages([
-                $pickupCoordinates === null ? 'pickup_address' : 'dropoff_address' => 'We could not verify this location on the map. Please search again with a more specific place or road name.',
+                $pickupCoordinates === null ? 'pickup_upazila_id' : 'dropoff_upazila_id' => 'We could not locate the selected upazila on the map. Please check your district and upazila selection.',
             ]);
         }
 
@@ -283,9 +296,32 @@ class MarketplaceController extends Controller
         return $earthRadius * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
 
+    private function locationPriority(Ambulance $ambulance, string $districtId, string $upazilaId): int
+    {
+        if ($ambulance->primary_district_id === $districtId) {
+            return $ambulance->primary_upazila_id === $upazilaId ? 0 : 1;
+        }
+
+        return 2;
+    }
+
+    private function compareAmbulanceLocations(
+        Ambulance $first,
+        Ambulance $second,
+        string $districtId,
+        string $upazilaId
+    ): int {
+        $firstPriority = $this->locationPriority($first, $districtId, $upazilaId);
+        $secondPriority = $this->locationPriority($second, $districtId, $upazilaId);
+
+        return ($firstPriority <=> $secondPriority)
+            ?: ($first->distance_km <=> $second->distance_km);
+    }
+
     private function searchRules(BangladeshGeography $geography, array $input): array
     {
         $rules = [
+            'ambulance_type' => ['required', Rule::in(AmbulanceType::values())],
             'contact_phone' => [
                 'required',
                 'string',
@@ -317,8 +353,8 @@ class MarketplaceController extends Controller
         return $rules;
     }
 
-    private function geocodingQuery(string $address, string $upazila, string $district): string
+    private function geocodingQuery(string $upazila, string $district): string
     {
-        return implode(', ', array_filter([$address, $upazila, $district, 'Bangladesh']));
+        return implode(', ', array_filter([$upazila, $district, 'Bangladesh']));
     }
 }

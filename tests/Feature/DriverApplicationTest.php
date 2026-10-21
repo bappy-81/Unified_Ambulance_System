@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\DriverApplication;
 use App\Models\User;
@@ -20,6 +21,44 @@ class DriverApplicationTest extends TestCase
         parent::setUp();
 
         Storage::fake('private');
+    }
+
+    public function test_driver_application_requires_one_of_the_supported_ambulance_types(): void
+    {
+        $this->from(route('driver-application.create'))
+            ->post(route('driver-application.store'), $this->applicationData([
+                'vehicle_type' => 'Unlisted ambulance',
+            ]))
+            ->assertRedirect(route('driver-application.create'))
+            ->assertSessionHasErrors('vehicle_type');
+
+        $this->assertDatabaseCount('driver_applications', 0);
+    }
+
+    public function test_driver_application_requires_an_upazila_in_the_selected_district(): void
+    {
+        $this->from(route('driver-application.create'))
+            ->post(route('driver-application.store'), $this->applicationData([
+                'district_id' => '47',
+                'upazila_id' => '422',
+            ]))
+            ->assertRedirect(route('driver-application.create'))
+            ->assertSessionHasErrors('upazila_id');
+
+        $this->assertDatabaseCount('driver_applications', 0);
+    }
+
+    public function test_driver_application_form_lists_all_supported_ambulance_types(): void
+    {
+        $response = $this->get(route('driver-application.create'))->assertOk();
+        $response->assertSee('Primary district (Zilla)')
+            ->assertSee('Primary upazila')
+            ->assertSee('id="district_id"', false)
+            ->assertSee('id="upazila_id"', false);
+
+        foreach (AmbulanceType::cases() as $type) {
+            $response->assertSee($type->value)->assertSee($type->description());
+        }
     }
 
     public function test_driver_application_keeps_documents_private_and_does_not_create_an_account_before_approval(): void
@@ -57,6 +96,9 @@ class DriverApplicationTest extends TestCase
         $this->assertSame('driver', $driver->role);
         $this->assertTrue(Hash::check('driver-password-123', $driver->password));
         $this->assertSame('DRV-1001', $ambulance->vehicle_number);
+        $this->assertSame(AmbulanceType::BasicLifeSupport->value, $ambulance->type);
+        $this->assertSame('56', $ambulance->primary_district_id);
+        $this->assertSame('422', $ambulance->primary_upazila_id);
         $this->assertSame('unavailable', $ambulance->status);
 
         $this->get(route('admin.driver-applications.document', [$application, 'nid']))
@@ -105,9 +147,9 @@ class DriverApplicationTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => $application->email]);
     }
 
-    private function applicationData(): array
+    private function applicationData(array $overrides = []): array
     {
-        return [
+        return array_merge([
             'name' => 'Test Driver',
             'email' => 'driver@example.com',
             'password' => 'driver-password-123',
@@ -115,12 +157,14 @@ class DriverApplicationTest extends TestCase
             'phone' => '01712345678',
             'address' => 'Saidpur, Bangladesh',
             'vehicle_number' => 'DRV-1001',
-            'vehicle_type' => 'Basic',
+            'vehicle_type' => AmbulanceType::BasicLifeSupport->value,
+            'district_id' => '56',
+            'upazila_id' => '422',
             'profile_photo' => UploadedFile::fake()->create('profile.jpg', 100, 'image/jpeg'),
             'driving_license' => UploadedFile::fake()->create('driving-license.jpg', 100, 'image/jpeg'),
             'nid' => UploadedFile::fake()->create('nid.jpg', 100, 'image/jpeg'),
             'ambulance_photo' => UploadedFile::fake()->create('ambulance.jpg', 100, 'image/jpeg'),
             'ambulance_license' => UploadedFile::fake()->create('ambulance-license.jpg', 100, 'image/jpeg'),
-        ];
+        ], $overrides);
     }
 }

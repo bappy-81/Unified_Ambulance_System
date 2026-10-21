@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\DriverApplication;
 use App\Models\User;
@@ -70,7 +71,7 @@ class ProfileManagementTest extends TestCase
             ->post(route('driver.profile.verification-update'), [
                 'confirm_temporary_block' => '1',
                 'vehicle_number' => 'NEW-AMB-9001',
-                'vehicle_type' => 'Advanced',
+                'vehicle_type' => AmbulanceType::AdvancedLifeSupport->value,
                 'nid' => UploadedFile::fake()->create('replacement-nid.jpg', 100, 'image/jpeg'),
             ])
             ->assertRedirect(route('profile.show'));
@@ -84,7 +85,7 @@ class ProfileManagementTest extends TestCase
         $this->assertDatabaseHas('ambulances', [
             'id' => $ambulance->id,
             'vehicle_number' => 'OLD-AMB-9001',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
         ]);
         $this->assertDatabaseHas('driver_applications', [
             'id' => $application->id,
@@ -128,7 +129,7 @@ class ProfileManagementTest extends TestCase
         $changeRequest = $driver->driverProfileChangeRequests()->create([
             'nid_photo_path' => $newNidPath,
             'vehicle_number' => 'NEW-AMB-9001',
-            'vehicle_type' => 'Advanced',
+            'vehicle_type' => AmbulanceType::AdvancedLifeSupport->value,
             'previous_ambulance_status' => 'available',
         ]);
         $ambulance->update(['status' => 'unavailable']);
@@ -145,7 +146,7 @@ class ProfileManagementTest extends TestCase
         $this->assertDatabaseHas('ambulances', [
             'id' => $ambulance->id,
             'vehicle_number' => 'NEW-AMB-9001',
-            'type' => 'Advanced',
+            'type' => AmbulanceType::AdvancedLifeSupport->value,
             'status' => 'available',
         ]);
         $this->assertDatabaseHas('driver_profile_change_requests', [
@@ -277,7 +278,7 @@ class ProfileManagementTest extends TestCase
             'ambulance_photo_path' => 'driver-applications/original-ambulance.jpg',
             'ambulance_license_photo_path' => 'driver-applications/original-ambulance-license.jpg',
             'vehicle_number' => 'OLD-AMB-9001',
-            'vehicle_type' => 'Basic',
+            'vehicle_type' => AmbulanceType::BasicLifeSupport->value,
         ]);
         $application->user_id = $driver->id;
         $application->status = 'approved';
@@ -285,7 +286,7 @@ class ProfileManagementTest extends TestCase
         $ambulance = Ambulance::create([
             'driver_user_id' => $driver->id,
             'vehicle_number' => 'OLD-AMB-9001',
-            'type' => 'Basic',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
         ]);
 

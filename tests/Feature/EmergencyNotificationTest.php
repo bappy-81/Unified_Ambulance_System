@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\EmergencyRequest;
 use App\Models\User;
@@ -185,7 +186,7 @@ class EmergencyNotificationTest extends TestCase
         $emergencyRequest = $this->makeRequest($patient);
         $ambulance = Ambulance::create([
             'vehicle_number' => 'NOTIFY-001',
-            'type' => 'Basic Life Support',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
             'is_active' => true,
         ]);
