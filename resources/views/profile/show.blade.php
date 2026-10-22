@@ -1,23 +1,12 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My profile | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <a class="workspace-brand" href="{{ route('dashboard') }}">UEAS</a>
-        <div class="workspace-nav">
-            <a href="{{ route('dashboard') }}">Dashboard</a>
-            @if ($user->role === 'driver')<a href="{{ route('driver.bookings.index') }}">Booking requests</a>@endif
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="link-button" type="submit">Log out</button></form>
-        </div>
-    </nav>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+My profile | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ route('dashboard') }}">← Dashboard</a>
-        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
         @if ($errors->has('verification'))<p class="validation-errors">{{ $errors->first('verification') }}</p>@endif
         <div class="page-heading">
             <div><p class="tagline">ACCOUNT</p><h1>My profile</h1></div>
@@ -32,6 +21,8 @@
             @if ($user->role === 'driver' && $user->ambulance)
                 <dt>Ambulance</dt><dd>{{ $user->ambulance->vehicle_number }} · {{ $user->ambulance->type }}</dd>
                 <dt>Availability</dt><dd>{{ ucfirst($user->ambulance->status) }}</dd>
+                <dt>Primary district</dt><dd>{{ $primaryDistrict['name'] ?? '—' }}</dd>
+                <dt>Primary upazila</dt><dd>{{ $primaryUpazila['name'] ?? '—' }}</dd>
             @endif
         </dl>
 
@@ -51,9 +42,8 @@
                 <p class="form-intro">Verification documents are not available for this demo driver account.</p>
             @endif
             @if ($pendingChangeRequest)
-                <p class="status-message">Your document/vehicle update request #{{ $pendingChangeRequest->id }} is awaiting admin approval. Your current verified details remain active.</p>
+                <p class="status-message">Your document/vehicle update request #{{ $pendingChangeRequest->id }} is awaiting admin approval. Your ambulance is temporarily unavailable until review; your current verified details remain active.</p>
             @endif
         @endif
     </main>
-</body>
-</html>
+@endsection

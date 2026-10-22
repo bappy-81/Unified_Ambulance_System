@@ -99,6 +99,11 @@ class EmergencyRequestTest extends TestCase
             ->assertRedirect(route('emergency-requests.create'))
             ->assertSessionHasErrors(['phone', 'pickup_address', 'latitude', 'longitude']);
 
+        $this->get(route('emergency-requests.create'))
+            ->assertOk()
+            ->assertSee('app-flash-error', false)
+            ->assertSee('Enter a valid phone number.');
+
         $this->assertDatabaseCount('emergency_requests', 0);
     }
 

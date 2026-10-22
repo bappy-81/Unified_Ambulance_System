@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\AmbulanceAssignment;
+use App\Models\DriverApplication;
 use App\Models\EmergencyRequest;
 use App\Models\Hospital;
 use App\Models\User;
@@ -15,7 +17,7 @@ class DashboardReportTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_admin_dashboard_counts_records_and_paginates_recent_requests(): void
+    public function test_admin_dashboard_counts_records_and_shows_recent_operations(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $patient = User::factory()->create(['role' => 'patient']);
@@ -37,10 +39,78 @@ class DashboardReportTest extends TestCase
             ->assertSee('Pending requests')
             ->assertSee('1')
             ->assertSee('Active trips')
+            ->assertSee('Unassigned emergency requests')
+            ->assertSee('Active trip stages')
             ->assertSee('Completed requests')
             ->assertSee('Maintenance ambulances')
             ->assertSee('Registered hospitals')
-            ->assertSee('page=2');
+            ->assertSee('Emergency requests · last 7 days');
+    }
+
+    public function test_admin_dashboard_shows_action_queues_trip_assignments_and_fleet_health(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $patient = User::factory()->create(['role' => 'patient']);
+        $driver = User::factory()->create(['role' => 'driver']);
+        $operator = User::factory()->create(['role' => 'operator']);
+        $pendingRequest = $this->makeRequest($patient, 'pending', ['pickup_address' => 'Urgent dashboard pickup']);
+        $activeRequest = $this->makeRequest($patient, 'en_route', ['pickup_address' => 'Active dashboard pickup']);
+        $activeAmbulance = $this->makeAmbulance('ADMIN-ACTIVE-TRIP', 'booked');
+        $this->makeAssignment($activeRequest, $activeAmbulance, $admin, ['operator_id' => $operator->id]);
+
+        DriverApplication::create([
+            'name' => 'Pending Applicant',
+            'email' => 'pending-driver@example.test',
+            'password' => 'password',
+            'phone' => '01712345678',
+            'address' => 'Saidpur',
+            'profile_photo_path' => 'private/profile.jpg',
+            'driving_license_photo_path' => 'private/license.jpg',
+            'nid_photo_path' => 'private/nid.jpg',
+            'ambulance_photo_path' => 'private/ambulance.jpg',
+            'ambulance_license_photo_path' => 'private/ambulance-license.jpg',
+            'vehicle_number' => 'PENDING-AMB',
+            'vehicle_type' => AmbulanceType::BasicLifeSupport->value,
+            'status' => 'pending',
+        ]);
+        $driver->driverProfileChangeRequests()->create([
+            'vehicle_number' => 'UPDATED-AMB',
+            'previous_ambulance_status' => 'available',
+            'status' => 'pending',
+        ]);
+
+        Ambulance::create([
+            'driver_user_id' => $driver->id,
+            'vehicle_number' => 'ADMIN-STALE-AVAILABLE',
+            'type' => AmbulanceType::BasicLifeSupport->value,
+            'status' => 'available',
+            'is_active' => true,
+        ]);
+        $freshDriver = User::factory()->create(['role' => 'driver']);
+        Ambulance::create([
+            'driver_user_id' => $freshDriver->id,
+            'vehicle_number' => 'ADMIN-FRESH-AVAILABLE',
+            'type' => AmbulanceType::BasicLifeSupport->value,
+            'status' => 'available',
+            'location_updated_at' => now(),
+            'is_active' => true,
+        ]);
+        $this->makeAmbulance('ADMIN-UNAVAILABLE', 'unavailable');
+        $this->makeAmbulance('ADMIN-MAINTENANCE', 'maintenance');
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Unassigned emergency requests')
+            ->assertSee('Urgent dashboard pickup')
+            ->assertSee('Active dashboard pickup')
+            ->assertSee('ADMIN-ACTIVE-TRIP')
+            ->assertSee('Pending Applicant')
+            ->assertSee('Driver verification queue')
+            ->assertSee('Profile / document update')
+            ->assertSee('1 available driver ambulance(s) have no location update')
+            ->assertSee('Unavailable ambulances')
+            ->assertSee('aria-label="1 pending"', false);
     }
 
     public function test_admin_report_filters_by_date_and_aggregates_status_hospital_and_ambulance(): void
@@ -63,6 +133,7 @@ class DashboardReportTest extends TestCase
             ->assertSee('Cancelled')
             ->assertSee('North Hospital')
             ->assertSee('REPORT-001')
+            ->assertSee('Daily request trend')
             ->assertSee('2026-10-10')
             ->assertSee('2026-10-11')
             ->assertDontSee('2026-10-01');
@@ -201,7 +272,7 @@ class DashboardReportTest extends TestCase
     ): Ambulance {
         return Ambulance::create([
             'vehicle_number' => $vehicleNumber,
-            'type' => 'Basic Life Support',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => $status,
             'hospital_id' => $hospital?->id,
             'is_active' => true,

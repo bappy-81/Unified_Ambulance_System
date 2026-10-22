@@ -15,10 +15,13 @@ class Ambulance extends Model
         'driver_user_id',
         'vehicle_number',
         'type',
+        'primary_district_id',
+        'primary_upazila_id',
         'status',
         'hospital_id',
         'latitude',
         'longitude',
+        'location_updated_at',
         'is_active',
     ];
 
@@ -27,6 +30,7 @@ class Ambulance extends Model
         return [
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'location_updated_at' => 'datetime',
             'is_active' => 'boolean',
         ];
     }

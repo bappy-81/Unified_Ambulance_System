@@ -23,6 +23,8 @@ class DriverApplication extends Model
         'ambulance_license_photo_path',
         'vehicle_number',
         'vehicle_type',
+        'district_id',
+        'upazila_id',
     ];
 
     protected $hidden = ['password'];

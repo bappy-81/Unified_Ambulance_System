@@ -1,24 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dispatcher dashboard | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <a class="workspace-brand" href="{{ route('dashboard') }}">UEAS</a>
-        <div class="workspace-nav">
-            <a href="{{ route('notifications.index') }}">Notifications ({{ auth()->user()->unreadNotifications()->count() }})</a>
-            <a href="{{ route('dispatch.emergency-requests.index') }}">Dispatch queue</a>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="link-button" type="submit">Log out</button></form>
-        </div>
-    </nav>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Dispatcher dashboard | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <p class="tagline">DISPATCH OPERATIONS</p>
         <h1>Dispatcher dashboard</h1>
-        @if ($errors->any())<div class="validation-errors"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <section class="management-section">
             <h2>Filter pending request queue</h2>
             <form method="GET" action="{{ route('dispatch.dashboard') }}" class="report-filters">
@@ -88,5 +77,4 @@
             {{ $activeAssignments->links() }}
         </section>
     </main>
-</body>
-</html>
+@endsection
