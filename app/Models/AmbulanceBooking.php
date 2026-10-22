@@ -13,9 +13,17 @@ class AmbulanceBooking extends Model
     protected $fillable = [
         'patient_user_id',
         'ambulance_id',
+        'contact_phone',
         'pickup_address',
+        'pickup_district',
+        'pickup_upazila',
         'pickup_latitude',
         'pickup_longitude',
+        'dropoff_address',
+        'dropoff_district',
+        'dropoff_upazila',
+        'dropoff_latitude',
+        'dropoff_longitude',
         'emergency_type',
         'notes',
         'status',
@@ -27,6 +35,8 @@ class AmbulanceBooking extends Model
         return [
             'pickup_latitude' => 'decimal:7',
             'pickup_longitude' => 'decimal:7',
+            'dropoff_latitude' => 'decimal:7',
+            'dropoff_longitude' => 'decimal:7',
             'responded_at' => 'datetime',
         ];
     }

@@ -1,19 +1,14 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit profile | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Edit profile | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ route('profile.show') }}">← My profile</a>
         <p class="tagline">ACCOUNT SETTINGS</p>
         <h1>Edit profile</h1>
-        @if ($errors->any())
-            <div class="validation-errors"><p>Please correct the following:</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
-        @endif
         <form class="management-form" method="POST" action="{{ route('profile.update') }}">
             @csrf
             @method('PUT')
@@ -25,6 +20,19 @@
             <input id="phone" name="phone" type="tel" value="{{ old('phone', $user->phone) }}" maxlength="30" required autocomplete="tel">
             <label for="address">Address</label>
             <textarea id="address" name="address" rows="3" maxlength="500">{{ old('address', $user->address) }}</textarea>
+            @if ($user->role === 'driver')
+                <label for="district_id">Primary district (Zilla)</label>
+                <select id="district_id" name="district_id">
+                    <option value="">Select district</option>
+                    @foreach ($districts as $district)
+                        <option value="{{ $district['id'] }}" @selected(old('district_id', $user->ambulance?->primary_district_id ?? $user->driverApplication?->district_id) === $district['id'])>{{ $district['name'] }} ({{ $district['bn_name'] }})</option>
+                    @endforeach
+                </select>
+                <label for="upazila_id">Primary upazila</label>
+                <select id="upazila_id" name="upazila_id" disabled>
+                    <option value="">Select a district first</option>
+                </select>
+            @endif
             <button class="btn" type="submit">Save profile</button>
         </form>
 
@@ -39,7 +47,12 @@
                     <label for="vehicle_number">New ambulance registration number (optional)</label>
                     <input id="vehicle_number" name="vehicle_number" maxlength="50" value="{{ old('vehicle_number') }}">
                     <label for="vehicle_type">New ambulance type (optional)</label>
-                    <input id="vehicle_type" name="vehicle_type" maxlength="50" value="{{ old('vehicle_type') }}">
+                    <select id="vehicle_type" name="vehicle_type">
+                        <option value="">No change</option>
+                        @foreach ($ambulanceTypes as $type)
+                            <option value="{{ $type->value }}" @selected(old('vehicle_type') === $type->value)>{{ $type->value }}</option>
+                        @endforeach
+                    </select>
                     <p class="upload-help">Leave unchanged documents empty. JPG, PNG, or WebP only; maximum 4 MB per file.</p>
                     <label for="profile_photo">Replacement profile photo</label>
                     <input id="profile_photo" name="profile_photo" type="file" accept="image/jpeg,image/png,image/webp">
@@ -63,5 +76,32 @@
             <p class="form-intro">This demo driver account has no verification documents to update.</p>
         @endif
     </main>
-</body>
-</html>
+    @if ($user->role === 'driver')
+        <script>
+            const upazilasByDistrict = @json($upazilasByDistrict);
+            const districtSelect = document.getElementById('district_id');
+            const upazilaSelect = document.getElementById('upazila_id');
+            const selectedUpazilaId = @json(old('upazila_id', $user->ambulance?->primary_upazila_id ?? $user->driverApplication?->upazila_id ?? ''));
+
+            function populateUpazilas() {
+                const upazilas = upazilasByDistrict[districtSelect.value] || [];
+                upazilaSelect.replaceChildren(new Option(
+                    upazilas.length ? 'Select upazila' : 'Select a district first',
+                    ''
+                ));
+                upazilas.forEach((upazila) => {
+                    upazilaSelect.add(new Option(
+                        `${upazila.name} (${upazila.bn_name})`,
+                        upazila.id,
+                        false,
+                        upazila.id === selectedUpazilaId
+                    ));
+                });
+                upazilaSelect.disabled = upazilas.length === 0;
+            }
+
+            districtSelect.addEventListener('change', populateUpazilas);
+            populateUpazilas();
+        </script>
+    @endif
+@endsection

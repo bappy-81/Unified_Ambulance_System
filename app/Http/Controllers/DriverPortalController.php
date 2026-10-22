@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Ambulance;
 use App\Models\AmbulanceBooking;
 use App\Models\DriverProfileChangeRequest;
+use App\Services\AmbulanceBookingNotifier;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,8 +38,8 @@ class DriverPortalController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', 'in:available,unavailable'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'latitude' => ['required_if:status,available', 'nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['required_if:status,available', 'nullable', 'numeric', 'between:-180,180'],
         ]);
 
         DB::transaction(function () use ($request, $validated): void {
@@ -62,12 +64,66 @@ class DriverPortalController extends Controller
 
             $ambulance->update([
                 'status' => $validated['status'],
-                'latitude' => $validated['latitude'],
-                'longitude' => $validated['longitude'],
+                'latitude' => $validated['status'] === 'available' ? $validated['latitude'] : null,
+                'longitude' => $validated['status'] === 'available' ? $validated['longitude'] : null,
+                'location_updated_at' => $validated['status'] === 'available' ? now() : null,
             ]);
         });
 
-        return redirect()->route('driver.dashboard')->with('success', 'Availability and location updated.');
+        return redirect()->route('driver.dashboard')->with(
+            'success',
+            $validated['status'] === 'available'
+                ? 'Your ambulance is available and sharing its live location.'
+                : 'Your ambulance is unavailable and location sharing has stopped.'
+        );
+    }
+
+    public function updateLiveLocation(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        $ambulance = DB::transaction(function () use ($request, $validated): ?Ambulance {
+            $ambulance = Ambulance::query()
+                ->lockForUpdate()
+                ->where('driver_user_id', $request->user()->id)
+                ->firstOrFail();
+
+            if (! $ambulance->is_active || $ambulance->status !== 'available') {
+                return null;
+            }
+
+            if (
+                $ambulance->assignments()->whereNull('released_at')->exists()
+                || $ambulance->bookings()->where('status', 'accepted')->exists()
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => 'Location sharing is unavailable while your ambulance is assigned.',
+                ]);
+            }
+
+            $this->ensureNoPendingVerificationUpdate($request->user()->id);
+
+            $ambulance->update([
+                'latitude' => $validated['latitude'],
+                'longitude' => $validated['longitude'],
+                'location_updated_at' => now(),
+            ]);
+
+            return $ambulance;
+        });
+
+        if ($ambulance === null) {
+            return response()->json([
+                'message' => 'Your ambulance is no longer available for location sharing.',
+            ], 409);
+        }
+
+        return response()->json([
+            'updated_at' => $ambulance->location_updated_at->toIso8601String(),
+        ]);
     }
 
     public function bookings(Request $request): View
@@ -85,7 +141,7 @@ class DriverPortalController extends Controller
     public function showBooking(Request $request, AmbulanceBooking $booking): View
     {
         $this->ensureOwnBooking($request, $booking);
-        $booking->load('patient');
+        $booking->refresh()->load('patient');
 
         return view('driver.booking', [
             'booking' => $booking,
@@ -95,8 +151,11 @@ class DriverPortalController extends Controller
         ]);
     }
 
-    public function respond(Request $request, AmbulanceBooking $booking): RedirectResponse
-    {
+    public function respond(
+        Request $request,
+        AmbulanceBooking $booking,
+        AmbulanceBookingNotifier $notifier
+    ): RedirectResponse {
         $this->ensureOwnBooking($request, $booking);
 
         $validated = $request->validate([
@@ -122,7 +181,10 @@ class DriverPortalController extends Controller
                     ]);
                 }
 
-                $ambulance->update(['status' => 'booked']);
+                $ambulance->update([
+                    'status' => 'booked',
+                    'location_updated_at' => null,
+                ]);
             }
 
             $lockedBooking->update([
@@ -130,6 +192,15 @@ class DriverPortalController extends Controller
                 'responded_at' => now(),
             ]);
         });
+
+        $booking->refresh()->load('patient');
+        $notifier->send(
+            $booking->patient,
+            $booking,
+            $booking->status === 'accepted'
+                ? 'The driver accepted your ambulance request. You can now contact the driver.'
+                : 'The driver could not accept your ambulance request. Please search for another ambulance.'
+        );
 
         return redirect()->route('driver.bookings.show', $booking)->with('success', 'Booking response saved.');
     }

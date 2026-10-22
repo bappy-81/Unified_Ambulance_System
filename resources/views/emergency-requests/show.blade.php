@@ -1,29 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Emergency request #{{ $emergencyRequest->id }} | UEAS</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <a class="workspace-brand" href="{{ route('dashboard') }}">UEAS</a>
-        <div class="workspace-nav">
-            <a href="{{ route('notifications.index') }}">Notifications</a>
-            @if (auth()->user()->role === 'citizen')
-                <a href="{{ route('emergency-requests.index') }}">My requests</a>
-            @else
-                <a href="{{ route('dispatch.emergency-requests.index') }}">Review queue</a>
-            @endif
-            <span>{{ auth()->user()->name }}</span>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="link-button" type="submit">Log out</button></form>
-        </div>
-    </nav>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Emergency request #{{ $emergencyRequest->id }} | UEAS
+@endsection
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+@endpush
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ auth()->user()->role === 'citizen' ? route('emergency-requests.index') : route('dispatch.emergency-requests.index') }}">← {{ auth()->user()->role === 'citizen' ? 'My requests' : 'Review queue' }}</a>
-        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
         <div class="page-heading">
             <div><p class="tagline">REQUEST TRACKING</p><h1>Emergency request #{{ $emergencyRequest->id }}</h1></div>
             <span class="status-badge status-{{ $emergencyRequest->status }}">{{ ucfirst($emergencyRequest->status) }}</span>
@@ -112,5 +99,4 @@
             @endif
         </script>
     @endif
-</body>
-</html>
+@endsection

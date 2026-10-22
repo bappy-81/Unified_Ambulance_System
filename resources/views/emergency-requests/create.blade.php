@@ -1,21 +1,19 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Request an ambulance | UEAS</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Request an ambulance | UEAS
+@endsection
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+@endpush
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ route('emergency-requests.index') }}">← My requests</a>
         <p class="tagline">EMERGENCY INTAKE</p>
         <h1>Request an ambulance</h1>
         <p class="form-intro">Submit an emergency request. A dispatcher will review it as soon as possible.</p>
-        @if ($errors->any())
-            <div class="validation-errors"><p>Please correct the following:</p><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
-        @endif
         <form class="management-form" method="POST" action="{{ route('emergency-requests.store') }}">
             @csrf
             <label for="caller_name">Caller name</label>
@@ -111,5 +109,4 @@
             );
         });
     </script>
-</body>
-</html>
+@endsection

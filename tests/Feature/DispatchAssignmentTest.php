@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\AmbulanceAssignment;
 use App\Models\EmergencyRequest;
@@ -282,7 +283,7 @@ class DispatchAssignmentTest extends TestCase
     {
         return Ambulance::create([
             'vehicle_number' => $vehicleNumber,
-            'type' => 'Basic Life Support',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'available',
             'is_active' => true,
         ]);

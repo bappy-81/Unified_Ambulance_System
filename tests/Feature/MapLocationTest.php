@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\AmbulanceAssignment;
 use App\Models\EmergencyRequest;
@@ -208,7 +209,7 @@ class MapLocationTest extends TestCase
     ): AmbulanceAssignment {
         $ambulance = Ambulance::create([
             'vehicle_number' => 'MAP-001',
-            'type' => 'Basic Life Support',
+            'type' => AmbulanceType::BasicLifeSupport->value,
             'status' => 'booked',
             'is_active' => true,
         ]);

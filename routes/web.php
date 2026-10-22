@@ -58,6 +58,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/summary', [NotificationController::class, 'unreadSummary'])
+        ->middleware('throttle:60,1')
+        ->name('notifications.summary');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
         ->name('notifications.read');
 
@@ -89,6 +92,11 @@ Route::middleware('auth')->group(function () {
             ->name('emergency-requests.location');
 
         Route::get('/marketplace', [MarketplaceController::class, 'index'])->name('marketplace.index');
+        Route::get('/marketplace/search', [MarketplaceController::class, 'index'])->name('marketplace.search.form');
+        Route::post('/marketplace/search', [MarketplaceController::class, 'index'])->name('marketplace.search');
+        Route::get('/marketplace/ambulances/{ambulance}/location', [MarketplaceController::class, 'liveLocation'])
+            ->middleware('throttle:120,1')
+            ->name('marketplace.ambulances.location');
         Route::post('/marketplace/ambulances/{ambulance}/book', [MarketplaceController::class, 'storeBooking'])
             ->name('marketplace.book');
         Route::get('/bookings', [MarketplaceController::class, 'bookings'])->name('bookings.index');
@@ -125,6 +133,9 @@ Route::middleware('auth')->group(function () {
             ->name('profile.documents.show');
         Route::post('/availability', [DriverPortalController::class, 'updateAvailability'])
             ->name('availability.update');
+        Route::post('/location', [DriverPortalController::class, 'updateLiveLocation'])
+            ->middleware('throttle:120,1')
+            ->name('location.update');
         Route::get('/bookings', [DriverPortalController::class, 'bookings'])->name('bookings.index');
         Route::get('/bookings/{booking}', [DriverPortalController::class, 'showBooking'])
             ->name('bookings.show');

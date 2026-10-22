@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\DriverApplication;
 use App\Models\User;
+use App\Services\BangladeshGeography;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,12 +25,16 @@ class DriverApplicationController extends Controller
         'ambulance_license' => 'ambulance_license_photo_path',
     ];
 
-    public function create(): View
+    public function create(BangladeshGeography $geography): View
     {
-        return view('auth.driver-application');
+        return view('auth.driver-application', [
+            'ambulanceTypes' => AmbulanceType::cases(),
+            'districts' => $geography->districts(),
+            'upazilasByDistrict' => $geography->upazilasGroupedByDistrict(),
+        ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, BangladeshGeography $geography): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -55,7 +61,15 @@ class DriverApplicationController extends Controller
                     fn ($query) => $query->where('status', 'pending')
                 ),
             ],
-            'vehicle_type' => ['required', 'string', 'max:50'],
+            'vehicle_type' => ['required', Rule::in(AmbulanceType::values())],
+            'district_id' => ['required', 'string', Rule::in($geography->districtIds())],
+            'upazila_id' => [
+                'required',
+                'string',
+                Rule::in($geography->upazilaIdsForDistrict(
+                    is_string($request->input('district_id')) ? $request->input('district_id') : ''
+                )),
+            ],
             'profile_photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'driving_license' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'nid' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
@@ -134,6 +148,8 @@ class DriverApplicationController extends Controller
                 'driver_user_id' => $user->id,
                 'vehicle_number' => $application->vehicle_number,
                 'type' => $application->vehicle_type,
+                'primary_district_id' => $application->district_id,
+                'primary_upazila_id' => $application->upazila_id,
                 'status' => 'unavailable',
                 'is_active' => true,
             ]);

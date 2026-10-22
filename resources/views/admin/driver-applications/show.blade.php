@@ -1,22 +1,20 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Review driver application | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Review driver application | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <a class="back-link" href="{{ route('admin.driver-applications.index') }}">← Driver applications</a>
         <div class="page-heading">
             <div><p class="tagline">ADMIN VERIFICATION</p><h1>{{ $application->name }}</h1></div>
             <span class="status-badge status-{{ $application->status }}">{{ ucfirst($application->status) }}</span>
         </div>
-        @if (session('status'))<p class="status-message">{{ session('status') }}</p>@endif
         <dl class="details-grid">
             <dt>Email</dt><dd>{{ $application->email }}</dd><dt>Mobile</dt><dd>{{ $application->phone }}</dd>
             <dt>Address</dt><dd>{{ $application->address }}</dd><dt>Ambulance</dt><dd>{{ $application->vehicle_number }} · {{ $application->vehicle_type }}</dd>
+            <dt>Primary service area</dt><dd>{{ app(\App\Services\BangladeshGeography::class)->district($application->district_id)['name'] ?? '—' }} · {{ app(\App\Services\BangladeshGeography::class)->upazila($application->upazila_id)['name'] ?? '—' }}</dd>
             <dt>Submitted</dt><dd>{{ $application->created_at->format('F j, Y H:i') }}</dd>
             @if ($application->admin_notes)<dt>Review notes</dt><dd>{{ $application->admin_notes }}</dd>@endif
         </dl>
@@ -49,5 +47,4 @@
             <p class="status-message">Driver account: {{ $application->user->email }} · <a href="{{ route('admin.driver-profile-updates.index') }}">Review profile update requests</a></p>
         @endif
     </main>
-</body>
-</html>
+@endsection

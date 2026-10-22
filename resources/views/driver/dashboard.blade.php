@@ -1,44 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Driver dashboard | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <a class="workspace-brand" href="{{ route('driver.dashboard') }}">UEAS Driver</a>
-        <div class="workspace-nav"><a href="{{ route('profile.show') }}">My profile</a><a href="{{ route('driver.bookings.index') }}">Booking requests</a><span>{{ auth()->user()->name }}</span><form method="POST" action="{{ route('logout') }}">@csrf<button class="link-button" type="submit">Log out</button></form></div>
-    </nav>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Driver dashboard | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <p class="tagline">VERIFIED AMBULANCE DRIVER</p>
         <h1>Driver dashboard</h1>
-        @if (session('success'))<p class="status-message">{{ session('success') }}</p>@endif
-        @if ($errors->any())<div class="validation-errors"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         @if ($verificationUpdatePending)
             <p class="status-message">Your verification update is under admin review. Your ambulance and booking controls are temporarily blocked and will be restored automatically after review.</p>
         @endif
         <dl class="details-grid">
             <dt>Ambulance</dt><dd>{{ $ambulance->vehicle_number }} · {{ $ambulance->type }}</dd>
-            <dt>Availability</dt><dd><span class="status-badge status-{{ $ambulance->status }}">{{ ucfirst($ambulance->status) }}</span></dd>
-            <dt>Current coordinates</dt><dd>{{ $ambulance->latitude ?? 'Not set' }}, {{ $ambulance->longitude ?? 'Not set' }}</dd>
+            <dt>Availability</dt><dd><span class="status-badge availability-indicator availability-indicator--{{ $ambulance->status === 'available' ? 'available' : 'unavailable' }}">{{ ucfirst($ambulance->status) }}</span></dd>
+            <dt>Live location</dt><dd>{{ $ambulance->location_updated_at ? 'Sharing while available' : 'Not sharing' }}</dd>
         </dl>
         @unless ($verificationUpdatePending)
         <h2>Update availability and location</h2>
-        <form class="management-form" method="POST" action="{{ route('driver.availability.update') }}">
+        <p class="form-intro availability-help">Keep your browser or mobile open to share live updates.</p>
+        <form class="management-form" id="availability-form" method="POST" action="{{ route('driver.availability.update') }}">
             @csrf
             <label for="status">Availability</label>
             <select id="status" name="status" required>
-                <option value="available" @selected($ambulance->status === 'available')>Available for bookings</option>
-                <option value="unavailable" @selected($ambulance->status !== 'available')>Unavailable</option>
+                <option value="available" @selected($ambulance->status === 'available')>Available — visible in patient search</option>
+                <option value="unavailable" @selected($ambulance->status !== 'available')>Unavailable — hidden from patient search</option>
             </select>
-            <div class="form-grid">
-                <div><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="{{ old('latitude', $ambulance->latitude) }}" required></div>
-                <div><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="number" step="any" min="-180" max="180" value="{{ old('longitude', $ambulance->longitude) }}" required></div>
-            </div>
-            <button class="secondary-button" id="use-location" type="button">Use my current location</button>
-            <button class="btn" type="submit">Save availability and location</button>
+            <input id="latitude" name="latitude" type="hidden">
+            <input id="longitude" name="longitude" type="hidden">
+            <p id="location-sharing-status" class="status-message" role="status" aria-live="polite"></p>
+            <button class="btn" id="availability-submit" type="submit">Save availability</button>
         </form>
         @endunless
         <h2>Pending booking requests ({{ $pendingBookings->count() }})</h2>
@@ -50,23 +41,4 @@
             @endforelse
         </ul>
     </main>
-    <script>
-        document.getElementById('use-location').addEventListener('click', function () {
-            if (!navigator.geolocation) {
-                alert('Location is not supported by this browser.');
-                return;
-            }
-
-            navigator.geolocation.getCurrentPosition(
-                function (position) {
-                    document.getElementById('latitude').value = position.coords.latitude;
-                    document.getElementById('longitude').value = position.coords.longitude;
-                },
-                function () {
-                    alert('Unable to get your location. Please enter coordinates manually.');
-                }
-            );
-        });
-    </script>
-</body>
-</html>
+@endsection
