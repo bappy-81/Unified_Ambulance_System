@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\Hospital;
 use Illuminate\Http\RedirectResponse;
@@ -25,6 +26,7 @@ class AmbulanceController extends Controller
         return view('ambulances.create', [
             'ambulance' => new Ambulance,
             'hospitals' => Hospital::where('is_active', true)->orderBy('name')->get(),
+            'ambulanceTypes' => AmbulanceType::cases(),
         ]);
     }
 
@@ -32,7 +34,7 @@ class AmbulanceController extends Controller
     {
         $validated = $request->validate([
             'vehicle_number' => ['required', 'string', 'max:50', 'unique:ambulances,vehicle_number'],
-            'type' => ['required', 'string', 'max:50'],
+            'type' => ['required', Rule::in(AmbulanceType::values())],
             'status' => ['required', Rule::in(['available', 'maintenance', 'unavailable'])],
             'hospital_id' => ['nullable', 'integer', 'exists:hospitals,id'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
@@ -57,9 +59,10 @@ class AmbulanceController extends Controller
         return view('ambulances.edit', [
             'ambulance' => $ambulance,
             'hospitals' => Hospital::where('is_active', true)
-                ->orWhereKey($ambulance->hospital_id)
+                ->orWhere('id', $ambulance->hospital_id)
                 ->orderBy('name')
                 ->get(),
+            'ambulanceTypes' => AmbulanceType::cases(),
         ]);
     }
 
@@ -72,7 +75,10 @@ class AmbulanceController extends Controller
                 'max:50',
                 Rule::unique('ambulances', 'vehicle_number')->ignore($ambulance->id),
             ],
-            'type' => ['required', 'string', 'max:50'],
+            'type' => ['required', Rule::in([
+                ...AmbulanceType::values(),
+                $ambulance->type,
+            ])],
             'status' => ['required', Rule::in(['available', 'maintenance', 'unavailable'])],
             'hospital_id' => ['nullable', 'integer', 'exists:hospitals,id'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],

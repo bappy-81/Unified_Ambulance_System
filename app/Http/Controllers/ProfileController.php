@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AmbulanceType;
 use App\Models\Ambulance;
 use App\Models\DriverProfileChangeRequest;
 use App\Models\User;
+use App\Notifications\DriverProfileUpdateNotification;
+use App\Services\BangladeshGeography;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +18,7 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    public function show(Request $request): View
+    public function show(Request $request, BangladeshGeography $geography): View
     {
         $user = $request->user();
 
@@ -28,10 +31,16 @@ class ProfileController extends Controller
             'pendingChangeRequest' => $user->role === 'driver'
                 ? $user->driverProfileChangeRequests()->where('status', 'pending')->latest()->first()
                 : null,
+            'primaryDistrict' => $user->role === 'driver' && $user->ambulance?->primary_district_id
+                ? $geography->district((string) $user->ambulance->primary_district_id)
+                : null,
+            'primaryUpazila' => $user->role === 'driver' && $user->ambulance?->primary_upazila_id
+                ? $geography->upazila((string) $user->ambulance->primary_upazila_id)
+                : null,
         ]);
     }
 
-    public function edit(Request $request): View
+    public function edit(Request $request, BangladeshGeography $geography): View
     {
         $user = $request->user();
 
@@ -41,16 +50,19 @@ class ProfileController extends Controller
 
         return view('profile.edit', [
             'user' => $user,
+            'ambulanceTypes' => AmbulanceType::cases(),
             'pendingChangeRequest' => $user->role === 'driver'
                 ? $user->driverProfileChangeRequests()->where('status', 'pending')->latest()->first()
                 : null,
+            'districts' => $user->role === 'driver' ? $geography->districts() : [],
+            'upazilasByDistrict' => $user->role === 'driver' ? $geography->upazilasGroupedByDistrict() : [],
         ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(Request $request, BangladeshGeography $geography): RedirectResponse
     {
         $user = $request->user();
-        $validated = $request->validate([
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required',
@@ -62,9 +74,66 @@ class ProfileController extends Controller
             ],
             'phone' => ['required', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:500'],
-        ]);
+        ];
 
-        $user->update($validated);
+        if ($user->role === 'driver') {
+            $districtId = is_string($request->input('district_id'))
+                ? $request->input('district_id')
+                : '';
+            $rules['district_id'] = [
+                'nullable',
+                'required_with:upazila_id',
+                'string',
+                Rule::in($geography->districtIds()),
+            ];
+            $rules['upazila_id'] = [
+                'nullable',
+                'required_with:district_id',
+                'string',
+                Rule::in($geography->upazilaIdsForDistrict($districtId)),
+            ];
+        }
+
+        $validated = $request->validate($rules);
+
+        DB::transaction(function () use ($user, $validated): void {
+            $lockedUser = User::query()->lockForUpdate()->findOrFail($user->id);
+            $profileDetails = [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone' => $validated['phone'],
+                'address' => $validated['address'] ?? null,
+            ];
+            $lockedUser->update($profileDetails);
+
+            if ($lockedUser->role !== 'driver') {
+                return;
+            }
+
+            $application = $lockedUser->driverApplication()->lockForUpdate()->first();
+            if ($application) {
+                $application->update($profileDetails);
+            }
+
+            if (isset($validated['district_id'], $validated['upazila_id'])) {
+                $ambulance = Ambulance::query()
+                    ->lockForUpdate()
+                    ->where('driver_user_id', $lockedUser->id)
+                    ->first();
+
+                if ($ambulance) {
+                    $serviceArea = [
+                        'primary_district_id' => $validated['district_id'],
+                        'primary_upazila_id' => $validated['upazila_id'],
+                    ];
+                    $ambulance->update($serviceArea);
+                    $application?->update([
+                        'district_id' => $validated['district_id'],
+                        'upazila_id' => $validated['upazila_id'],
+                    ]);
+                }
+            }
+        });
 
         return redirect()->route('profile.show')->with('success', 'Your profile information was updated.');
     }
@@ -98,7 +167,7 @@ class ProfileController extends Controller
                 Rule::unique('driver_profile_change_requests', 'vehicle_number')
                     ->where(fn ($query) => $query->where('status', 'pending')),
             ],
-            'vehicle_type' => ['nullable', 'required_with:vehicle_number', 'string', 'max:50'],
+            'vehicle_type' => ['nullable', 'required_with:vehicle_number', Rule::in(AmbulanceType::values())],
         ]);
 
         $documentFields = [
@@ -238,6 +307,10 @@ class ProfileController extends Controller
             $lockedRequest->save();
 
             $this->restoreAmbulanceAvailability($lockedRequest, $ambulance);
+            $user->notify(new DriverProfileUpdateNotification(
+                'approved',
+                'Your driver verification update was approved. The changes are now active, and availability controls are restored.'
+            ));
         });
 
         return redirect()->route('admin.driver-profile-updates.show', $changeRequest)
@@ -247,12 +320,13 @@ class ProfileController extends Controller
     public function rejectDriverUpdate(Request $request, DriverProfileChangeRequest $changeRequest): RedirectResponse
     {
         $validated = $request->validate([
-            'admin_notes' => ['nullable', 'string', 'max:2000'],
+            'admin_notes' => ['required', 'string', 'max:2000'],
         ]);
 
         DB::transaction(function () use ($changeRequest, $validated): void {
             $lockedRequest = DriverProfileChangeRequest::query()->lockForUpdate()->findOrFail($changeRequest->id);
             abort_unless($lockedRequest->status === 'pending', 409, 'This update has already been reviewed.');
+            $user = User::query()->lockForUpdate()->findOrFail($lockedRequest->user_id);
 
             $ambulance = Ambulance::query()
                 ->lockForUpdate()
@@ -265,6 +339,10 @@ class ProfileController extends Controller
             $lockedRequest->save();
 
             $this->restoreAmbulanceAvailability($lockedRequest, $ambulance);
+            $user->notify(new DriverProfileUpdateNotification(
+                'rejected',
+                'Your driver verification update was rejected. Reason: '.$lockedRequest->admin_notes
+            ));
         });
 
         return redirect()->route('admin.driver-profile-updates.show', $changeRequest)

@@ -1,24 +1,13 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Emergency reports | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <a class="workspace-brand" href="{{ route('admin.dashboard') }}">UEAS</a>
-        <div class="workspace-nav">
-            <a href="{{ route('notifications.index') }}">Notifications</a>
-            <a href="{{ route('admin.dashboard') }}">Admin dashboard</a>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="link-button" type="submit">Log out</button></form>
-        </div>
-    </nav>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Emergency reports | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <p class="tagline">OPERATIONS ANALYTICS</p>
         <h1>Emergency reports</h1>
-        @if ($errors->any())<div class="validation-errors"><ul>@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif
         <form method="GET" action="{{ route('admin.reports') }}" class="report-filters">
             <label>From date <input type="date" name="date_from" value="{{ $dateFrom }}" required></label>
             <label>To date <input type="date" name="date_to" value="{{ $dateTo }}" required></label>
@@ -30,6 +19,21 @@
             <article><span>Completed</span><strong>{{ number_format($completedRequests) }}</strong></article>
             <article><span>Cancelled</span><strong>{{ number_format($cancelledRequests) }}</strong></article>
         </div>
+        <section class="management-section">
+            <h2>Daily request trend</h2>
+            @php($dailyRequestMaximum = max($dateRows->max('count'), 1))
+            <div class="request-chart-scroll">
+                <div class="request-chart request-chart-wide" role="img" aria-label="Daily emergency request counts for the selected reporting period">
+                    @foreach ($dateRows as $day)
+                        <div class="request-chart-day" title="{{ $day['date'] }}: {{ $day['count'] }} requests">
+                            <span>{{ number_format($day['count']) }}</span>
+                            <div class="request-chart-track"><div class="request-chart-bar" style="height: {{ $day['count'] ? max(8, (int) round($day['count'] / $dailyRequestMaximum * 100)) : 0 }}%"></div></div>
+                            <time datetime="{{ $day['date'] }}">{{ \Illuminate\Support\Carbon::parse($day['date'])->format('M j') }}</time>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
         <section class="management-section">
             <h2>Requests by status</h2>
             <div class="table-scroll"><table class="management-table">
@@ -77,5 +81,4 @@
             </table></div>
         </section>
     </main>
-</body>
-</html>
+@endsection

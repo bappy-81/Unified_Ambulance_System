@@ -1,21 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Operator dashboard | UEAS</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
-</head>
-<body>
-    <nav class="navbar">
-        <a class="workspace-brand" href="{{ route('dashboard') }}">UEAS</a>
-        <div class="workspace-nav">
-            <a href="{{ route('notifications.index') }}">Notifications ({{ auth()->user()->unreadNotifications()->count() }})</a>
-            <span>{{ auth()->user()->name }} · Operator</span>
-            <form method="POST" action="{{ route('logout') }}">@csrf<button class="link-button" type="submit">Log out</button></form>
-        </div>
-    </nav>
-    <main class="management-page">
+@extends('layouts.app')
+
+@section('title')
+Operator dashboard | UEAS
+@endsection
+
+@section('content')
+<main class="management-page">
         <p class="tagline">YOUR CURRENT WORK</p>
         <h1>Operator dashboard</h1>
         <section class="management-section">
@@ -41,5 +31,4 @@
             {{ $assignments->links() }}
         </section>
     </main>
-</body>
-</html>
+@endsection

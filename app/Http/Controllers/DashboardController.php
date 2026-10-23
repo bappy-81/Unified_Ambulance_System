@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Ambulance;
 use App\Models\AmbulanceAssignment;
+use App\Models\DriverApplication;
+use App\Models\DriverProfileChangeRequest;
 use App\Models\EmergencyRequest;
 use App\Models\Hospital;
 use Carbon\CarbonImmutable;
@@ -18,25 +20,68 @@ class DashboardController extends Controller
 {
     public function admin(): View
     {
+        $activeTripStatuses = ['assigned', 'accepted', 'en_route', 'arrived', 'transporting'];
+        $activeTripStatusCounts = EmergencyRequest::query()
+            ->whereIn('status', $activeTripStatuses)
+            ->select('status')
+            ->selectRaw('COUNT(*) as request_count')
+            ->groupBy('status')
+            ->pluck('request_count', 'status');
+        $fleetStatusCounts = Ambulance::query()
+            ->where('is_active', true)
+            ->select('status')
+            ->selectRaw('COUNT(*) as ambulance_count')
+            ->groupBy('status')
+            ->pluck('ambulance_count', 'status');
+
         return view('dashboards.admin', [
             'totalRequests' => EmergencyRequest::count(),
             'pendingRequests' => EmergencyRequest::where('status', 'pending')->count(),
-            'activeTrips' => EmergencyRequest::whereIn('status', [
-                'assigned', 'accepted', 'en_route', 'arrived', 'transporting',
-            ])->count(),
+            'activeTrips' => $activeTripStatusCounts->sum(),
             'completedRequests' => EmergencyRequest::where('status', 'completed')->count(),
-            'availableAmbulances' => Ambulance::where('is_active', true)->where('status', 'available')->count(),
-            'maintenanceAmbulances' => Ambulance::where('is_active', true)->where('status', 'maintenance')->count(),
+            'activeTripStatusCounts' => collect($activeTripStatuses)
+                ->mapWithKeys(fn (string $status): array => [$status => (int) $activeTripStatusCounts->get($status, 0)]),
+            'fleetStatusCounts' => collect(['available', 'booked', 'unavailable', 'maintenance'])
+                ->mapWithKeys(fn (string $status): array => [$status => (int) $fleetStatusCounts->get($status, 0)]),
+            'totalActiveAmbulances' => $fleetStatusCounts->sum(),
+            'staleAvailableDriverAmbulances' => Ambulance::query()
+                ->where('is_active', true)
+                ->where('status', 'available')
+                ->whereNotNull('driver_user_id')
+                ->where(fn (Builder $query) => $query
+                    ->whereNull('location_updated_at')
+                    ->orWhere('location_updated_at', '<', now()->subSeconds(60)))
+                ->count(),
             'registeredHospitals' => Hospital::where('is_active', true)->count(),
+            'pendingDriverApplications' => DriverApplication::query()
+                ->where('status', 'pending')
+                ->latest()
+                ->limit(5)
+                ->get(),
+            'pendingDriverApplicationCount' => DriverApplication::where('status', 'pending')->count(),
+            'pendingProfileUpdates' => DriverProfileChangeRequest::query()
+                ->with('user')
+                ->where('status', 'pending')
+                ->latest()
+                ->limit(5)
+                ->get(),
+            'pendingProfileUpdateCount' => DriverProfileChangeRequest::where('status', 'pending')->count(),
             'dailyRequests' => $this->dailyRequestCounts(
                 CarbonImmutable::today()->subDays(6)->startOfDay(),
                 CarbonImmutable::today()->endOfDay(),
             ),
-            'recentRequests' => EmergencyRequest::with(['user', 'assignments' => fn ($query) => $query
-                ->whereNull('released_at')
-                ->with('ambulance')])
+            'unassignedRequests' => EmergencyRequest::query()
+                ->where('status', 'pending')
+                ->oldest()
+                ->paginate(5, ['*'], 'pending_page'),
+            'activeTripRequests' => EmergencyRequest::query()
+                ->whereIn('status', $activeTripStatuses)
+                ->whereHas('assignments', fn (Builder $query) => $query->whereNull('released_at'))
+                ->with(['assignments' => fn ($query) => $query
+                    ->whereNull('released_at')
+                    ->with(['ambulance', 'operator'])])
                 ->latest()
-                ->paginate(10),
+                ->paginate(5, ['*'], 'active_page'),
         ]);
     }
 
