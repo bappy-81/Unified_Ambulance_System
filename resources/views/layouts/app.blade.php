@@ -229,7 +229,7 @@
                 }
 
                 document.addEventListener('visibilitychange', function () {
-                    if (document.visibilityState !== 'visible' || currentStatus !== 'available') {
+                    if (document.visibilityState !== 'visible' || (currentStatus !== 'available' && currentStatus !== 'booked')) {
                         return;
                     }
 
@@ -286,7 +286,7 @@
                     });
                 }
 
-                if (currentStatus === 'available') {
+                if (currentStatus === 'available' || currentStatus === 'booked') {
                     startLocationWatch();
                 }
             })();

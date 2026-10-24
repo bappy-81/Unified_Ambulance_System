@@ -45,7 +45,7 @@ Dispatcher dashboard | UEAS
             {{ $emergencyRequests->links() }}
         </section>
         <section class="management-section">
-            <h2>Available ambulances ({{ $availableAmbulances->count() }})</h2>
+            <div class="page-heading"><h2>Available ambulances ({{ $availableAmbulances->count() }})</h2><a href="{{ route('live-map.index') }}">Live fleet map</a></div>
             <div class="table-scroll"><table class="management-table">
                 <thead><tr><th>Vehicle</th><th>Type</th><th>Hospital</th></tr></thead>
                 <tbody>
