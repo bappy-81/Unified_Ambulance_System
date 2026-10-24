@@ -1,14 +1,13 @@
-# Unified Emergency Ambulance System
+# Unified Emergency Ambulance System-UEAS
 
 A web-based ambulance coordination platform for submitting emergency requests, managing ambulance availability, assigning operators, and following trip progress.
 
 > **Emergency notice:** UEAS is a coordination and demonstration platform. If someone is in immediate danger, contact your local emergency services directly. Do not use this application as a replacement for emergency dispatch services.
 
-![Ambulance used on the UEAS homepage](public/images/ambulance-hero.png)
-
 ## Highlights
 
 - **Emergency requests:** Patients can submit and track requests, provide a pickup address, and optionally select map coordinates.
+- **Live Ambulance Fleet Map & Trip Tracking:** Real-time interactive fleet tracking across Bangladesh with live pulsing markers for available and active trip ambulances, quick search, district/type filters, user GPS geolocation ("Locate Me"), and real-time pickup/dropoff/ambulance route tracking for patient and driver bookings.
 - **Ambulance marketplace:** Patients choose one of ten ambulance types, pickup and destination district/upazila, and local addresses. Search results show first, with the map hidden until requested and a collapsed option to modify the search. Ambulances with fresh live locations appear first, ordered by straight-line distance from pickup; when live tracking is unavailable or stale, results fall back to pickup upazila, the rest of that district, then other districts. If no ambulance matches the selected type, the marketplace clearly says so and shows other available types using the same order. Drivers choose their ambulance type and primary district/upazila when applying. The map shows live driver locations only after the patient opens that driver's live-location control.
 - **Booking privacy and updates:** Driver phone numbers are hidden from search results, and patient contact numbers are hidden from drivers until a booking is accepted. A new booking notifies its driver; acceptance or rejection notifies the patient through in-app database notifications, with the unread badge and notification message refreshed while they use the app.
 - **Driver profile verification:** Drivers can immediately update their name, email, phone number, and primary service district/upazila. Changes to verified ambulance details or identity/vehicle documents require admin approval; the ambulance is unavailable while the request is pending, and the driver is notified when it is approved or rejected.

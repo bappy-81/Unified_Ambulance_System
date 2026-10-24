@@ -23,6 +23,7 @@
 
             <div class="landing-nav-links">
                 <a class="landing-nav-current" href="/">Home</a>
+                <a href="{{ route('live-map.index') }}">Live Map</a>
                 <a href="#services">Services</a>
                 <a href="#how-it-works">How it works</a>
                 @auth

@@ -140,6 +140,7 @@ Admin dashboard | UEAS
             </div>
         </section>
         <div class="management-actions">
+            <a class="btn" href="{{ route('live-map.index') }}">Live fleet map</a>
             <a class="btn" href="{{ route('admin.hospitals.index') }}">Manage hospitals</a>
             <a class="btn" href="{{ route('admin.ambulances.index') }}">Manage fleet</a>
             <a class="btn" href="{{ route('admin.reports') }}">Open reports</a>
