@@ -300,6 +300,7 @@ class AmbulanceMarketplaceTest extends TestCase
                 'upazila' => '422',
                 'latitude' => '25.80',
                 'longitude' => '88.92',
+                'updated_at' => now(),
             ],
             'Same District' => [
                 'type' => AmbulanceType::Icu->value,
@@ -307,6 +308,7 @@ class AmbulanceMarketplaceTest extends TestCase
                 'upazila' => '421',
                 'latitude' => '25.77',
                 'longitude' => '88.89',
+                'updated_at' => null,
             ],
             'Nearby District' => [
                 'type' => AmbulanceType::Ac->value,
@@ -314,6 +316,7 @@ class AmbulanceMarketplaceTest extends TestCase
                 'upazila' => '423',
                 'latitude' => '25.77',
                 'longitude' => '88.89',
+                'updated_at' => null,
             ],
             'Far District' => [
                 'type' => AmbulanceType::Boat->value,
@@ -321,19 +324,32 @@ class AmbulanceMarketplaceTest extends TestCase
                 'upazila' => '1',
                 'latitude' => '23',
                 'longitude' => '90',
+                'updated_at' => null,
+            ],
+            'No GPS' => [
+                'type' => AmbulanceType::Neonatal->value,
+                'district' => '56',
+                'upazila' => '422',
+                'latitude' => null,
+                'longitude' => null,
+                'updated_at' => null,
             ],
         ])->map(function (array $location, string $name): User {
             $driver = User::factory()->create(['name' => $name, 'role' => 'driver']);
-            Ambulance::create([
+            $ambulance = [
                 'driver_user_id' => $driver->id,
                 'vehicle_number' => str_replace(' ', '-', strtoupper($name)).'-02',
                 'type' => $location['type'],
                 'primary_district_id' => $location['district'],
                 'primary_upazila_id' => $location['upazila'],
                 'status' => 'available',
-                'latitude' => $location['latitude'],
-                'longitude' => $location['longitude'],
-            ]);
+                'location_updated_at' => $location['updated_at'],
+            ];
+            if ($location['latitude'] !== null && $location['longitude'] !== null) {
+                $ambulance['latitude'] = $location['latitude'];
+                $ambulance['longitude'] = $location['longitude'];
+            }
+            Ambulance::create($ambulance);
 
             return $driver;
         });
@@ -344,14 +360,15 @@ class AmbulanceMarketplaceTest extends TestCase
             ]))
             ->assertOk()
             ->assertSee('Basic Life Support (BLS) is not currently available')
-            ->assertSee('Others Available Ambulances (4)')
+            ->assertSee('Others Available Ambulances (5)')
             ->assertSeeInOrder([
                 $drivers['Same Upazila']->name,
+                $drivers['No GPS']->name,
                 $drivers['Same District']->name,
                 $drivers['Nearby District']->name,
                 $drivers['Far District']->name,
             ])
-            ->assertSeeInOrder(['Others Available Ambulances (4)', 'Same Upazila', 'Modify search'])
+            ->assertSeeInOrder(['Others Available Ambulances (5)', 'Same Upazila', 'Modify search'])
             ->assertSee('id="ambulance-search-map"', false)
             ->assertSee('id="ambulance-search-map" class="location-map ambulance-search-map" role="region" aria-label="Map of pickup, destination, and available ambulances" hidden', false);
     }

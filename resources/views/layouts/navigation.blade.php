@@ -28,6 +28,7 @@
                 @elseif (in_array($navigationRole, ['patient', 'citizen'], true))
                     <a href="{{ route('emergency-requests.index') }}">My requests</a>
                     <a href="{{ route('marketplace.index') }}">Find an ambulance</a>
+                    <a href="{{ route('live-map.index') }}">Live map</a>
                     <a href="{{ route('bookings.index') }}">My bookings</a>
                 @elseif ($navigationRole === 'driver')
                     <a href="{{ route('driver.bookings.index') }}">Booking requests</a>
@@ -47,6 +48,7 @@
                 </form>
             @else
                 <a href="{{ url('/') }}">Home</a>
+                <a href="{{ route('live-map.index') }}">Live map</a>
                 <a href="{{ url('/#services') }}">Services</a>
                 <a href="{{ url('/#how-it-works') }}">How it works</a>
                 <a href="{{ route('login') }}">Log in</a>
