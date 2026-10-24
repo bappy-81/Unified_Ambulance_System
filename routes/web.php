@@ -9,6 +9,7 @@ use App\Http\Controllers\DriverApplicationController;
 use App\Http\Controllers\DriverPortalController;
 use App\Http\Controllers\EmergencyRequestController;
 use App\Http\Controllers\HospitalController;
+use App\Http\Controllers\LiveMapController;
 use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -31,6 +32,9 @@ Route::get('/', function () {
 
     return view('home');
 });
+
+Route::get('/live-map', [LiveMapController::class, 'index'])->name('live-map.index');
+Route::get('/live-map/data', [LiveMapController::class, 'data'])->name('live-map.data');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -101,6 +105,9 @@ Route::middleware('auth')->group(function () {
             ->name('marketplace.book');
         Route::get('/bookings', [MarketplaceController::class, 'bookings'])->name('bookings.index');
         Route::get('/bookings/{booking}', [MarketplaceController::class, 'showBooking'])->name('bookings.show');
+        Route::get('/bookings/{booking}/location', [MarketplaceController::class, 'bookingLocation'])
+            ->middleware('throttle:120,1')
+            ->name('bookings.location');
         Route::post('/bookings/{booking}/cancel', [MarketplaceController::class, 'cancelBooking'])
             ->name('bookings.cancel');
     });

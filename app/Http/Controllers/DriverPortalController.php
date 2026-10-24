@@ -91,16 +91,13 @@ class DriverPortalController extends Controller
                 ->where('driver_user_id', $request->user()->id)
                 ->firstOrFail();
 
-            if (! $ambulance->is_active || $ambulance->status !== 'available') {
+            if (! $ambulance->is_active || ! in_array($ambulance->status, ['available', 'booked'], true)) {
                 return null;
             }
 
-            if (
-                $ambulance->assignments()->whereNull('released_at')->exists()
-                || $ambulance->bookings()->where('status', 'accepted')->exists()
-            ) {
+            if ($ambulance->assignments()->whereNull('released_at')->exists()) {
                 throw ValidationException::withMessages([
-                    'status' => 'Location sharing is unavailable while your ambulance is assigned.',
+                    'status' => 'Location sharing is unavailable while your ambulance is assigned to an emergency dispatch.',
                 ]);
             }
 

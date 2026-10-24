@@ -11,6 +11,7 @@ Patient dashboard | UEAS
         <div class="management-actions">
             <a class="btn" href="{{ route('emergency-requests.create') }}">Request an ambulance</a>
             <a class="secondary-button" href="{{ route('marketplace.index') }}">Find an ambulance</a>
+            <a class="secondary-button" href="{{ route('live-map.index') }}">Live tracking map</a>
         </div>
         <p class="form-intro">Enter your pickup and destination locations with district, upazila, and contact number to find nearby available ambulances.</p>
         @if ($recentNotifications->isNotEmpty())

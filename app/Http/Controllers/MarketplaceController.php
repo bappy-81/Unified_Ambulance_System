@@ -341,6 +341,37 @@ class MarketplaceController extends Controller
         return view('marketplace.booking', compact('booking'));
     }
 
+    public function bookingLocation(Request $request, AmbulanceBooking $booking): JsonResponse
+    {
+        abort_unless($booking->patient_user_id === $request->user()->id, 404);
+
+        $ambulance = $booking->ambulance;
+        $isActiveTrip = in_array($booking->status, ['pending', 'accepted'], true);
+
+        return response()->json([
+            'active' => $isActiveTrip,
+            'status' => $booking->status,
+            'pickup' => [
+                'latitude' => $booking->pickup_latitude !== null ? (float) $booking->pickup_latitude : null,
+                'longitude' => $booking->pickup_longitude !== null ? (float) $booking->pickup_longitude : null,
+                'address' => $booking->pickup_address.', '.$booking->pickup_upazila.', '.$booking->pickup_district,
+            ],
+            'dropoff' => [
+                'latitude' => $booking->dropoff_latitude !== null ? (float) $booking->dropoff_latitude : null,
+                'longitude' => $booking->dropoff_longitude !== null ? (float) $booking->dropoff_longitude : null,
+                'address' => $booking->dropoff_address.', '.$booking->dropoff_upazila.', '.$booking->dropoff_district,
+            ],
+            'ambulance' => $ambulance ? [
+                'latitude' => $ambulance->latitude !== null ? (float) $ambulance->latitude : null,
+                'longitude' => $ambulance->longitude !== null ? (float) $ambulance->longitude : null,
+                'vehicle_number' => $ambulance->vehicle_number,
+                'type' => $ambulance->type,
+                'driver_name' => $ambulance->driver?->name,
+                'updated_at' => $ambulance->location_updated_at?->toIso8601String(),
+            ] : null,
+        ]);
+    }
+
     public function cancelBooking(Request $request, AmbulanceBooking $booking): RedirectResponse
     {
         abort_unless($booking->patient_user_id === $request->user()->id, 404);
