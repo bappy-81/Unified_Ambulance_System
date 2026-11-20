@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class AmbulanceBooking extends Model
 {
@@ -13,6 +14,7 @@ class AmbulanceBooking extends Model
     protected $fillable = [
         'patient_user_id',
         'ambulance_id',
+        'share_token',
         'contact_phone',
         'pickup_address',
         'pickup_district',
@@ -29,6 +31,15 @@ class AmbulanceBooking extends Model
         'status',
         'responded_at',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (AmbulanceBooking $booking): void {
+            if (empty($booking->share_token)) {
+                $booking->share_token = (string) Str::uuid();
+            }
+        });
+    }
 
     protected function casts(): array
     {

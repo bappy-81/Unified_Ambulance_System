@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class EmergencyRequest extends Model
 {
@@ -28,7 +29,17 @@ class EmergencyRequest extends Model
         'current_candidate_driver_id',
         'dispatched_candidates',
         'candidate_expires_at',
+        'share_token',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (EmergencyRequest $request): void {
+            if (empty($request->share_token)) {
+                $request->share_token = (string) Str::uuid();
+            }
+        });
+    }
 
     protected function casts(): array
     {
