@@ -139,6 +139,7 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('driver')->name('driver.')->middleware('role:driver')->group(function () {
         Route::get('/dashboard', [DriverPortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/incoming-requests', [DriverPortalController::class, 'incomingRequests'])->name('incoming-requests');
         Route::post('/profile/verification-update', [ProfileController::class, 'requestDriverVerificationUpdate'])
             ->name('profile.verification-update');
         Route::get('/profile/documents/{document}', [ProfileController::class, 'driverDocument'])

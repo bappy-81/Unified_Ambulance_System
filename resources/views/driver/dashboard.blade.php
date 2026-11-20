@@ -6,7 +6,15 @@ Driver dashboard | UEAS
 
 @section('content')
 <main class="management-page">
-        <p class="tagline">VERIFIED AMBULANCE DRIVER</p>
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+            <p class="tagline" style="margin: 0;">VERIFIED AMBULANCE DRIVER</p>
+            <div id="audio-control-wrap" style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" id="toggleAudioBtn" class="secondary-button" style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; border-radius: 20px; padding: 6px 14px; background: #f0fdf4; border-color: #86efac; color: #166534; cursor: pointer;">
+                    <span id="audioStatusIcon">🔊</span>
+                    <span id="audioStatusText">Siren Alert: Active (Click to Test)</span>
+                </button>
+            </div>
+        </div>
         <h1>Driver dashboard</h1>
         @if (auth()->user()->must_change_password)
             <div class="status-banner" style="display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 14px 18px; border-radius: 8px; margin-bottom: 20px;">
@@ -89,21 +97,100 @@ Driver dashboard | UEAS
                 </h2>
                 <div style="display: flex; flex-direction: column; gap: 10px;">
                     @foreach ($activeEmergencyAssignments as $assignment)
-                        <div style="background: #ffffff; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                        @php
+                            $req = $assignment->emergencyRequest;
+                            $isTransporting = $req->status === 'transporting';
+                            $navLat = ($isTransporting && $req->destinationHospital && $req->destinationHospital->latitude)
+                                ? $req->destinationHospital->latitude
+                                : $req->latitude;
+                            $navLng = ($isTransporting && $req->destinationHospital && $req->destinationHospital->longitude)
+                                ? $req->destinationHospital->longitude
+                                : $req->longitude;
+                            $navLabel = $isTransporting ? ($req->destinationHospital?->name ?? 'Hospital') : 'Patient Pickup';
+                        @endphp
+                        <div style="background: #ffffff; border: 1px solid #bbf7d0; border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                             <div>
                                 <h3 style="margin: 0; font-size: 15px; color: #0f172a;">
-                                    Emergency Trip #{{ $assignment->emergency_request_id }} · {{ $assignment->emergencyRequest->caller_name }}
+                                    Emergency Trip #{{ $assignment->emergency_request_id }} · {{ $req->caller_name }}
                                 </h3>
                                 <p style="margin: 3px 0 0 0; font-size: 13px; color: #475569;">
-                                    📍 Pickup: <strong>{{ $assignment->emergencyRequest->pickup_address }}</strong>
+                                    📍 Pickup: <strong>{{ $req->pickup_address }}</strong>
                                 </p>
+                                @if ($req->destinationHospital)
+                                    <p style="margin: 2px 0 0 0; font-size: 12px; color: #0369a1;">
+                                        🏥 Destination: <strong>{{ $req->destinationHospital->name }}</strong>
+                                    </p>
+                                @endif
                             </div>
-                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                <a href="tel:{{ $assignment->emergencyRequest->phone }}" class="btn" style="background: #16a34a; font-weight: 700; font-size: 13px; text-decoration: none; padding: 6px 12px;">
-                                    📞 Call Patient: {{ $assignment->emergencyRequest->phone }}
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <a href="tel:{{ $req->phone }}" class="btn" style="background: #16a34a; font-weight: 700; font-size: 13px; text-decoration: none; padding: 7px 12px;">
+                                    📞 Call Patient: {{ $req->phone }}
                                 </a>
-                                <a href="{{ route('emergency-requests.show', $assignment->emergencyRequest) }}" class="secondary-button" style="font-size: 13px; text-decoration: none; padding: 6px 12px;">
-                                    View Trip Route Map &rarr;
+                                @if ($navLat && $navLng)
+                                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ (float) $navLat }},{{ (float) $navLng }}&travelmode=driving"
+                                       target="_blank"
+                                       rel="noopener"
+                                       class="btn google-maps-voice-nav-btn"
+                                       style="background: #2563eb; color: #fff; font-weight: 700; font-size: 13px; text-decoration: none; padding: 7px 12px; display: inline-flex; align-items: center; gap: 5px;">
+                                        <span>🗺️</span>
+                                        <span>Start Google Maps Turn-by-Turn Voice Navigation ({{ $navLabel }}) ↗</span>
+                                    </a>
+                                @endif
+                                <a href="{{ route('emergency-requests.show', $req) }}" class="secondary-button" style="font-size: 13px; text-decoration: none; padding: 7px 12px;">
+                                    Trip Details &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        @if (isset($acceptedBookings) && $acceptedBookings->isNotEmpty())
+            <div class="accepted-bookings-section" style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 16px; margin-bottom: 22px;">
+                <h2 style="color: #1e40af; margin: 0 0 10px 0; font-size: 17px; display: flex; align-items: center; gap: 8px;">
+                    <span>🚕</span> Active Accepted Bookings ({{ $acceptedBookings->count() }})
+                </h2>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    @foreach ($acceptedBookings as $booking)
+                        @php
+                            $isTransporting = $booking->status === 'transporting';
+                            $navLat = ($isTransporting && $booking->dropoff_latitude) ? $booking->dropoff_latitude : $booking->pickup_latitude;
+                            $navLng = ($isTransporting && $booking->dropoff_longitude) ? $booking->dropoff_longitude : $booking->pickup_longitude;
+                            $navLabel = $isTransporting ? ($booking->dropoff_address ?: 'Hospital/Dropoff') : 'Patient Pickup';
+                        @endphp
+                        <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <div>
+                                <h3 style="margin: 0; font-size: 15px; color: #0f172a;">
+                                    Booking #{{ $booking->id }} · {{ $booking->patient->name }}
+                                </h3>
+                                <p style="margin: 3px 0 0 0; font-size: 13px; color: #475569;">
+                                    📍 Pickup: <strong>{{ $booking->pickup_address }}</strong>
+                                </p>
+                                @if ($booking->dropoff_address)
+                                    <p style="margin: 2px 0 0 0; font-size: 12px; color: #0369a1;">
+                                        🏥 Destination: <strong>{{ $booking->dropoff_address }}</strong>
+                                    </p>
+                                @endif
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                @if ($booking->contact_phone)
+                                    <a href="tel:{{ $booking->contact_phone }}" class="btn" style="background: #16a34a; font-weight: 700; font-size: 13px; text-decoration: none; padding: 7px 12px;">
+                                        📞 Call Patient: {{ $booking->contact_phone }}
+                                    </a>
+                                @endif
+                                @if ($navLat && $navLng)
+                                    <a href="https://www.google.com/maps/dir/?api=1&destination={{ (float) $navLat }},{{ (float) $navLng }}&travelmode=driving"
+                                       target="_blank"
+                                       rel="noopener"
+                                       class="btn google-maps-voice-nav-btn"
+                                       style="background: #2563eb; color: #fff; font-weight: 700; font-size: 13px; text-decoration: none; padding: 7px 12px; display: inline-flex; align-items: center; gap: 5px;">
+                                        <span>🗺️</span>
+                                        <span>Start Google Maps Turn-by-Turn Voice Navigation ({{ $navLabel }}) ↗</span>
+                                    </a>
+                                @endif
+                                <a href="{{ route('driver.bookings.show', $booking) }}" class="secondary-button" style="font-size: 13px; text-decoration: none; padding: 7px 12px;">
+                                    Manage Trip &rarr;
                                 </a>
                             </div>
                         </div>
@@ -141,4 +228,478 @@ Driver dashboard | UEAS
             @endforelse
         </ul>
     </main>
+
+    <!-- Phase 2: High-Urgency Emergency Request Modal & 20s Siren Countdown -->
+    <div id="driverEmergencyModalBackdrop" class="driver-modal-backdrop" style="display: none;" aria-hidden="true">
+        <div class="driver-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="driverModalTitle">
+            <div class="driver-modal-header">
+                <div class="siren-light-anim">🚨</div>
+                <div>
+                    <h2 id="driverModalTitle" style="margin: 0; font-size: 19px; font-weight: 800; color: #ffffff;">NEW EMERGENCY REQUEST</h2>
+                    <p style="margin: 2px 0 0 0; font-size: 13px; color: #fecaca;">Respond within 20 seconds before auto-cascade</p>
+                </div>
+            </div>
+
+            <div class="driver-modal-body">
+                <!-- Circular/Linear 20s Countdown Widget -->
+                <div class="countdown-widget-container">
+                    <div class="countdown-circle-wrap">
+                        <div class="countdown-big-number" id="demCountdownNumber">20</div>
+                        <span class="countdown-unit">SECONDS</span>
+                    </div>
+                    <div class="countdown-progress-track">
+                        <div class="countdown-progress-fill" id="demProgressBar" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <!-- Emergency Details Card -->
+                <div class="emergency-summary-box">
+                    <div class="summary-line">
+                        <span class="summary-label">Emergency Type:</span>
+                        <strong id="demEmergencyType" class="summary-val-highlight">Cardiac / Trauma</strong>
+                    </div>
+                    <div class="summary-line">
+                        <span class="summary-label">Patient / Caller:</span>
+                        <span id="demCallerName" style="color: #0f172a; font-weight: 700;">Loading...</span>
+                    </div>
+                    <div class="summary-line">
+                        <span class="summary-label">Contact Phone:</span>
+                        <a id="demPhoneLink" href="#" style="color: #16a34a; font-weight: 800; font-size: 15px; text-decoration: underline;">
+                            📞 <span id="demPhoneNumber">017XXXXXXXX</span>
+                        </a>
+                    </div>
+                    <div class="summary-line">
+                        <span class="summary-label">Pickup Address:</span>
+                        <span id="demPickupAddress" style="color: #334155; font-size: 13.5px;">Detecting pickup location...</span>
+                    </div>
+                    <div class="summary-line">
+                        <span class="summary-label">Distance from you:</span>
+                        <strong id="demDistance" style="color: #0284c7; font-size: 14px;">Calculating...</strong>
+                    </div>
+                </div>
+
+                <!-- Action Buttons: Accept / Decline -->
+                <div class="modal-buttons-row">
+                    <button type="button" id="demAcceptBtn" class="btn-modal-accept">
+                        <span>✓ Accept Booking</span>
+                    </button>
+                    <button type="button" id="demDeclineBtn" class="btn-modal-decline">
+                        <span>✕ Decline (Auto-Cascade)</span>
+                    </button>
+                </div>
+
+                <p id="demStatusNotice" style="margin: 12px 0 0 0; text-align: center; font-size: 12px; color: #64748b;">
+                    🔊 Ambulance siren playing. Timer auto-declines upon expiration.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .driver-modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.82);
+            backdrop-filter: blur(8px);
+            z-index: 999999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: dmFadeIn 0.2s ease-out;
+        }
+        @keyframes dmFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .driver-modal-dialog {
+            background: #ffffff;
+            border-radius: 16px;
+            max-width: 480px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 25px 60px -10px rgba(220, 38, 38, 0.4);
+            border: 2px solid #ef4444;
+        }
+        .driver-modal-header {
+            background: linear-gradient(135deg, #b91c1c 0%, #dc2626 60%, #991b1b 100%);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .siren-light-anim {
+            font-size: 32px;
+            animation: sirenFlash 0.8s infinite alternate;
+        }
+        @keyframes sirenFlash {
+            from { transform: scale(1); filter: drop-shadow(0 0 4px #ffedd5); }
+            to { transform: scale(1.2); filter: drop-shadow(0 0 16px #f87171); }
+        }
+        .driver-modal-body {
+            padding: 22px 20px;
+        }
+        .countdown-widget-container {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+        .countdown-circle-wrap {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: #fef2f2;
+            border: 3px solid #ef4444;
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.3);
+            margin-bottom: 10px;
+        }
+        .countdown-big-number {
+            font-size: 34px;
+            font-weight: 800;
+            color: #dc2626;
+            line-height: 1;
+        }
+        .countdown-unit {
+            font-size: 9px;
+            font-weight: 800;
+            color: #991b1b;
+            letter-spacing: 0.5px;
+        }
+        .countdown-progress-track {
+            height: 6px;
+            background: #f1f5f9;
+            border-radius: 3px;
+            overflow: hidden;
+            border: 1px solid #e2e8f0;
+        }
+        .countdown-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #f59e0b, #ef4444);
+            transition: width 1s linear;
+        }
+        .emergency-summary-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            font-size: 13.5px;
+        }
+        .summary-label {
+            color: #64748b;
+            font-weight: 600;
+            flex-shrink: 0;
+            font-size: 12.5px;
+        }
+        .summary-val-highlight {
+            color: #b91c1c;
+            font-weight: 800;
+            background: #fee2e2;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .modal-buttons-row {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-modal-accept {
+            flex: 2;
+            background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+            color: #ffffff;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(22, 163, 74, 0.4);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn-modal-accept:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.55);
+        }
+        .btn-modal-decline {
+            flex: 1;
+            background: #f8fafc;
+            color: #dc2626;
+            border: 2px solid #fca5a5;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-modal-decline:hover {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+    </style>
+
+    <script>
+    (function () {
+        // --- Web Audio API Ambulance Siren Synthesizer ---
+        class WebAudioSiren {
+            constructor() {
+                this.audioCtx = null;
+                this.oscillator = null;
+                this.gainNode = null;
+                this.isPlaying = false;
+                this.sirenInterval = null;
+            }
+
+            init() {
+                if (!this.audioCtx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.audioCtx = new AudioContext();
+                    }
+                }
+                if (this.audioCtx && this.audioCtx.state === 'suspended') {
+                    this.audioCtx.resume();
+                }
+            }
+
+            start() {
+                if (this.isPlaying) return;
+                this.init();
+                if (!this.audioCtx) return;
+
+                this.isPlaying = true;
+                try {
+                    this.oscillator = this.audioCtx.createOscillator();
+                    this.gainNode = this.audioCtx.createGain();
+
+                    // Classic emergency siren sawtooth sound
+                    this.oscillator.type = 'sawtooth';
+                    this.gainNode.gain.setValueAtTime(0.12, this.audioCtx.currentTime);
+
+                    const now = this.audioCtx.currentTime;
+                    this.oscillator.frequency.setValueAtTime(650, now);
+
+                    this.oscillator.connect(this.gainNode);
+                    this.gainNode.connect(this.audioCtx.destination);
+                    this.oscillator.start();
+
+                    let isHighPitch = false;
+                    this.sirenInterval = setInterval(() => {
+                        if (!this.isPlaying || !this.audioCtx) return;
+                        const t = this.audioCtx.currentTime;
+                        const nextFreq = isHighPitch ? 650 : 960;
+                        this.oscillator.frequency.exponentialRampToValueAtTime(nextFreq, t + 0.55);
+                        isHighPitch = !isHighPitch;
+                    }, 600);
+                } catch (e) {
+                    console.warn('Audio Siren initiation notice:', e);
+                }
+            }
+
+            stop() {
+                this.isPlaying = false;
+                if (this.sirenInterval) {
+                    clearInterval(this.sirenInterval);
+                    this.sirenInterval = null;
+                }
+                if (this.oscillator) {
+                    try {
+                        this.oscillator.stop();
+                        this.oscillator.disconnect();
+                    } catch (e) {}
+                    this.oscillator = null;
+                }
+            }
+        }
+
+        const siren = new WebAudioSiren();
+
+        // Audio test toggle on dashboard
+        const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+        const audioStatusText = document.getElementById('audioStatusText');
+        if (toggleAudioBtn) {
+            toggleAudioBtn.addEventListener('click', function () {
+                siren.init();
+                if (!siren.isPlaying) {
+                    siren.start();
+                    audioStatusText.textContent = '🔊 Testing Siren... Click to Mute';
+                    setTimeout(() => {
+                        if (siren.isPlaying && !activeIncomingRequest) {
+                            siren.stop();
+                            audioStatusText.textContent = '🔊 Siren Alert: Active';
+                        }
+                    }, 3000);
+                } else {
+                    siren.stop();
+                    audioStatusText.textContent = '🔊 Siren Alert: Active';
+                }
+            });
+        }
+
+        // --- Emergency Request Modal & 20s Countdown ---
+        const backdrop = document.getElementById('driverEmergencyModalBackdrop');
+        const countNumber = document.getElementById('demCountdownNumber');
+        const progressBar = document.getElementById('demProgressBar');
+        const emergencyType = document.getElementById('demEmergencyType');
+        const callerName = document.getElementById('demCallerName');
+        const phoneLink = document.getElementById('demPhoneLink');
+        const phoneNumber = document.getElementById('demPhoneNumber');
+        const pickupAddress = document.getElementById('demPickupAddress');
+        const distanceEl = document.getElementById('demDistance');
+        const acceptBtn = document.getElementById('demAcceptBtn');
+        const declineBtn = document.getElementById('demDeclineBtn');
+
+        let activeIncomingRequest = null;
+        let countdownTimer = null;
+        let remainingSeconds = 20;
+
+        function openIncomingModal(req) {
+            if (activeIncomingRequest && activeIncomingRequest.id === req.id && activeIncomingRequest.type === req.type) {
+                return; // already displaying this request
+            }
+
+            activeIncomingRequest = req;
+            remainingSeconds = req.remaining_seconds ? Math.min(20, req.remaining_seconds) : 20;
+
+            // Fill Details
+            emergencyType.textContent = req.emergency_type || 'Emergency Ambulance';
+            callerName.textContent = req.caller_name || 'Patient';
+            phoneNumber.textContent = req.phone || 'Unavailable';
+            phoneLink.href = req.phone ? 'tel:' + req.phone : '#';
+            pickupAddress.textContent = req.pickup_address || 'Address provided';
+            distanceEl.textContent = req.distance_km ? req.distance_km + ' km away' : 'Nearby (Within radius)';
+
+            // Open Dialog & Sound Siren
+            backdrop.style.display = 'flex';
+            siren.start();
+
+            // Start 20s countdown
+            updateCountdownUI();
+            if (countdownTimer) clearInterval(countdownTimer);
+            countdownTimer = setInterval(function () {
+                remainingSeconds--;
+                updateCountdownUI();
+
+                if (remainingSeconds <= 0) {
+                    clearInterval(countdownTimer);
+                    autoTimeoutDecline();
+                }
+            }, 1000);
+        }
+
+        function updateCountdownUI() {
+            countNumber.textContent = Math.max(0, remainingSeconds);
+            const percentage = Math.max(0, (remainingSeconds / 20) * 100);
+            progressBar.style.width = percentage + '%';
+            if (remainingSeconds <= 5) {
+                countNumber.style.color = '#b91c1c';
+                progressBar.style.background = '#ef4444';
+            } else {
+                countNumber.style.color = '#dc2626';
+            }
+        }
+
+        function closeIncomingModal() {
+            siren.stop();
+            if (countdownTimer) {
+                clearInterval(countdownTimer);
+                countdownTimer = null;
+            }
+            backdrop.style.display = 'none';
+            activeIncomingRequest = null;
+        }
+
+        function submitResponse(decision) {
+            if (!activeIncomingRequest) return;
+            const req = activeIncomingRequest;
+            closeIncomingModal();
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
+                || '{{ csrf_token() }}';
+
+            fetch(req.respond_url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                body: JSON.stringify({
+                    decision: decision,
+                    response: decision === 'accepted' ? 'accepted' : 'rejected'
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (decision === 'accepted') {
+                    if (req.google_maps_url) {
+                        window.open(req.google_maps_url, '_blank');
+                    }
+                    window.location.reload();
+                } else {
+                    // Declined
+                    console.log('Declined, cascade triggered.');
+                    window.location.reload();
+                }
+            })
+            .catch(err => {
+                console.warn('Response error:', err);
+                window.location.reload();
+            });
+        }
+
+        function autoTimeoutDecline() {
+            console.log('20s acceptance window expired. Auto-declining and cascading to next candidate...');
+            submitResponse('declined');
+        }
+
+        if (acceptBtn) {
+            acceptBtn.addEventListener('click', function () {
+                submitResponse('accepted');
+            });
+        }
+
+        if (declineBtn) {
+            declineBtn.addEventListener('click', function () {
+                submitResponse('declined');
+            });
+        }
+
+        // --- Real-time Polling for Incoming Requests ---
+        function pollForIncoming() {
+            fetch('{{ route("driver.incoming-requests") }}', {
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data && data.has_incoming) {
+                    openIncomingModal(data);
+                } else if (!data.has_incoming && activeIncomingRequest) {
+                    // Handled elsewhere or cancelled
+                    closeIncomingModal();
+                }
+            })
+            .catch(err => console.warn('Poll error:', err));
+        }
+
+        // Initial check immediately, then poll every 3 seconds
+        pollForIncoming();
+        setInterval(pollForIncoming, 3000);
+    })();
+    </script>
+
 @endsection
