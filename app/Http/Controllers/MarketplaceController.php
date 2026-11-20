@@ -22,6 +22,137 @@ use Illuminate\View\View;
 
 class MarketplaceController extends Controller
 {
+    public function publicLiveMap(BangladeshGeography $geography): View
+    {
+        return view('live-map', [
+            'districts' => $geography->districts(),
+            'upazilasByDistrict' => $geography->upazilasGroupedByDistrict(),
+            'ambulanceTypes' => AmbulanceType::cases(),
+        ]);
+    }
+
+    public function publicAvailableAmbulances(Request $request, BangladeshGeography $geography): JsonResponse
+    {
+        $lat = $request->query('lat');
+        $lng = $request->query('lng');
+        $hasCoordinates = is_numeric($lat) && is_numeric($lng);
+
+        $userLat = $hasCoordinates ? (float) $lat : null;
+        $userLng = $hasCoordinates ? (float) $lng : null;
+
+        $ambulances = Ambulance::query()
+            ->where('is_active', true)
+            ->where('status', 'available')
+            ->whereNotNull('driver_user_id')
+            ->with(['driver', 'hospital'])
+            ->get();
+
+        $ambulanceData = $ambulances->map(function (Ambulance $ambulance) use ($userLat, $userLng, $geography): array {
+            $ambLat = $ambulance->latitude !== null ? (float) $ambulance->latitude : null;
+            $ambLng = $ambulance->longitude !== null ? (float) $ambulance->longitude : null;
+
+            $distanceKm = null;
+            if ($userLat !== null && $userLng !== null && $ambLat !== null && $ambLng !== null) {
+                $distanceKm = round($this->distanceInKilometers($userLat, $userLng, $ambLat, $ambLng), 1);
+            }
+
+            $district = $ambulance->primary_district_id
+                ? $geography->district((string) $ambulance->primary_district_id)
+                : null;
+            $upazila = $ambulance->primary_upazila_id
+                ? $geography->upazila((string) $ambulance->primary_upazila_id)
+                : null;
+            $serviceArea = $district && $upazila
+                ? $upazila['name'].', '.$district['name']
+                : ($district ? $district['name'] : 'Bangladesh');
+
+            $hasFreshLocation = $ambulance->location_updated_at !== null
+                && $ambulance->location_updated_at->gte(now()->subSeconds(60));
+
+            return [
+                'id' => $ambulance->id,
+                'vehicle_number' => $ambulance->vehicle_number,
+                'type' => $ambulance->type,
+                'driver_name' => $ambulance->driver?->name ?? 'Assigned Driver',
+                'hospital_name' => $ambulance->hospital?->name,
+                'latitude' => $ambLat,
+                'longitude' => $ambLng,
+                'has_coordinates' => $ambLat !== null && $ambLng !== null,
+                'distance_km' => $distanceKm,
+                'has_fresh_location' => $hasFreshLocation,
+                'service_area' => $serviceArea,
+                'request_url' => route('marketplace.direct-request', [
+                    'ambulance' => $ambulance->id,
+                    'lat' => $userLat,
+                    'lng' => $userLng,
+                ]),
+            ];
+        });
+
+        if ($userLat !== null && $userLng !== null) {
+            $ambulanceData = $ambulanceData->sort(function ($a, $b) {
+                if ($a['distance_km'] !== null && $b['distance_km'] !== null) {
+                    return $a['distance_km'] <=> $b['distance_km'];
+                }
+                if ($a['distance_km'] !== null) return -1;
+                if ($b['distance_km'] !== null) return 1;
+                return strcmp($a['vehicle_number'], $b['vehicle_number']);
+            })->values();
+        }
+
+        $request->session()->put(
+            'marketplace.live_location_ids',
+            $ambulances->pluck('id')->all()
+        );
+
+        return response()->json([
+            'success' => true,
+            'count' => $ambulanceData->count(),
+            'ambulances' => $ambulanceData,
+        ]);
+    }
+
+    public function directRequest(
+        Request $request,
+        Ambulance $ambulance,
+        BangladeshGeography $geography
+    ): View|RedirectResponse {
+        if (! auth()->check()) {
+            $request->session()->put('pending_request_ambulance_id', $ambulance->id);
+            if ($request->filled('lat') && $request->filled('lng')) {
+                $request->session()->put('pending_pickup_lat', $request->input('lat'));
+                $request->session()->put('pending_pickup_lng', $request->input('lng'));
+            }
+
+            return redirect()->route('login', [
+                'type' => 'patient',
+                'request_ambulance' => $ambulance->id,
+                'lat' => $request->input('lat'),
+                'lng' => $request->input('lng'),
+            ]);
+        }
+
+        $user = $request->user();
+        if (! in_array($user->role, ['patient', 'citizen'], true)) {
+            abort(403, 'Only patients and citizens can book ambulances.');
+        }
+
+        $ambulance->load(['driver', 'hospital']);
+
+        $pickupDistrictId = $request->input('pickup_district_id', $ambulance->primary_district_id ?? '');
+        $pickupUpazilaId = $request->input('pickup_upazila_id', $ambulance->primary_upazila_id ?? '');
+
+        return view('marketplace.direct-request', [
+            'ambulance' => $ambulance,
+            'districts' => $geography->districts(),
+            'upazilasByDistrict' => $geography->upazilasGroupedByDistrict(),
+            'pickupDistrictId' => $pickupDistrictId,
+            'pickupUpazilaId' => $pickupUpazilaId,
+            'initialPhone' => $user->phone ?: '',
+            'initialLat' => $request->input('lat', session('pending_pickup_lat')),
+            'initialLng' => $request->input('lng', session('pending_pickup_lng')),
+        ]);
+    }
     public function index(
         Request $request,
         BangladeshGeography $geography,

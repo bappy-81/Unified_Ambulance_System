@@ -10,12 +10,26 @@ Log in | UEAS
 <main class="auth-card {{ $accountType ? '' : 'auth-choice-card' }}">
         <a class="auth-brand" href="/">UEAS</a>
         @if ($accountType)
+            @php($reqAmbulance = request('request_ambulance', session('pending_request_ambulance_id')))
             <h1>Log in as {{ $accountType === 'patient' ? 'patient' : 'ambulance driver' }}</h1>
             <p class="auth-intro">Enter the email and password for your {{ $accountType }} account.</p>
+
+            @if ($reqAmbulance)
+                <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 8px; padding: 12px; margin-bottom: 16px; color: #065f46; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+                    <span style="font-size: 18px;">🚑</span>
+                    <div>
+                        <strong>Fast-Track Ambulance Request:</strong>
+                        <div>Log in to send your request directly to this driver.</div>
+                    </div>
+                </div>
+            @endif
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
                 <input type="hidden" name="account_type" value="{{ $accountType }}">
+                @if ($reqAmbulance)
+                    <input type="hidden" name="request_ambulance" value="{{ $reqAmbulance }}">
+                @endif
 
                 <label for="email">Email</label>
                 <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username">
@@ -72,6 +86,10 @@ Log in | UEAS
             </div>
         @endif
 
-        <p class="auth-switch">Don't have an account? <a href="{{ route('register') }}">Create account</a></p>
+        @if (!empty($reqAmbulance))
+            <p class="auth-switch">Don't have an account? <a href="{{ route('register.patient', ['request_ambulance' => $reqAmbulance]) }}">Create patient account</a></p>
+        @else
+            <p class="auth-switch">Don't have an account? <a href="{{ route('register') }}">Create account</a></p>
+        @endif
     </main>
 @endsection

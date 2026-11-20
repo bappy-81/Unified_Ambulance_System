@@ -26,7 +26,20 @@ class User extends Authenticatable
         'password',
         'phone',
         'address',
+        'role',
         'profile_photo_path',
+        'must_change_password',
+        'initial_verification_completed',
+    ];
+
+    /**
+     * The model's default values for attributes.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'must_change_password' => false,
+        'initial_verification_completed' => true,
     ];
 
     /**
@@ -49,6 +62,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
+            'initial_verification_completed' => 'boolean',
         ];
     }
 

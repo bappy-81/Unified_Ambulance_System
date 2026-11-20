@@ -23,7 +23,7 @@
 
             <div class="landing-nav-links">
                 <a class="landing-nav-current" href="/">Home</a>
-                <a href="{{ route('live-map.index') }}">Live Map</a>
+                <a href="{{ route('live-map') }}" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #dc2626;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#10b981;"></span> Live Map</a>
                 <a href="#services">Services</a>
                 <a href="#how-it-works">How it works</a>
                 @auth
@@ -45,17 +45,28 @@
             <div class="landing-hero-inner">
                 <div class="landing-hero-copy">
                     <p class="landing-eyebrow">UNIFIED EMERGENCY AMBULANCE SYSTEM</p>
-                    <h1>Every Second<br>Matters.</h1>
+                    <h1>Every Second<br>Matters!</h1>
                     <p class="landing-hero-description">
                         A centralized platform for emergency requests, ambulance coordination and dispatch management.
                     </p>
-                    <div class="landing-actions">
-                        <a class="landing-button landing-button-primary" href="{{ route('marketplace.index') }}">
+                    <div class="landing-actions" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                        <button type="button" class="emergency-sos-pulse-btn js-open-emergency-sos-modal" aria-label="1-Tap Emergency SOS">
+                            <span class="sos-icon-pulse">🚨</span>
+                            <span class="sos-text">
+                                <strong>1-TAP EMERGENCY SOS</strong>
+                                <small>Instant Nearest Ambulance Cascade</small>
+                            </span>
+                        </button>
+                        <a class="landing-button" href="{{ route('live-map') }}" style="background: #dc2626; color: #ffffff; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);">
+                            <span style="display:inline-block; width:9px; height:9px; border-radius:50%; background:#10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.4);"></span>
+                            <span>Live Ambulance Map</span>
+                            <span aria-hidden="true">📍</span>
+                        </a>
+                        <a class="landing-button landing-button-light" href="{{ route('marketplace.index') }}">
                             Find an ambulance <span aria-hidden="true">→</span>
                         </a>
-                        <a class="landing-button landing-button-light" href="#services">Explore services</a>
                     </div>
-                    <ul class="landing-trust-list" aria-label="Service principles">
+                                <ul class="landing-trust-list" aria-label="Service principles">
                         <li><span aria-hidden="true">✓</span> Patient focused</li>
                         <li><span aria-hidden="true">✓</span> Connected care</li>
                     </ul>
@@ -187,5 +198,6 @@
         <p class="landing-emergency-note"><span aria-hidden="true">ⓘ</span> If someone is in immediate danger, contact your local emergency services directly.</p>
         <div class="landing-footer-bottom"><span>© {{ date('Y') }} UEAS. All rights reserved.</span><span>Unified Emergency Ambulance System</span></div>
     </footer>
+    @include('components.emergency-sos-modal')
 </body>
 </html>

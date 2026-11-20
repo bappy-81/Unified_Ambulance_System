@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="bn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UEAS Viva Preparation Guide</title>
+    <style>
+        @page { size: A4; margin: 16mm 15mm 17mm; }
+        * { box-sizing: border-box; }
+        body {
+            color: #182330;
+            font-family: "Nirmala UI", "Noto Sans Bengali", Vrinda, sans-serif;
+            font-size: 10.2pt;
+            line-height: 1.55;
+            margin: 0;
+        }
+        h1, h2, h3 { color: #123b57; line-height: 1.28; }
+        h1 { font-size: 29pt; margin: 0 0 10px; }
+        h2 {
+            border-bottom: 2px solid #d7e7ef;
+            font-size: 18pt;
+            margin: 25px 0 11px;
+            padding-bottom: 5px;
+            break-after: avoid;
+        }
+        h3 { font-size: 12.5pt; margin: 15px 0 5px; break-after: avoid; }
+        p { margin: 5px 0 9px; }
+        ul, ol { margin: 5px 0 10px; padding-left: 22px; }
+        li { margin: 2px 0; }
+        code, pre, .mono {
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 8.5pt;
+        }
+        code { background: #eef3f6; border-radius: 3px; padding: 1px 3px; }
+        pre {
+            background: #102b3b;
+            border-radius: 7px;
+            color: #f1f7fa;
+            line-height: 1.48;
+            overflow-wrap: anywhere;
+            padding: 12px 14px;
+            white-space: pre-wrap;
+        }
+        table { border-collapse: collapse; font-size: 9pt; margin: 8px 0 13px; width: 100%; }
+        th, td { border: 1px solid #ccd8df; padding: 6px 7px; text-align: left; vertical-align: top; }
+        th { background: #e9f2f6; color: #17394e; }
+        tr { break-inside: avoid; }
+        .cover {
+            align-items: flex-start;
+            background: linear-gradient(140deg, #0c3d5a, #127c79);
+            border-radius: 15px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 245mm;
+            padding: 25mm 19mm;
+            page-break-after: always;
+        }
+        .cover h1, .cover h2, .cover p { color: white; }
+        .cover .eyebrow { color: #b9e4df; font-size: 11pt; letter-spacing: 1px; }
+        .cover .subtitle { font-size: 15pt; margin: 3px 0 22px; }
+        .cover .meta { border-top: 1px solid #ffffff77; margin-top: 22px; padding-top: 12px; }
+        .pill { background: #e9f5f3; border-radius: 5px; color: #15524f; display: inline-block; padding: 5px 8px; }
+        .callout {
+            background: #fff4df;
+            border-left: 4px solid #dc9424;
+            margin: 10px 0;
+            padding: 9px 12px;
+        }
+        .info { background: #edf6fa; border-left-color: #2583a5; }
+        .danger { background: #fff0ef; border-left-color: #c5483d; }
+        .grid { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+        .card { background: #f3f7f9; border: 1px solid #d9e4e9; border-radius: 7px; padding: 9px 11px; }
+        .small { color: #52616b; font-size: 8.7pt; }
+        .page-break { break-before: page; }
+        .keep { break-inside: avoid; }
+        .toc li { margin: 4px 0; }
+        .badge { background: #d8eee8; border-radius: 9px; color: #125947; font-size: 8pt; padding: 2px 7px; }
+        .flow { background: #f5f8fa; border: 1px solid #d6e1e7; border-radius: 7px; padding: 10px; }
+        .footer-note { border-top: 1px solid #d6e1e7; color: #65737c; font-size: 8pt; margin-top: 22px; padding-top: 7px; }
+        @media screen {
+            body { margin: 20px auto; max-width: 820px; padding: 0 24px; }
+            .cover { min-height: 760px; }
+        }
+    </style>
+</head>
+<body>
+    <section class="cover">
+        <p class="eyebrow">VIVA PREPARATION • PROJECT NODE MAP</p>
+        <h1>ইউনিফাইড অ্যাম্বুলেন্স সিস্টেম</h1>
+        <p class="subtitle">পুরো প্রজেক্টের Backend, Workflow ও Code কোথায় কীভাবে কাজ করে</p>
+        <p>UEAS — Unified Emergency Ambulance System</p>
+        <div class="meta">
+            <p><strong>প্রস্তুতির উদ্দেশ্য:</strong> viva-তে architecture, role, database, request flow, dispatch, booking, tracking এবং security সহজভাবে ব্যাখ্যা করা।</p>
+            <p><strong>স্ট্যাক:</strong> PHP 8.2+ · Laravel 12 · MySQL/SQLite · Blade · JavaScript · Leaflet/OpenStreetMap</p>
+            <p class="small" style="color:#d7e9ed">এই guide repository-র source ও README অনুসারে লেখা; নিচে বর্তমান working-copy validation সতর্কতাও রয়েছে।</p>
+        </div>
+    </section>
+
+    <h2>দ্রুত সূচিপত্র</h2>
+    <ol class="toc">
+        <li>এক মিনিটে Project পরিচিতি এবং high-level node map</li>
+        <li>Repository map: কোন directory-তে কী</li>
+        <li>Backend request-এর execution path</li>
+        <li>Role, routes এবং access control</li>
+        <li>Database / Eloquent relationship map</li>
+        <li>Emergency dispatch-এর end-to-end workflow</li>
+        <li>Marketplace booking ও location/geocoding</li>
+        <li>Driver application, verification ও notifications</li>
+        <li>Frontend, maps, config, seed ও test</li>
+        <li>Viva প্রশ্নোত্তর এবং demo-র ধাপ</li>
+        <li>বর্তমান local checkout-এর run blocker</li>
+    </ol>
+
+    <h2>১. এক মিনিটে Project পরিচিতি</h2>
+    <p><strong>UEAS</strong> একটি web-based ambulance coordination platform। রোগী emergency request দিতে পারে বা available ambulance খুঁজে সরাসরি booking request করতে পারে। Dispatcher request-এ ambulance/operator assign করে; operator নিজের assigned trip-এর status এগিয়ে নেয়; patient, dispatcher এবং admin প্রয়োজনমতো status ও অনুমোদিত location দেখতে পারে। Admin ambulance, hospital এবং driver verification পরিচালনা করে।</p>
+    <div class="callout info">
+        <strong>Viva-তে বলার মতো সংক্ষিপ্ত উত্তর:</strong>
+        “আমাদের Laravel-based system-এ role-protected web routes থেকে controller-এ request আসে। Controller validation করে Eloquent model/service দিয়ে database-এ কাজ করে। জরুরি assignment ও status change transaction-এ হয়, আর notification দিয়ে patient-কে update করা হয়। Blade UI-তে role অনুযায়ী dashboard দেখায়; location sharing explicit, access-controlled এবং polling-based।”
+    </div>
+
+    <h2>২. পুরো প্রজেক্টের Node Map</h2>
+    <div class="flow">
+<pre>Browser (Patient / Driver / Operator / Dispatcher / Admin)
+        │ HTTP request + session + CSRF
+        ▼
+routes/web.php
+        │ guest / auth / role middleware / throttle
+        ▼
+app/Http/Controllers/*
+        │ validate input ── authorize owner/role ── choose workflow
+        ├───────────────► app/Services/*  (geography, geocoding, notifications)
+        │
+        ├── Eloquent Models (app/Models/*)
+        ▼
+Database (users, requests, ambulances, assignments, bookings, history...)
+        │
+        ├── Blade view (resources/views/*) → HTML response
+        └── JSON response → browser polling/map UI
+
+Browser JS / CSS: public/js/app.js, public/css/app.css
+Maps: Leaflet + OpenStreetMap tiles; Nominatim for area-level geocoding
+Build setup: Vite config and npm scripts</pre>
+    </div>
+    <p><strong>Controller-কে “traffic controller” ভাবুন:</strong> route request-কে সঠিক controller method-এ পাঠায়; middleware প্রবেশাধিকার যাচাই করে; controller input ও business rules যাচাই করে; service reusable কাজ করে; model database-এ read/write করে; শেষে Blade/JSON response ফেরে।</p>
+
+    <h2>৩. Repository Map: কোড কোথায়</h2>
+    <table>
+        <thead><tr><th>Path</th><th>কাজ / viva-তে কী বলবেন</th></tr></thead>
+        <tbody>
+            <tr><td><code>routes/web.php</code></td><td>সব web endpoint, route name, auth/guest/role group এবং rate-limit wiring। এখানে কোন URL কোন controller action-এ যায় বোঝা যায়।</td></tr>
+            <tr><td><code>app/Http/Controllers/</code></td><td>Request orchestration: validation, authorization/ownership, transaction, model/service call, response।</td></tr>
+            <tr><td><code>app/Http/Middleware/RoleMiddleware.php</code></td><td>Route-level role gate; role মেলেনি হলে 403। UI-তে link লুকানো security boundary নয়।</td></tr>
+            <tr><td><code>app/Models/</code></td><td>Eloquent model, fillable/casts এবং table relationship।</td></tr>
+            <tr><td><code>app/Services/</code></td><td>Reusable business support: Bangladesh geography data, Nominatim geocoding, notification dispatch।</td></tr>
+            <tr><td><code>app/Notifications/</code></td><td>Database notification payload/type/URL; SMS/email gateway নয়।</td></tr>
+            <tr><td><code>app/Enums/AmbulanceType.php</code></td><td>দশটি ambulance type-এর canonical value এবং Bengali description।</td></tr>
+            <tr><td><code>app/Exceptions/LocationLookupException.php</code></td><td>Geocoder failure-এর স্পষ্ট domain exception।</td></tr>
+            <tr><td><code>database/migrations/</code></td><td>Users, emergency, fleet, assignments, bookings, verification, notification এবং location-এর schema history।</td></tr>
+            <tr><td><code>database/seeders/</code>, <code>database/factories/</code></td><td>Demo/test data; default seed নিরাপদ, আলাদা demo seed local/testing-এ সীমাবদ্ধ।</td></tr>
+            <tr><td><code>resources/views/</code></td><td>Blade templates: auth, dashboard, emergency, dispatch, driver, marketplace, admin, profile, layouts।</td></tr>
+            <tr><td><code>public/js/app.js</code>, <code>public/css/app.css</code></td><td>বর্তমান shared navigation/form behavior ও shared styling।</td></tr>
+            <tr><td><code>resources/js/</code>, <code>resources/css/</code>, <code>vite.config.js</code></td><td>Vite build configuration; npm build pipeline-এর frontend source/input।</td></tr>
+            <tr><td><code>tests/Feature/</code></td><td>Role access, workflow, ownership, map/location, notification, dashboard/report ও seeder safeguard-এর feature tests।</td></tr>
+            <tr><td><code>config/</code>, <code>.env</code></td><td>Environment-specific app/database/cache/session/services settings। Secret `.env`-এ; version control-এ নয়।</td></tr>
+        </tbody>
+    </table>
+
+    <h2>৪. Backend Request Execution Path</h2>
+    <ol>
+        <li><strong>URL ও HTTP method:</strong> browser GET/POST/PUT route-এ পাঠায়, যেমন <code>POST /dispatch/emergency-requests/{id}/assign</code>।</li>
+        <li><strong>Route group:</strong> <code>routes/web.php</code> route-টিকে controller method-এ resolve করে; route name Blade redirect/link-এ ব্যবহার হয়।</li>
+        <li><strong>Middleware:</strong> <code>auth</code> login/session নিশ্চিত করে; <code>role:admin,dispatcher</code> অনুমোদিত role পরীক্ষা করে; throttling sensitive/polling endpoint-এ request rate সীমিত করে।</li>
+        <li><strong>Controller:</strong> request validate করে; দরকারে record owner/assigned operator যাচাই করে; domain workflow পরিচালনা করে।</li>
+        <li><strong>Service ও Eloquent:</strong> reusable lookup/notification/geocoding কাজ service-এ; model relation দিয়ে database query/write হয়।</li>
+        <li><strong>Transaction:</strong> একাধিক পরস্পর-নির্ভর update—যেমন assignment, request status, ambulance status—একসঙ্গে commit/rollback হয়।</li>
+        <li><strong>Response:</strong> form action সাধারণত redirect + flash message; asynchronous location/notification endpoint JSON ফেরায়; page controller Blade view ও data ফেরায়।</li>
+    </ol>
+    <p><strong>Laravel concepts যেগুলো বলবেন:</strong> route → middleware → controller → validation → Eloquent/model → database → view/JSON; route-model binding; dependency injection; named routes; CSRF/session; migration; notification.</p>
+
+    <h2>৫. Roles এবং Access Map</h2>
+    <table>
+        <thead><tr><th>Role</th><th>Main কাজ</th><th>প্রধান route namespace / page</th></tr></thead>
+        <tbody>
+            <tr><td>Patient / Citizen</td><td>নিজের emergency request, ambulance search/booking, নিজের booking ও status দেখা</td><td><code>citizen.dashboard</code>, <code>emergency-requests.*</code>, <code>marketplace.*</code>, <code>bookings.*</code></td></tr>
+            <tr><td>Driver</td><td>Availability/location, নিজের booking accept/reject, verification request</td><td><code>driver.*</code>, profile update</td></tr>
+            <tr><td>Operator</td><td>নিজের assignment খোলা, trip status ও active trip location update</td><td><code>operator.*</code></td></tr>
+            <tr><td>Dispatcher</td><td>Request queue review, ambulance/operator assign/reassign/cancel, tracking</td><td><code>dispatch.*</code></td></tr>
+            <tr><td>Admin</td><td>Reports, hospital/ambulance, driver application ও profile verification; dispatch access-ও আছে</td><td><code>admin.*</code> + dispatch/operator route group-এ নির্দিষ্ট access</td></tr>
+            <tr><td>Hospital staff</td><td>Hospital-related coordination information-এর generic workspace dashboard</td><td><code>/hospital/dashboard</code> — <code>role:admin,hospital_staff</code></td></tr>
+        </tbody>
+    </table>
+    <div class="callout">
+        <strong>Security principle:</strong> route middleware role gate দেয়, কিন্তু record-level ownership controller-এও পরীক্ষা হয়—যেমন patient নিজের request/booking, operator শুধু নিজের assignment, driver শুধু নিজের ambulance booking। Object id জানলেই access পাওয়া যায় না।
+    </div>
+    <h3>Auth flow</h3>
+    <ul>
+        <li>Public patient registration-এ name/email/phone/password validate হয়; role server-side-এ patient নির্ধারিত—form থেকে role নেওয়া হয় না। Password Laravel hashed cast দিয়ে hash হয়।</li>
+        <li>Login flow account type যাচাই করে; patient ও driver login আলাদাভাবে gate হয়; admin-এর জন্য আলাদা admin login path। সফল login-এ session regenerate, logout-এ session invalidate ও CSRF token regenerate।</li>
+        <li>Driver self-register করে active account পায় না: application ও document জমা দেয়; admin approve করলে driver user ও ambulance record তৈরি হয়।</li>
+    </ul>
+
+    <h2>৬. Database / Eloquent Relationship Map</h2>
+    <div class="flow">
+<pre>User (patient / driver / operator / admin)
+  ├── hasMany EmergencyRequest ── belongsTo Hospital (destination)
+  │        ├── hasMany AmbulanceAssignment
+  │        │       ├── belongsTo Ambulance
+  │        │       ├── belongsTo User as operator
+  │        │       └── belongsTo User as dispatcher/assigned_by
+  │        └── hasMany EmergencyRequestStatusHistory
+  ├── hasOne DriverApplication
+  ├── hasOne Ambulance (driver_user_id)
+  ├── hasMany DriverProfileChangeRequest
+  ├── hasMany AmbulanceBooking (as patient)
+  └── hasMany AmbulanceAssignment (as operator)
+
+Hospital ── hasMany Ambulance
+Ambulance ── hasMany AmbulanceAssignment, hasMany AmbulanceBooking
+AmbulanceBooking ── belongsTo patient User + Ambulance</pre>
+    </div>
+    <table>
+        <thead><tr><th>Core table / model</th><th>কী সংরক্ষণ করে</th><th>গুরুত্বপূর্ণ সম্পর্ক/অর্থ</th></tr></thead>
+        <tbody>
+            <tr><td><code>users</code> / User</td><td>Login identity, profile, hashed password, role</td><td>patient/driver/operator/admin actor; role public input থেকে নেওয়া উচিত নয়।</td></tr>
+            <tr><td><code>hospitals</code> / Hospital</td><td>Hospital details ও active flag</td><td>Hospital-এর fleet এবং emergency request-এর destination হিসেবে সম্পর্ক।</td></tr>
+            <tr><td><code>ambulances</code> / Ambulance</td><td>Vehicle, type, driver/hospital, service area, status, coordinates, freshness timestamp</td><td>Available/active কি না এবং assignment/booking আছে কি না—সব যাচাই করে ব্যবহার।</td></tr>
+            <tr><td><code>emergency_requests</code> / EmergencyRequest</td><td>Patient, caller, emergency type, pickup, destination, status, notes</td><td>মূল dispatch case; assignment ও history-র parent।</td></tr>
+            <tr><td><code>ambulance_assignments</code> / AmbulanceAssignment</td><td>Request-এ ambulance/operator কে কখন assign/release করা হলো; trip location</td><td>History-preserving assignment; active assignment বোঝায় <code>released_at IS NULL</code>।</td></tr>
+            <tr><td><code>emergency_request_status_histories</code></td><td>From/to status, actor, request, optional assignment</td><td>Trip lifecycle audit trail; শুধু বর্তমান status নয়, পরিবর্তনের record।</td></tr>
+            <tr><td><code>ambulance_bookings</code> / AmbulanceBooking</td><td>Marketplace patient-এর pickup/dropoff, contact, type/notes ও decision status</td><td>Direct booking; dispatch request থেকে আলাদা lifecycle।</td></tr>
+            <tr><td><code>driver_applications</code></td><td>Pending applicant details ও private document path</td><td>Approve/reject workflow; approval-এ User + Ambulance তৈরি।</td></tr>
+            <tr><td><code>driver_profile_change_requests</code></td><td>Driver identity/vehicle document change approval request ও previous status</td><td>Pending থাকলে ambulance availability সীমিত; admin decision notification দেয়।</td></tr>
+            <tr><td><code>notifications</code></td><td>Laravel database notification payload, unread/read timestamps</td><td>In-app notification; external SMS/email delivery নয়।</td></tr>
+        </tbody>
+    </table>
+    <p><strong>Migration-এ incremental schema:</strong> Laravel base users/cache/jobs schema-এর পরে role, hospital, ambulance, emergency request, driver application/booking, profile verification, assignment/history, live location, notifications এবং booking location/type normalization/driver service area-এর migration আছে। Schema বদলালে নতুন migration তৈরি করতে হয়; পুরনো migration history না বুঝে edit করা উচিত নয়।</p>
+
+    <h2>৭. Emergency Dispatch: End-to-End Workflow</h2>
+    <div class="flow">
+<pre>Patient → POST emergency request
+  → validate fields + create status=pending
+  → dispatcher queue sees pending request
+  → choose available ambulance + operator
+  → transaction: lock request/resources, re-check eligibility,
+     release old assignment if reassigned, create assignment,
+     mark ambulance booked, record status history
+  → patient database notification
+  → assigned operator advances trip status
+  → each transition + history in transaction
+  → completed: assignment released + ambulance available</pre>
+    </div>
+    <h3>Request creation-এর backend</h3>
+    <p><code>EmergencyRequestController</code> owner-এর সঙ্গে request create করে; caller/phone, emergency type, count, pickup, optional coordinates, active destination hospital এবং notes validate হয়। নতুন status <code>pending</code>; notification service patient-কে submitted message পাঠায়। Patient list শুধু নিজের request; admin/dispatcher review queue দেখতে পারে।</p>
+    <h3>Dispatch ও concurrency</h3>
+    <p><code>DispatchController</code>-এর assign/cancel/status methods transaction চালায় এবং critical row-এ <code>lockForUpdate()</code> নেয়। তাই একই ambulance একই সময়ে দুইটি সক্রিয় request-এ assign হওয়া ঠেকাতে availability, active assignment ও accepted booking আবার যাচাই করা হয়। Reassign হলে আগের assignment <code>released_at</code> পায়, পুরনো ambulance available হয়, নতুন assignment তৈরি হয়; status history-তে actor ও পরিবর্তন লেখা হয়।</p>
+    <h3>Status transition</h3>
+    <table>
+        <thead><tr><th>From</th><th>Allowed to</th><th>সাধারণ actor</th></tr></thead>
+        <tbody>
+            <tr><td><code>pending</code></td><td><code>assigned</code>, <code>cancelled</code></td><td>Dispatcher/Admin</td></tr>
+            <tr><td><code>assigned</code></td><td><code>accepted</code>, <code>pending</code>, <code>cancelled</code></td><td>Operator accept; dispatcher cancel/reassign</td></tr>
+            <tr><td><code>accepted</code></td><td><code>en_route</code></td><td>Assigned operator</td></tr>
+            <tr><td><code>en_route</code></td><td><code>arrived</code></td><td>Assigned operator</td></tr>
+            <tr><td><code>arrived</code></td><td><code>transporting</code></td><td>Assigned operator</td></tr>
+            <tr><td><code>transporting</code></td><td><code>completed</code></td><td>Assigned operator</td></tr>
+        </tbody>
+    </table>
+    <p>Operator-এর প্রতিটি request-এ controller operator_id ও assignment release state পুনরায় যাচাই করে। Invalid transition validation error। Completed হলে assignment release ও ambulance available; patient-কে status notification যায়।</p>
+
+    <h2>৮. Marketplace Booking এবং Location</h2>
+    <h3>Marketplace search ও ranking</h3>
+    <ol>
+        <li>Patient ambulance type, contact phone, pickup/dropoff address, district ও upazila দেয়। Geography service JSON reference data থেকে district-upazila match validate করে।</li>
+        <li>Geocoder শুধু selected upazila ও district-এর নাম Nominatim-এ পাঠিয়ে area coordinate নেয়; ৩০ দিন cache, shared request lock দিয়ে প্রতি সেকেন্ডে সর্বোচ্চ একটি uncached request।</li>
+        <li>Active এবং available ambulance filter হয়; fresh driver location (৬০ সেকেন্ডের মধ্যে) আগে, তারপর pickup থেকে সরলরেখার distance। Fresh location না থাকলে same upazila → same district → other district priority; tie-তে vehicle number। এটি road ETA নয়।</li>
+        <li>চাওয়া type-এর ambulance না থাকলে অন্য available type দেখায়। Driver phone search result-এ expose করা হয় না।</li>
+        <li>Patient result থেকে booking চাইলে backend আবার transaction-এ ambulance lock করে active/available, existing accepted booking এবং নিজের ambulance নয়—এসব যাচাই করে pending booking তৈরি করে।</li>
+    </ol>
+    <h3>Booking state ও privacy</h3>
+    <p>Booking-এর মূল status: <code>pending → accepted</code> অথবা <code>pending → rejected</code>; patient pending/accepted booking cancel করতে পারে। Accepted হলে ambulance <code>booked</code> হয়; cancel হলে available হয়। Driver response transaction ও notification-এ patient-কে জানায়। Contact number driver-এর জন্য acceptance-পরবর্তী workflow-এ প্রকাশের উদ্দেশ্য; search listing-এ নয়।</p>
+    <h3>দুটি আলাদা location ব্যবস্থা</h3>
+    <table>
+        <thead><tr><th>Use case</th><th>কোথায় লেখা</th><th>কে update / কে read</th><th>কখন চলে</th></tr></thead>
+        <tbody>
+            <tr><td>Driver availability location</td><td><code>ambulances.latitude/longitude/location_updated_at</code></td><td>Driver browser update করে; marketplace result-এর অনুমোদিত user map খুললে location পায়</td><td>Driver available ও active; freshness ৬০ সেকেন্ড; user explicit availability ও browser permission প্রয়োজন</td></tr>
+            <tr><td>Emergency trip location</td><td><code>ambulance_assignments.latitude/longitude/location_updated_at</code></td><td>Assigned operator update করে; request owner ও admin/dispatcher read করে</td><td>Accepted থেকে transporting পর্যন্ত active assignment-এ; released/completed হলে আর active নয়</td></tr>
+        </tbody>
+    </table>
+    <p>Location endpoint authenticated, ownership/assignment-checked ও rate-limited। Browser polling করে, WebSocket/live stream নয়। Driver unavailable হলে coordinates clear হয়; update বন্ধ হলে stale location বাদ পড়ে। Geocoder-এ local street address বা phone না পাঠিয়ে selected administrative area পাঠানো privacy-র অংশ।</p>
+
+    <h2>৯. Driver Application, Verification, Notification</h2>
+    <h3>Driver onboarding</h3>
+    <ol>
+        <li><code>DriverApplicationController</code> applicant fields, unique email/vehicle, canonical vehicle type, district-upazila এবং required image documents validate করে।</li>
+        <li>Documents private storage disk-এ যায়; public static path নয়। Pending application record admin review-এর জন্য থাকে।</li>
+        <li>Admin document secure route দিয়ে দেখে। Approve path transaction-এ application lock, pending status check, User তৈরি, role driver set, unavailable Ambulance তৈরি, application approved/reviewed timestamp update করে।</li>
+        <li>Reject করলে validated admin note ও reviewed timestamp-সহ application rejected হয়। Duplicate review হলে conflict (409)।</li>
+    </ol>
+    <h3>Profile verification update</h3>
+    <p>Driver নিজের সাধারণ name/email/phone/service area update করতে পারে। Verified vehicle/identity details/document পরিবর্তন হলে admin approval লাগে। Pending verification থাকলে driver-এর availability/location/booking actions সীমাবদ্ধ হয়; admin approve/reject করে এবং database notification পাঠায়।</p>
+    <h3>Notification flow</h3>
+    <p>Emergency status, booking এবং driver profile update-এর পৃথক notification class/service আছে। Authenticated page unread summary poll করে—layout-এর JavaScript প্রতি ১০ সেকেন্ডে summary endpoint দেখে badge/toast update করে। Notification DB-তে store হয়; বর্তমান design-এ SMS/email provider নেই। Notification persistence ব্যর্থ হলে service error log করে; workflow notification আরেকবার সরাসরি retry করার দায় service-এর নয়।</p>
+
+    <h2>১০. Controller / Service Quick Map</h2>
+    <table>
+        <thead><tr><th>Class / file</th><th>মূল responsibility</th></tr></thead>
+        <tbody>
+            <tr><td><code>Auth/AuthenticatedSessionController</code></td><td>Patient/driver বনাম admin login, session regenerate/invalidate।</td></tr>
+            <tr><td><code>Auth/RegisteredUserController</code></td><td>Patient registration; role server-side নির্ধারণ।</td></tr>
+            <tr><td><code>EmergencyRequestController</code></td><td>Emergency request list/create/show, owner/role gate।</td></tr>
+            <tr><td><code>DispatchController</code></td><td>Dispatch queue/assignment/cancel, operator trip status, assignment location APIs, status history।</td></tr>
+            <tr><td><code>MarketplaceController</code></td><td>Ambulance search/ranking, direct booking, booking ownership/cancel, fresh location response।</td></tr>
+            <tr><td><code>DriverPortalController</code></td><td>Driver dashboard, availability/GPS, own bookings accept/reject।</td></tr>
+            <tr><td><code>DriverApplicationController</code></td><td>Application submit, admin document review, approve/reject, protected photo/document access।</td></tr>
+            <tr><td><code>ProfileController</code></td><td>Profile edit ও driver verification-change request/admin approval।</td></tr>
+            <tr><td><code>DashboardController</code></td><td>Role dashboard datasets, admin operational counters, dispatcher filters, reports।</td></tr>
+            <tr><td><code>AmbulanceController</code>, <code>HospitalController</code></td><td>Admin resource CRUD for fleet/hospital records।</td></tr>
+            <tr><td><code>NotificationController</code></td><td>Notification list, unread summary, read marker।</td></tr>
+            <tr><td><code>BangladeshGeography</code></td><td><code>public/data/bangladesh-geography.json</code> থেকে district/upazila lookup ও valid pair।</td></tr>
+            <tr><td><code>LocationGeocoder</code></td><td>Nominatim HTTP request, validated coordinate, 30-day cache, rate serialization ও domain exception।</td></tr>
+            <tr><td><code>EmergencyStatusNotifier</code>, <code>AmbulanceBookingNotifier</code></td><td>সংশ্লিষ্ট user-কে database notification পাঠানো; storage failure log করা।</td></tr>
+        </tbody>
+    </table>
+
+    <h2>১১. Frontend, Maps ও Request Response</h2>
+    <ul>
+        <li>Page-গুলো Blade template: <code>resources/views/</code>; shared shell <code>layouts/app.blade.php</code> navigation, flash message, shared JavaScript/CSS এবং authenticated notification widget যোগ করে।</li>
+        <li>Dashboard আলাদা role template—admin, citizen, dispatcher, operator; feature pages emergency, dispatch, marketplace, driver, hospital, ambulance, profile, notification।</li>
+        <li><code>public/js/app.js</code> mobile navigation toggle, destructive confirmation, password visibility; layout inline JS notification polling ও driver GPS/availability behavior সামলায়।</li>
+        <li>Leaflet/OpenStreetMap browser-এ map/tile দেখায়। Nominatim area geocoding করে—এ দুটি আলাদা external map service role। Attribution/usage policy মানতে হয়।</li>
+        <li>Form page-এ Laravel validation redirect + error/session flash; location/summary APIs JSON ফেরায়। UI-র behavior backend authorization-কে প্রতিস্থাপন করে না।</li>
+    </ul>
+
+    <h2>১২. Setup, Demo Data ও Tests</h2>
+    <h3>Local run-এর সাধারণ ধাপ</h3>
+<pre>composer install
+Copy-Item .env.example .env
+php artisan key:generate
+# .env-এ MySQL বা SQLite database configure
+php artisan migrate
+npm install
+npm run build
+php artisan serve</pre>
+    <p>Development-এ <code>npm run dev</code> frontend watcher চালায়। প্রকল্পটি MySQL বা SQLite সমর্থনের উদ্দেশ্যে configured। Production-এ HTTPS, <code>APP_DEBUG=false</code>, secrets, database backup, logging, private storage ও identifiable Nominatim user-agent configure করতে হবে।</p>
+    <h3>Seed ও নিরাপদ demo</h3>
+    <ul>
+        <li><code>php artisan db:seed</code> default-এ login account তৈরি করে না।</li>
+        <li><code>DemoAccountsSeeder</code> synthetic reserved <code>.test</code> accounts তৈরি করে; <code>DEMO_ACCOUNTS_PASSWORD</code> local `.env`-এ unique, কমপক্ষে ১৬ অক্ষর; শুধু local/testing।</li>
+        <li><code>DemoDriverSeeder</code> marketplace testing-এর synthetic driver/ambulance তৈরি করে; এটিও local/testing-এ সীমাবদ্ধ। Real patient data demo/test environment-এ ব্যবহার করবেন না।</li>
+    </ul>
+    <h3>Test coverage-এর viva answer</h3>
+    <p>Feature tests-এ auth/role access, ownership, emergency create, dispatch assignment/status transition, location validation/privacy, notifications, dashboard/reports, marketplace matching, hospital/ambulance administration, driver application/profile এবং demo seeder safeguards কভার হয়। Run: <code>php artisan test</code>।</p>
+
+    <h2>১৩. Viva-তে আসতে পারে: সংক্ষিপ্ত প্রশ্নোত্তর</h2>
+    <table>
+        <thead><tr><th>প্রশ্ন</th><th>উত্তরের মূল পয়েন্ট</th></tr></thead>
+        <tbody>
+            <tr><td>Laravel কেন?</td><td>Route/middleware, validation, Eloquent ORM, migration, session/auth, Blade ও notification-এর structured framework পাওয়া যায়।</td></tr>
+            <tr><td>Route আর Controller-এর পার্থক্য?</td><td>Route URL/method-কে action-এ map করে; Controller request-এর validation, permission ও business flow চালায়।</td></tr>
+            <tr><td>Middleware কেন দরকার?</td><td>Controller-এ পৌঁছানোর আগে login/role gate; তবে record ownership controller-এও নিশ্চিত করা হয়।</td></tr>
+            <tr><td>Transaction কেন?</td><td>Request status, active assignment, ambulance status ও history পরস্পর মিলিয়ে atomic রাখতে; মাঝপথে error হলে partial state এড়ায়।</td></tr>
+            <tr><td><code>lockForUpdate()</code> কেন?</td><td>একই available ambulance-এ concurrent assignment/booking race ঠেকাতে critical row lock করে; transaction-এর মধ্যে ব্যবহার হয়।</td></tr>
+            <tr><td>Assignment history রাখার কারণ?</td><td>Reassignment/cancel-এর পুরনো assignment মুছে না ফেলে <code>released_at</code> দিয়ে historical audit রাখা; active assignment আলাদা চেনা।</td></tr>
+            <tr><td>Dispatch আর booking-এর পার্থক্য?</td><td>Dispatch request dispatcher পরিচালনা করে operator-কে trip দেয়; marketplace booking patient driver-এর কাছে সরাসরি request দেয়। আলাদা model ও state rules।</td></tr>
+            <tr><td>Location কি real-time?</td><td>না; browser periodic polling/update করে। Freshness timestamp ৬০ সেকেন্ড; role/ownership gate ও throttling আছে।</td></tr>
+            <tr><td>Map distance কি shortest road distance?</td><td>না; Haversine/straight-line approximate distance। Road route/time calculation নেই।</td></tr>
+            <tr><td>Phone/address Nominatim-এ যায়?</td><td>Marketplace area estimate-এর জন্য শুধু নির্বাচিত upazila/district নাম যায়; contact number ও local address পাঠানো হয় না।</td></tr>
+            <tr><td>Notification SMS?</td><td>না, Laravel database notification; in-app unread summary poll করে badge/toast দেখায়।</td></tr>
+            <tr><td>Role user নিজে set করতে পারে?</td><td>না; registration server-side role নির্ধারণ করে, driver role admin approval-এ তৈরি হয়।</td></tr>
+            <tr><td>Test কীভাবে?</td><td><code>php artisan test</code>; feature tests workflow, permissions, privacy ও DB behavior যাচাই করে।</td></tr>
+        </tbody>
+    </table>
+
+    <h2>১৪. Viva Demo-র ৬ ধাপ</h2>
+    <ol>
+        <li>Guest landing page দেখিয়ে project purpose ও role-based access পরিচয় করান।</li>
+        <li>Patient হিসেবে login/register করে emergency request create; pending status ও own request visibility দেখান।</li>
+        <li>Dispatcher হিসেবে request খুলে available ambulance/operator assign; status/history ও patient notification দেখান।</li>
+        <li>Assigned operator হিসেবে sequential status advance করে active trip location share দেখান; অন্য operator-এর record access না পাওয়ার কারণ বলুন।</li>
+        <li>অন্য patient session-এ marketplace search → type/location order → booking request; driver accept/reject ও privacy rule ব্যাখ্যা করুন।</li>
+        <li>Admin dashboard-এ fleet/request/verification/report এবং driver application approve flow দেখিয়ে শেষে test ও deployment safety বলুন।</li>
+    </ol>
+    <div class="callout danger">
+        <strong>Demo সতর্কতা:</strong> Live GPS-এর জন্য browser permission লাগে; non-local host-এ HTTPS প্রয়োজন। External Nominatim/network না চললে location lookup fail হতে পারে। Demo-র আগে local DB, app key, build assets, accounts এবং route boot test করে নিন।
+    </div>
+
+    <h2>১৫. বর্তমান Local Checkout: Viva-র আগে ঠিক করতে হবে</h2>
+    <div class="callout danger">
+        এই guide তৈরির সময় <code>php artisan route:list --except-vendor</code> চালালে route discovery fatal error-এ থেমেছে। <code>app/Http/Controllers/DriverApplicationController.php</code> ফাইলে route-এ ব্যবহৃত <code>DriverApplicationController</code>-এর বদলে <code>ApplicationControlDriverler</code> নামে class declaration দেখা গেছে; একই file একাধিক route দিয়ে autoload হতে গিয়ে duplicate-class error হয়। তাই এই checkout-এ route listing/boot verification সফল হয়নি। ফাইলটি আগে থেকেই modified ছিল—guide তৈরির সময় সেই existing change না বদলে অক্ষত রাখা হয়েছে।
+    </div>
+    <p>Viva/demo-র আগে ওই pre-existing local edit সংশোধন করে class name ও file/autoload নাম মিলিয়ে নিন, তারপর <code>php artisan route:list</code>, targeted feature test এবং <code>php artisan test</code> চালিয়ে নিশ্চিত হোন। গাইডের workflow বর্ণনা source code-এ থাকা intended implementation; বর্তমান checkout runtime-এ ওই blocker ঠিক না করা পর্যন্ত পুরো application live demo-তে চালু নাও হতে পারে।</p>
+
+    <h2>শেষ মুহূর্তের মনে রাখার তালিকা</h2>
+    <ul>
+        <li>দুইটি core user journey: <strong>Emergency dispatch</strong> এবং <strong>Marketplace direct booking</strong>।</li>
+        <li>Security: role middleware + owner check + validation + transaction/row lock + throttling + private documents।</li>
+        <li>Audit: <code>EmergencyRequestStatusHistory</code> এবং released assignment history।</li>
+        <li>Location: আলাদা driver availability বনাম operator trip coordinate; explicit, stale-aware, polling-based।</li>
+        <li>Notification: database/in-app; SMS বা email নয়।</li>
+        <li>Distance: straight-line approximate, road ETA নয়; Nominatim-এ শুধু area name।</li>
+        <li>বর্তমান checkout route boot error আগে ঠিক করে test ও demo দিন।</li>
+    </ul>
+    <p class="footer-note">Prepared from repository source and README for viva study. Emergency notice: UEAS is a coordination/demo platform, not a replacement for local emergency services.</p>
+</body>
+</html>
