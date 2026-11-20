@@ -13,6 +13,7 @@ use App\Http\Controllers\LiveMapController;
 use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PublicTrackingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -40,6 +41,12 @@ Route::get('/public/available-ambulances', [MarketplaceController::class, 'publi
 Route::get('/marketplace/ambulances/{ambulance}/request', [MarketplaceController::class, 'directRequest'])->name('marketplace.direct-request');
 Route::post('/emergency-requests/auto-dispatch', [EmergencyRequestController::class, 'autoDispatch'])->name('emergency-requests.auto-dispatch');
 Route::get('/emergency-requests/{emergencyRequest}/auto-status', [EmergencyRequestController::class, 'autoStatus'])->name('emergency-requests.auto-status');
+Route::get('/track/{share_token}', [PublicTrackingController::class, 'show'])->name('public.track');
+Route::get('/track/{share_token}/data', [PublicTrackingController::class, 'liveData'])
+    ->middleware('throttle:120,1')
+    ->name('public.track.data');
+Route::get('/track/{share_token}/photo', [PublicTrackingController::class, 'driverPhoto'])
+    ->name('public.track.photo');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
