@@ -2573,3 +2573,456 @@ footer {
     }
 }
 
+/* ==========================================================================
+   Full Dark & Light Theme Mode System
+   ========================================================================== */
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    margin-left: 6px;
+    cursor: pointer;
+    color: #475569;
+    transition: all 0.2s ease;
+    user-select: none;
+    outline: none;
+}
+
+.theme-toggle-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+    border-color: #94a3b8;
+    transform: translateY(-1px);
+}
+
+.theme-toggle-btn .theme-icon {
+    font-size: 14px;
+    line-height: 1;
+    display: inline-block;
+    transition: transform 0.25s ease;
+}
+
+.theme-toggle-btn:hover .theme-icon {
+    transform: rotate(18deg) scale(1.1);
+}
+
+/* Default / Light Mode Icon visibility */
+html:not([data-theme="dark"]) .theme-toggle-btn .theme-icon-sun,
+[data-theme="light"] .theme-toggle-btn .theme-icon-sun {
+    display: none;
+}
+
+html:not([data-theme="dark"]) .theme-toggle-btn .theme-icon-moon,
+[data-theme="light"] .theme-toggle-btn .theme-icon-moon {
+    display: inline-block;
+}
+
+/* Dark Mode Icon visibility */
+[data-theme="dark"] .theme-toggle-btn .theme-icon-moon {
+    display: none;
+}
+
+[data-theme="dark"] .theme-toggle-btn .theme-icon-sun {
+    display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   Dark Mode Component Styles ([data-theme="dark"] & .dark-theme)
+   -------------------------------------------------------------------------- */
+
+[data-theme="dark"],
+[data-theme="dark"] body,
+html.dark-theme,
+html.dark-theme body {
+    background-color: #0b1120 !important;
+    color: #e2e8f0 !important;
+    color-scheme: dark;
+}
+
+/* Headers & Navigation */
+[data-theme="dark"] .app-header,
+[data-theme="dark"] .navbar,
+[data-theme="dark"] .landing-header,
+[data-theme="dark"] .track-header {
+    background-color: #0f172a !important;
+    border-color: #1e293b !important;
+}
+
+[data-theme="dark"] .app-brand,
+[data-theme="dark"] .landing-brand,
+[data-theme="dark"] .track-brand strong,
+[data-theme="dark"] .brand-text h1,
+[data-theme="dark"] .navbar h2 {
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .app-brand small,
+[data-theme="dark"] .landing-brand small,
+[data-theme="dark"] .brand-text p {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .app-navigation > a,
+[data-theme="dark"] .landing-nav-links a,
+[data-theme="dark"] .navbar a {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .app-navigation > a:hover,
+[data-theme="dark"] .landing-nav-links a:hover,
+[data-theme="dark"] .navbar a:hover {
+    background-color: #1e293b !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .app-navigation > a.is-active,
+[data-theme="dark"] .landing-nav-current {
+    background-color: #0f766e !important;
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .app-nav-user {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .app-nav-logout {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .app-nav-logout:hover {
+    background-color: #7f1d1d !important;
+    color: #fecaca !important;
+}
+
+[data-theme="dark"] .app-nav-toggle {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+/* Theme Toggle & Language Switcher in Dark Mode */
+[data-theme="dark"] .theme-toggle-btn {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .theme-toggle-btn:hover {
+    background: #334155 !important;
+    border-color: #64748b !important;
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .app-lang-switcher,
+[data-theme="dark"] .landing-lang-switcher {
+    background: #1e293b !important;
+    border-color: #475569 !important;
+}
+
+[data-theme="dark"] .lang-switch-btn {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .lang-switch-btn:hover {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .lang-switch-divider {
+    color: #64748b !important;
+}
+
+/* Landing Page Hero, Services, Workflow & Footer */
+[data-theme="dark"] .hero,
+[data-theme="dark"] .landing-hero {
+    background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%) !important;
+}
+
+[data-theme="dark"] .landing-services,
+[data-theme="dark"] .landing-workflow,
+[data-theme="dark"] .services {
+    background-color: #0b1120 !important;
+}
+
+[data-theme="dark"] .service-card,
+[data-theme="dark"] .landing-service-card,
+[data-theme="dark"] .landing-step-card,
+[data-theme="dark"] .landing-highlight-card {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .tagline,
+[data-theme="dark"] .landing-eyebrow {
+    color: #2dd4bf !important;
+}
+
+[data-theme="dark"] .hero-content > p:not(.tagline),
+[data-theme="dark"] .landing-hero-description,
+[data-theme="dark"] .landing-section-intro,
+[data-theme="dark"] .landing-service-card p,
+[data-theme="dark"] .landing-step-card p {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .app-footer,
+[data-theme="dark"] .landing-footer,
+[data-theme="dark"] footer {
+    background-color: #080d1a !important;
+    border-color: #1e293b !important;
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .landing-footer-main,
+[data-theme="dark"] .landing-footer-bottom {
+    border-color: #1e293b !important;
+}
+
+[data-theme="dark"] .landing-footer-links a,
+[data-theme="dark"] .app-footer a {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .landing-footer-links a:hover,
+[data-theme="dark"] .app-footer a:hover {
+    color: #38bdf8 !important;
+}
+
+/* Content Pages, Management Sections & Details Grid */
+[data-theme="dark"] .management-page,
+[data-theme="dark"] .management-section,
+[data-theme="dark"] .auth-card,
+[data-theme="dark"] .stat-card,
+[data-theme="dark"] .report-card,
+[data-theme="dark"] .dashboard-card,
+[data-theme="dark"] .card {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] .page-heading h1 {
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .details-grid {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+}
+
+[data-theme="dark"] .details-grid dt {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .details-grid dd {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .related-list li {
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .related-list li a {
+    color: #38bdf8 !important;
+}
+
+/* Tables */
+[data-theme="dark"] table,
+[data-theme="dark"] .data-table {
+    border-color: #334155 !important;
+    background-color: #1e293b !important;
+}
+
+[data-theme="dark"] th {
+    background-color: #0f172a !important;
+    color: #94a3b8 !important;
+    border-color: #334155 !important;
+}
+
+[data-theme="dark"] td {
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] tr:hover td {
+    background-color: #243347 !important;
+}
+
+/* Forms & Inputs */
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="email"],
+[data-theme="dark"] input[type="password"],
+[data-theme="dark"] input[type="tel"],
+[data-theme="dark"] input[type="number"],
+[data-theme="dark"] input[type="date"],
+[data-theme="dark"] input[type="search"],
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+    background-color: #0f172a !important;
+    border-color: #475569 !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+    border-color: #0f766e !important;
+    outline: 2px solid #0f766e !important;
+    background-color: #0b1120 !important;
+}
+
+[data-theme="dark"] label {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .form-intro,
+[data-theme="dark"] .field-hint,
+[data-theme="dark"] .form-help {
+    color: #94a3b8 !important;
+}
+
+/* Secondary Buttons */
+[data-theme="dark"] .secondary-button,
+[data-theme="dark"] .back-link,
+[data-theme="dark"] .filter-button,
+[data-theme="dark"] .text-button {
+    background-color: #1e293b !important;
+    border-color: #475569 !important;
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .secondary-button:hover,
+[data-theme="dark"] .back-link:hover,
+[data-theme="dark"] .filter-button:hover {
+    background-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+/* Marketplace, Cards & Filters */
+[data-theme="dark"] .ambulance-card,
+[data-theme="dark"] .search-filter-card,
+[data-theme="dark"] .booking-form-card,
+[data-theme="dark"] .marketplace-filter-panel {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .ambulance-meta,
+[data-theme="dark"] .ambulance-features {
+    color: #94a3b8 !important;
+}
+
+/* Active Trip HUD */
+[data-theme="dark"] .active-trip-hud,
+[data-theme="dark"] .active-trip-hud-section {
+    background: linear-gradient(135deg, #064e3b 0%, #022c22 100%) !important;
+    border-color: #059669 !important;
+    box-shadow: 0 4px 15px rgba(5, 150, 105, 0.25) !important;
+}
+
+[data-theme="dark"] .active-trip-hud h2 {
+    color: #6ee7b7 !important;
+}
+
+[data-theme="dark"] .active-trip-hud p {
+    color: #a7f3d0 !important;
+}
+
+/* Mobile Bottom Sheet Drawer & Live Map */
+[data-theme="dark"] .mobile-bottom-drawer,
+[data-theme="dark"] .bottom-drawer-content {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .drawer-handle-bar {
+    background-color: #475569 !important;
+}
+
+[data-theme="dark"] .bottom-sheet-pill {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .drawer-pin-banner {
+    background-color: #450a0a !important;
+    border-color: #991b1b !important;
+}
+
+[data-theme="dark"] .drawer-pin-code {
+    color: #fca5a5 !important;
+}
+
+[data-theme="dark"] .drawer-eta-card {
+    background-color: #064e3b !important;
+    border-color: #059669 !important;
+}
+
+[data-theme="dark"] .drawer-eta-val {
+    color: #6ee7b7 !important;
+}
+
+[data-theme="dark"] .drawer-eta-sub {
+    color: #a7f3d0 !important;
+}
+
+[data-theme="dark"] .map-stat-card,
+[data-theme="dark"] .map-filter-panel,
+[data-theme="dark"] .live-map-controls {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+/* Modals & Dialogs */
+[data-theme="dark"] .driver-modal-dialog,
+[data-theme="dark"] .emergency-sos-modal-content {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+[data-theme="dark"] .driver-modal-body {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+    color: #cbd5e1 !important;
+}
+
+/* Leaflet Map Tiles in Dark Mode */
+[data-theme="dark"] .leaflet-tile-pane {
+    filter: brightness(0.65) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
+}
+
+[data-theme="dark"] .leaflet-container {
+    background-color: #0b1120 !important;
+}
+
+[data-theme="dark"] .leaflet-popup-content-wrapper,
+[data-theme="dark"] .leaflet-popup-tip {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.7) !important;
+}
+
+

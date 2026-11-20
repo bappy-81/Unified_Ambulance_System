@@ -6,6 +6,13 @@
     <meta name="theme-color" content="#f4f7f9">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'UEAS')</title>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('ueas-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            if (savedTheme === 'dark') document.documentElement.classList.add('dark-theme');
+        })();
+    </script>
     @stack('styles')
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>

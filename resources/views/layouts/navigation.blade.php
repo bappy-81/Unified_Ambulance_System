@@ -51,6 +51,13 @@
                 <a class="app-nav-primary" href="{{ route('register.patient') }}">{{ __('Create account') }}</a>
             @endauth
 
+            {{-- Clean Dark/Light Theme Toggle --}}
+            <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" aria-label="{{ __('Toggle Dark/Light Mode') }}" title="{{ __('Toggle Dark/Light Mode') }}">
+                <span class="theme-icon theme-icon-moon" aria-hidden="true">🌙</span>
+                <span class="theme-icon theme-icon-sun" aria-hidden="true">☀️</span>
+                <span class="theme-toggle-label sr-only">{{ __('Toggle Theme') }}</span>
+            </button>
+
             {{-- Clean Language Switcher (EN | বাংলা) toggle --}}
             <div class="app-lang-switcher" aria-label="{{ __('Language Switcher') }}">
                 <a href="{{ route('language.switch', 'en') }}" class="lang-switch-btn {{ app()->getLocale() === 'en' ? 'is-active' : '' }}" title="English" aria-label="Switch to English">EN</a>

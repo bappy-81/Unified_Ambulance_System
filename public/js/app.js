@@ -51,4 +51,52 @@ document.addEventListener('DOMContentLoaded', () => {
             button.classList.toggle('is-visible', isVisible);
         });
     });
+
+    // --- Dark & Light Theme Mode Handler ---
+    (() => {
+        const applyTheme = (theme) => {
+            document.documentElement.setAttribute('data-theme', theme);
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark-theme');
+            } else {
+                document.documentElement.classList.remove('dark-theme');
+            }
+
+            try {
+                localStorage.setItem('ueas-theme', theme);
+                document.cookie = `ueas_theme=${theme};path=/;max-age=31536000;SameSite=Lax`;
+            } catch (e) {}
+
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) {
+                metaTheme.setAttribute('content', theme === 'dark' ? '#0b1120' : '#f8fafc');
+            }
+
+            document.querySelectorAll('.theme-toggle-btn').forEach((btn) => {
+                btn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+                btn.setAttribute('title', theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+            });
+        };
+
+        const currentTheme = document.documentElement.getAttribute('data-theme') ||
+            localStorage.getItem('ueas-theme') ||
+            (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+        applyTheme(currentTheme);
+
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.theme-toggle-btn');
+            if (!btn) return;
+            const now = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            applyTheme(now);
+        });
+
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+                if (!localStorage.getItem('ueas-theme')) {
+                    applyTheme(e.matches ? 'dark' : 'light');
+                }
+            });
+        }
+    })();
 });
