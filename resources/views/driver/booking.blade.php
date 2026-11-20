@@ -33,9 +33,28 @@ Review booking #{{ $booking->id }} | UEAS
         <section class="management-section">
             <h2>Trip route map</h2>
             <div id="driver-trip-map" class="location-map" role="region" aria-label="Trip pickup and destination map"></div>
-            @if ($booking->pickup_latitude && $booking->pickup_longitude)
+            @php
+                $isTransporting = $booking->status === 'transporting';
+                $navLat = ($isTransporting && $booking->dropoff_latitude) ? $booking->dropoff_latitude : $booking->pickup_latitude;
+                $navLng = ($isTransporting && $booking->dropoff_longitude) ? $booking->dropoff_longitude : $booking->pickup_longitude;
+                $navLabel = $isTransporting ? 'To Hospital/Dropoff' : 'To Patient Pickup';
+            @endphp
+            @if ($booking->status === 'accepted' || $booking->status === 'transporting')
+                @if ($navLat && $navLng)
+                    <div class="management-actions" style="margin-top: 1.25rem;">
+                        <a class="btn google-maps-voice-nav-btn"
+                           href="https://www.google.com/maps/dir/?api=1&destination={{ (float) $navLat }},{{ (float) $navLng }}&travelmode=driving"
+                           target="_blank"
+                           rel="noopener"
+                           style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); color: #ffffff; display: inline-flex; align-items: center; gap: 10px; font-weight: 700; padding: 12px 20px; border-radius: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4); text-decoration: none; font-size: 15px;">
+                            <span style="font-size: 20px;">🗺️</span>
+                            <span>Start Google Maps Turn-by-Turn Voice Navigation ({{ $navLabel }}) ↗</span>
+                        </a>
+                    </div>
+                @endif
+            @elseif ($booking->pickup_latitude && $booking->pickup_longitude)
                 <div class="management-actions" style="margin-top: 1rem;">
-                    <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination={{ $booking->pickup_latitude }},{{ $booking->pickup_longitude }}" target="_blank" rel="noopener">Open in Google Maps Navigation ↗</a>
+                    <a class="btn" href="https://www.google.com/maps/dir/?api=1&destination={{ (float) $booking->pickup_latitude }},{{ (float) $booking->pickup_longitude }}&travelmode=driving" target="_blank" rel="noopener">Open in Google Maps Navigation ↗</a>
                 </div>
             @endif
         </section>

@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unified Ambulance System — Role-Based Code Logic Reference</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+
+  @page {
+    size: A4;
+    margin: 14mm 14mm 14mm 14mm;
+    @bottom-right {
+      content: "Page " counter(page);
+      font-size: 8pt;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #94a3b8;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Segoe UI', sans-serif;
+    font-size: 10pt;
+    line-height: 1.6;
+    color: #1e293b;
+    background-color: #ffffff;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #091e3a 0%, #1a365d 50%, #0369a1 100%);
+    color: #ffffff;
+    padding: 24px 22px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+  }
+
+  .hero-badges {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-tag {
+    background: rgba(255, 255, 255, 0.16);
+    color: #f8fafc;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .hero-title {
+    font-size: 20pt;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero-subtitle {
+    font-size: 11pt;
+    font-weight: 500;
+    color: #93c5fd;
+    margin-bottom: 12px;
+  }
+
+  .hero-meta {
+    font-size: 8pt;
+    color: #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 10px;
+  }
+
+  h1.chapter-h1 {
+    font-size: 14pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-bottom: 2.5px solid #0284c7;
+    padding-bottom: 5px;
+    margin: 26px 0 14px 0;
+    page-break-after: avoid;
+    letter-spacing: -0.3px;
+  }
+
+  h2.section-h2 {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    background: #f1f5f9;
+    border-left: 4px solid #0284c7;
+    padding: 6px 12px;
+    margin: 18px 0 10px 0;
+    border-radius: 0 6px 6px 0;
+    page-break-after: avoid;
+  }
+
+  h3.topic-h3 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #0369a1;
+    background: #f8fafc;
+    padding: 4px 8px;
+    border-left: 3px solid #38bdf8;
+    margin: 14px 0 6px 0;
+    border-radius: 0 4px 4px 0;
+    page-break-after: avoid;
+  }
+
+  h4.subtopic-h4 {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #475569;
+    margin: 10px 0 4px 0;
+  }
+
+  p {
+    margin-bottom: 8px;
+    color: #334155;
+  }
+
+  strong {
+    color: #0f172a;
+    font-weight: 700;
+  }
+
+  code {
+    font-family: 'Fira Code', Consolas, Monaco, monospace;
+    font-size: 8.5pt;
+    background: #eef2ff;
+    color: #4338ca;
+    padding: 2px 5px;
+    border-radius: 4px;
+    border: 1px solid #e0e7ff;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 18px 0;
+  }
+
+  .bullet-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 9.5pt;
+    color: #334155;
+  }
+
+  .bullet-dot {
+    color: #0284c7;
+    font-size: 7.5pt;
+    margin-top: 2px;
+  }
+
+  .num-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 9.5pt;
+    color: #334155;
+  }
+
+  .num-badge {
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 700;
+    font-size: 7.5pt;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .code-container {
+    position: relative;
+    background: #0f172a;
+    border-radius: 6px;
+    margin: 8px 0 12px 0;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+
+  .code-badge {
+    position: absolute;
+    top: 5px;
+    right: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #94a3b8;
+    font-size: 6.5pt;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  pre {
+    margin: 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+  }
+
+  pre code {
+    font-family: 'Fira Code', Consolas, Monaco, monospace;
+    font-size: 8pt;
+    line-height: 1.45;
+    color: #e2e8f0;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  .table-container {
+    margin: 10px 0 14px 0;
+    overflow-x: auto;
+    page-break-inside: avoid;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+  }
+
+  th {
+    background: #1e3a8a;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: left;
+    padding: 7px 9px;
+    border: 1px solid #1e3a8a;
+  }
+
+  td {
+    padding: 6px 9px;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  .callout-box {
+    background: #f0fdf4;
+    border-left: 4px solid #16a34a;
+    padding: 8px 12px;
+    margin: 8px 0 12px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 9.5pt;
+    color: #14532d;
+    page-break-inside: avoid;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero-banner">
+  <div class="hero-badges">
+    <span class="badge-tag">Evaluation Master Sheet</span>
+    <span class="badge-tag">Laravel 11 Backend</span>
+    <span class="badge-tag">Role Logic & Line Map</span>
+  </div>
+  <div class="hero-title">Unified Ambulance System</div>
+  <div class="hero-subtitle">Role-Based Backend Logic & Exact Code Line Reference (Admin, Driver, Patient, New Accounts)</div>
+  <div class="hero-meta">
+    <span>System Architecture: MVC + Service Layer</span>
+    <span>Security: Role Middleware + Pessimistic Lock</span>
+    <span>Evaluation Guide — October 2026</span>
+  </div>
+</div>
+
+<h1 class="chapter-h1">Unified Ambulance System — Role-Based Backend Logic & Exact Code Line Reference</h1>
+<p><strong>Evaluation Focus:</strong> Role-by-Role Logic Explanation & Code Line Mapping</p>
+<p><strong>Target Roles:</strong> 1. Admin | 2. Driver | 3. Patient | 4. New Account Create (Driver & Patient)</p>
+<p><strong>Framework:</strong> Laravel 11 (PHP 8.2+) | <strong>Database:</strong> SQLite / MySQL</p>
+<p><strong>Author / Developer:</strong> Backend Engineering Team</p>
+<p><strong>Date:</strong> October 2026</p>
+<hr class="divider">
+<h1 class="chapter-h1">EXECUTIVE SUMMARY & ARCHITECTURE QUICK LOOK</h1>
+<p>এই ডকুমেন্টে সিস্টেমের মূল ৪টি পার্ট (Admin, Driver, Patient, এবং New Account Creation) এর প্রতিটি লজিক কীভাবে কাজ করে, কোন ফাইলে আছে এবং <strong>কত নম্বর লাইন থেকে কত নম্বর লাইনে</strong> আছে তা বিস্তারিতভাবে তুলে ধরা হয়েছে। শিক্ষক বা ইভালুয়েটর যখন কোড ওপেন করে দেখতে বলবেন, আপনি সরাসরি ফাইলের উল্লিখিত লাইন নম্বরে গিয়ে লজিকটি ব্যাখ্যা করতে পারবেন।</p>
+<h3 class="topic-h3">কোর ফাইল ও লাইন রেফারেন্স ওভারভিউ:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Admin Login Gate:</strong> <code>app/Http/Controllers/Auth/AuthenticatedSessionController.php</code> (Lines 69-95)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Admin Driver Approval:</strong> <code>app/Http/Controllers/DriverApplicationController.php</code> (Lines 129-165)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Admin Driver Profile Update Approval:</strong> <code>app/Http/Controllers/ProfileController.php</code> (Lines 260-318)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Admin Hospital CRUD:</strong> <code>app/Http/Controllers/HospitalController.php</code> (Lines 12-73)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Admin Ambulance CRUD:</strong> <code>app/Http/Controllers/AmbulanceController.php</code> (Lines 23-237)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Admin/Dispatcher Assignment & Concurrency Lock:</strong> <code>app/Http/Controllers/DispatchController.php</code> (Lines 68-173)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Driver Dashboard & Status:</strong> <code>app/Http/Controllers/DriverPortalController.php</code> (Lines 18-35)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Driver Availability Switch:</strong> <code>app/Http/Controllers/DriverPortalController.php</code> (Lines 37-79)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Driver Live GPS Update:</strong> <code>app/Http/Controllers/DriverPortalController.php</code> (Lines 81-127)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Driver Booking Respond (Accept/Reject):</strong> <code>app/Http/Controllers/DriverPortalController.php</code> (Lines 154-206)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Driver Profile Verification Request:</strong> <code>app/Http/Controllers/ProfileController.php</code> (Lines 128-204)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Patient Emergency Request Submit:</strong> <code>app/Http/Controllers/EmergencyRequestController.php</code> (Lines 39-83)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Patient Ambulance Live Tracking:</strong> <code>app/Http/Controllers/DispatchController.php</code> (Lines 411-430)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Patient Marketplace Search & Haversine Distance:</strong> <code>app/Http/Controllers/MarketplaceController.php</code> (Lines 25-189, 371-415)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Patient Booking Submit:</strong> <code>app/Http/Controllers/MarketplaceController.php</code> (Lines 191-292)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Patient Booking Cancel:</strong> <code>app/Http/Controllers/MarketplaceController.php</code> (Lines 344-369)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>New Patient Account Create:</strong> <code>app/Http/Controllers/Auth/RegisteredUserController.php</code> (Lines 27-51)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>New Driver Application Submit:</strong> <code>app/Http/Controllers/DriverApplicationController.php</code> (Lines 37-100)</div>
+<hr class="divider">
+<h1 class="chapter-h1">PART 1: ADMIN (অ্যাডমিন লজিক ও কোড রেফারেন্স)</h1>
+<p>অ্যাডমিন সিস্টেমে সর্বোচ্চ প্রিভিলেজড রোল। অ্যাডমিন সিস্টেমের পুরো ফ্লিট, ড্রাইভার ভেরিফিকেশন, হাসপাতাল এবং ডিসপ্যাচ সুপারভাইজ করে।</p>
+<hr class="divider">
+<h3 class="topic-h3">১.১ Admin Authentication & Strict Role Gate (লগইন সিকিউরিটি)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/Auth/AuthenticatedSessionController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 69 – 95</strong> (<code>storeAdmin()</code> মেথড)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>রাউট লোকেশন:</strong> <code>routes/web.php</code> (Lines 40-44, 146-172)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Logic Flow):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> সাধারণ লগইন আর অ্যাডমিন লগইন সম্পূর্ণ আলাদা এন্ডপয়েন্টে রাখা হয়েছে (<code>/admin/login</code>)।</div>
+<div class="num-item"><span class="num-badge">2</span> <code>Line 71-74</code>: ইমেইল ও পাসওয়ার্ড ভ্যালিডেট করা হয়।</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 76-80</code>: <code>Auth::attempt($credentials, $request->boolean('remember'))</code> দিয়ে ক্রেডেনশিয়াল চেক করা হয়।</div>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 82-90</code>: ইউজার ক্রেডেনশিয়াল সঠিক হলেও চেক করা হয় <code>Auth::user()?->role === 'admin'</code> কিনা। যদি রোল <code>'admin'</code> না হয়, তবে লারাভেল তাৎক্ষণিক <code>Auth::logout()</code> করে, সেশন ইনভ্যালিডেট করে এবং এরর মেসেজ দেয়: <em>"These credentials do not match an administrator account."</em> এতে অন্য কোনো রোলের ইউজার ভুল করেও অ্যাডমিন প্যানেলে ঢুকতে পারে না।</div>
+<div class="num-item"><span class="num-badge">5</span> <code>Line 92-94</code>: সেশন রি-জেনারেট করে <code>admin.dashboard</code> এ রিডাইরেক্ট করা হয়।</div>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// app/Http/Controllers/Auth/AuthenticatedSessionController.php (Lines 82-90)
+if (Auth::user()?-&gt;role !== &#x27;admin&#x27;) {
+    Auth::logout();
+    $request-&gt;session()-&gt;invalidate();
+    $request-&gt;session()-&gt;regenerateToken();
+
+    throw ValidationException::withMessages([
+        &#x27;email&#x27; =&gt; &#x27;These credentials do not match an administrator account.&#x27;,
+    ]);
+}</code></pre></div>
+<hr class="divider">
+<h3 class="topic-h3">১.২ Driver Application Review & Approval (ড্রাইভার আবেদন অনুমোদন)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/DriverApplicationController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 102 – 182</strong></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>adminIndex()</code>: Lines 102 – 107 (পেন্ডিং ও রিভিউড ড্রাইভারদের তালিকা)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>adminShow()</code>: Lines 109 – 114 (আবেদনকারীর সম্পূর্ণ তথ্য ও গাড়ির বিবরণ)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>document()</code>: Lines 116 – 127 (প্রাইভেট ডিস্ক থেকে ড্রাইভারের ডকুমেন্ট স্ট্রিমিং)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>approve()</code>: <strong>Lines 129 – 165</strong> (অনুমোদন লজিক ও ট্রানজ্যাকশন)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>reject()</code>: Lines 167 – 182 (প্রত্যাখ্যান লজিক ও অ্যাডমিন নোট)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Logic Flow in <code>approve()</code>):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> <code>Line 131-161</code>: পুরো কাজটা <code>DB::transaction()</code> এর ভেতরে সম্পন্ন হয়।</div>
+<div class="num-item"><span class="num-badge">2</span> <code>Line 132</code>: <code>DriverApplication::query()->lockForUpdate()->findOrFail($id)</code> দিয়ে অ্যাপ্লিকেশন রো লক করা হয় যেন ডবল ক্লিক বা দুজন অ্যাডমিন একসাথে অনুমোদন করতে না পারে।</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 134</code>: <code>abort_unless($application->status === 'pending', 409)</code> দিয়ে নিশ্চিত করা হয় যে অ্যাপ্লিকেশনটি পেন্ডিং আছে।</div>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 136-145</code>: <code>User::create([...])</code> দিয়ে সিস্টেমে নতুন ইউজার রেকর্ড তৈরি হয় এবং তার রোল সেট করা হয় <code>$user->role = 'driver'</code>.</div>
+<div class="num-item"><span class="num-badge">5</span> <code>Line 147-155</code>: <code>Ambulance::create([...])</code> দিয়ে অ্যাম্বুলেন্স টেবিলে নতুন রো তৈরি হয়, যেখানে <code>driver_user_id = $user->id</code>, <code>status = 'unavailable'</code>, এবং এরিয়া সেট করা হয়।</div>
+<div class="num-item"><span class="num-badge">6</span> <code>Line 157-160</code>: অ্যাপ্লিকেশনের স্ট্যাটাস আপডেট হয়ে <code>'approved'</code> হয় এবং <code>reviewed_at = now()</code> টাইমস্ট্যাম্প বসে।</div>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// app/Http/Controllers/DriverApplicationController.php (Lines 131-161)
+DB::transaction(function () use ($driverApplication): void {
+    $application = DriverApplication::query()-&gt;lockForUpdate()-&gt;findOrFail($driverApplication-&gt;id);
+    abort_unless($application-&gt;status === &#x27;pending&#x27;, 409, &#x27;This application has already been reviewed.&#x27;);
+
+    $user = User::create([
+        &#x27;name&#x27; =&gt; $application-&gt;name,
+        &#x27;email&#x27; =&gt; $application-&gt;email,
+        &#x27;password&#x27; =&gt; $application-&gt;password,
+        &#x27;phone&#x27; =&gt; $application-&gt;phone,
+        &#x27;address&#x27; =&gt; $application-&gt;address,
+        &#x27;profile_photo_path&#x27; =&gt; $application-&gt;profile_photo_path,
+    ]);
+    $user-&gt;role = &#x27;driver&#x27;;
+    $user-&gt;save();
+
+    Ambulance::create([
+        &#x27;driver_user_id&#x27; =&gt; $user-&gt;id,
+        &#x27;vehicle_number&#x27; =&gt; $application-&gt;vehicle_number,
+        &#x27;type&#x27; =&gt; $application-&gt;vehicle_type,
+        &#x27;primary_district_id&#x27; =&gt; $application-&gt;district_id,
+        &#x27;primary_upazila_id&#x27; =&gt; $application-&gt;upazila_id,
+        &#x27;status&#x27; =&gt; &#x27;unavailable&#x27;,
+        &#x27;is_active&#x27; =&gt; true,
+    ]);
+
+    $application-&gt;user_id = $user-&gt;id;
+    $application-&gt;status = &#x27;approved&#x27;;
+    $application-&gt;reviewed_at = now();
+    $application-&gt;save();
+});</code></pre></div>
+<hr class="divider">
+<h3 class="topic-h3">১.৩ Driver Profile Change Requests Review (ড্রাইভার প্রোফাইল পরিবর্তন অনুমোদন)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/ProfileController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 206 – 350</strong></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>adminUpdateIndex()</code>: Lines 206 – 218</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>adminUpdateShow()</code>: Lines 220 – 238</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>adminUpdateDocument()</code>: Lines 240 – 258</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>approveDriverUpdate()</code>: <strong>Lines 260 – 318</strong></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>rejectDriverUpdate()</code>: Lines 320 – 350</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Logic Flow in <code>approveDriverUpdate()</code>):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> ড্রাইভার যখন গাড়ি পরিবর্তন করে বা নতুন লাইসেন্স আপলোড করে, তা সরাসরি মূল টেবিলে বসে না; বরং পেন্ডিং থাকে।</div>
+<div class="num-item"><span class="num-badge">2</span> অ্যাডমিন <code>approveDriverUpdate()</code> কল করলে ট্রানজ্যাকশনের মধ্যে অ্যাম্বুলেন্সের গাড়ির নম্বর ও টাইপ আপডেট হয় (Lines 281-286)।</div>
+<div class="num-item"><span class="num-badge">3</span> লাইসেন্স, এনআইডি, গাড়ির ফটোর পাথ আপডেট হয় (Lines 291-300)।</div>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 309</code>: <code>restoreAmbulanceAvailability()</code> কল হয়ে ড্রাইভারের পূর্বে থাকা স্ট্যাটাস (<code>available</code>) পুনরুদ্ধার হয়।</div>
+<div class="num-item"><span class="num-badge">5</span> <code>Line 310-313</code>: ড্রাইভারকে <code>DriverProfileUpdateNotification</code> নোটিফিকেশন পাঠানো হয়।</div>
+<hr class="divider">
+<h3 class="topic-h3">১.৪ Hospital Management (হাসপাতাল CRUD)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/HospitalController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 12 – 73</strong></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>index()</code>: Lines 12 – 17 (প্যাজিনেশন সহ হাসপাতালের তালিকা)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>store()</code>: <strong>Lines 24 – 38</strong> (হাসপাতাল তৈরি ও অক্ষাংশ/দ্রাঘিমাংশ ভ্যালিডেশন)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>show()</code>: Lines 40 – 45</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>update()</code>: Lines 52 – 66 (হাসপাতালের ঠিকানা, ফোন, লোকেশন আপডেট)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>destroy()</code>: Lines 68 – 73 (হাসপাতাল ডিলিট)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে:</strong> জরুরি রোগীকে কোন হাসপাতালে নেওয়া হবে তা নির্ধারণের জন্য অ্যাডমিন হাসপাতালগুলোর নাম, ঠিকানা ও জিপিএস কোঅর্ডিনেট (<code>latitude</code>, <code>longitude</code>) এন্ট্রি দেয়।</div>
+<hr class="divider">
+<h3 class="topic-h3">১.৫ Ambulance Fleet Management (অ্যাম্বুলেন্স ফ্লিট CRUD)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/AmbulanceController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 23 – 237</strong></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>index()</code>: Lines 23 – 28 (হাসপাতাল ও ড্রাইভার সহ অ্যাম্বুলেন্সের তালিকা)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>store()</code>: <strong>Lines 41 – 139</strong> (নতুন প্রাতিষ্ঠানিক অ্যাম্বুলেন্স তৈরি ও ইউনিক ভেহিকল নাম্বার চেক)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>show()</code>: Lines 141 – 146</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>update()</code>: Lines 177 – 218 (টাইপ, সার্ভিস এরিয়া, হাসপাতাল অ্যাসাইনমেন্ট আপডেট)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>destroy()</code>: Lines 220 – 237 (অ্যাক্টিভ অ্যাসাইনমেন্ট থাকলে ডিলিট ব্লক করা)</div>
+<hr class="divider">
+<h3 class="topic-h3">১.৬ Emergency Dispatch Overview & Supervision (ডিসপ্যাচ নিয়ন্ত্রণ)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/DispatchController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 31 – 267</strong></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> অ্যাডমিন ডিসপ্যাচার রোলের মতোই সব জরুরি কল দেখতে পারে (<code>index()</code>, Lines 31-42)।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> কোনো অপারেটর বা ডিসপ্যাচার ভুল করলে অ্যাডমিন কল ক্যান্সেল করতে পারে (<code>cancelRequest()</code>, Lines 223-267) অথবা নতুন অ্যাম্বুলেন্স রি-অ্যাসাইন করতে পারে (<code>assign()</code>, Lines 68-173)।</div>
+<hr class="divider">
+<h3 class="topic-h3">১.৭ Admin Dashboard & System Reports (পরিসংখ্যান ও রিপোর্ট)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/DashboardController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 21 – 86</strong> (<code>admin()</code>) ও <strong>Lines 170 – 254</strong> (<code>reports()</code>)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে:</strong></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> মোট অ্যাম্বুলেন্স, অ্যাক্টিভ অ্যাম্বুলেন্স, আজকের জরুরি কল সংখ্যা, কমপ্লিটেড ট্রিপ এবং পেন্ডিং ড্রাইভার অ্যাপ্লিকেশনের সংখ্যা কাউন্ট করে ড্যাশবোর্ডে রেন্ডার করে।</div>
+<hr class="divider">
+<h1 class="chapter-h1">PART 2: DRIVER (ড্রাইভার লজিক ও কোড রেফারেন্স)</h1>
+<p>ড্রাইভার হলো সিস্টেমের সাপ্লাই সাইড। ড্রাইভার মার্কেটপ্লেসে রোগীদের বুকিং গ্রহণ করে এবং লাইভ জিপিএস বিডিকেটে নিজের অবস্থান জানায়।</p>
+<hr class="divider">
+<h3 class="topic-h3">২.১ Driver Authentication & Dashboard</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/Auth/AuthenticatedSessionController.php</code> (Lines 28-67) এবং <code>app/Http/Controllers/DriverPortalController.php</code> (Lines 18-35)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 18 – 35</strong> (<code>DriverPortalController::dashboard()</code>)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে:</strong></div>
+<div class="num-item"><span class="num-badge">1</span> ড্রাইভার লগইন করার সময় <code>account_type = 'driver'</code> চেক করে সিস্টেমে প্রবেশ করানো হয়।</div>
+<div class="num-item"><span class="num-badge">2</span> <code>Line 20-22</code>: <code>Ambulance::where('driver_user_id', $request->user()->id)->firstOrFail()</code> দিয়ে ড্রাইভারের নিজস্ব অ্যাম্বুলেন্স লোড করা হয়।</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 26-28</code>: ড্রাইভারের কোনো ভেরিফিকেশন চেঞ্জ রিকোয়েস্ট পেন্ডিং আছে কিনা তা ফ্ল্যাগ করে (<code>verificationUpdatePending</code>)।</div>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 29-33</code>: যেসব রোগী তার অ্যাম্বুলেন্স বুক করতে চেয়েছে (<code>pending</code> বুকিং) তাদের তালিকা ড্যাশবোর্ডে প্রদর্শন করা হয়।</div>
+<hr class="divider">
+<h3 class="topic-h3">২.২ Availability Switching & Location Init (গাড়ির এভেইলেবিলিটি পরিবর্তন)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/DriverPortalController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 37 – 79</strong> (<code>updateAvailability()</code>)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Logic Flow):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> <code>Line 39-43</code>: ভ্যালিডেশন — স্ট্যাটাস <code>available</code> অথবা <code>unavailable</code> হতে হবে। যদি <code>available</code> করে, তবে ডিভাইসের বর্তমান অক্ষাংশ ও দ্রাঘিমাংশ (<code>latitude</code>, <code>longitude</code>) পাঠানো বাধ্যতামূলক।</div>
+<div class="num-item"><span class="num-badge">2</span> <code>Line 45-71</code>: <code>DB::transaction</code> এর মধ্যে অ্যাম্বুলেন্স রো লক করা হয় (<code>lockForUpdate()</code>)।</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 51-55</code>: চেক করা হয় অ্যাম্বুলেন্সটি কোনো সরকারি ইমার্জেন্সি ডিসপ্যাচে নিয়োজিত আছে কিনা (<code>assignments()->whereNull('released_at')->exists()</code>)। থাকলে এরর থ্রো করে।</div>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 57</code>: <code>ensureNoPendingVerificationUpdate()</code> মেথড কল করে নিশ্চিত করা হয় ড্রাইভারের প্রোফাইল আপডেট পেন্ডিং নেই।</div>
+<div class="num-item"><span class="num-badge">5</span> <code>Line 59-63</code>: অলরেডি কোনো অ্যাকসেপ্টেড বুকিং থাকলে নতুন করে এভেইলেবল হওয়া ব্লক করা হয়।</div>
+<div class="num-item"><span class="num-badge">6</span> <code>Line 65-70</code>: অ্যাম্বুলেন্স স্ট্যাটাস আপডেট হয়:</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>available</code> হলে: জিপিএস কোঅর্ডিনেট বসে এবং <code>location_updated_at = now()</code>.</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>unavailable</code> হলে: জিপিএস কোঅর্ডিনেট নাল (<code>null</code>) করা হয় এবং লোকেশন ট্র্যাকিং বন্ধ হয়।</div>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// app/Http/Controllers/DriverPortalController.php (Lines 65-70)
+$ambulance-&gt;update([
+    &#x27;status&#x27; =&gt; $validated[&#x27;status&#x27;],
+    &#x27;latitude&#x27; =&gt; $validated[&#x27;status&#x27;] === &#x27;available&#x27; ? $validated[&#x27;latitude&#x27;] : null,
+    &#x27;longitude&#x27; =&gt; $validated[&#x27;status&#x27;] === &#x27;available&#x27; ? $validated[&#x27;longitude&#x27;] : null,
+    &#x27;location_updated_at&#x27; =&gt; $validated[&#x27;status&#x27;] === &#x27;available&#x27; ? now() : null,
+]);</code></pre></div>
+<hr class="divider">
+<h3 class="topic-h3">২.৩ Live GPS Tracking Beacon (লাইভ লোকেশন আপডেট)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/DriverPortalController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 81 – 127</strong> (<code>updateLiveLocation()</code>)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Logic Flow):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> ড্রাইভার যখন গাড়ি নিয়ে রাস্তায় থাকে, ড্রাইভারের ব্রাউজার বা অ্যাপ প্রতি ৩০-৬০ সেকেন্ড পর পর এই ব্যাকএন্ড এপিআইতে বর্তমান জিপিএস লোকেশন পোস্ট করে।</div>
+<div class="num-item"><span class="num-badge">2</span> <code>Line 83-86</code>: অক্ষাংশ ও দ্রাঘিমাংশ ভ্যালিডেট করা হয় (<code>-90 to 90</code>, <code>-180 to 180</code>)।</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 94-96</code>: অ্যাম্বুলেন্স যদি ইন-অ্যাক্টিভ বা <code>unavailable</code> থাকে, তবে আপডেট রিজেক্ট হয়।</div>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 109-113</code>: অ্যাম্বুলেন্সের <code>latitude</code>, <code>longitude</code> এবং <code>location_updated_at = now()</code> ডাটাবেজে আপডেট হয়।</div>
+<div class="num-item"><span class="num-badge">5</span> <code>Line 124-126</code>: সফল হলে নতুন টাইমস্ট্যাম্প জেসন রেসপন্স হিসেবে ড্রাইভারের ডিভাইসে ফেরত যায়।</div>
+<hr class="divider">
+<h3 class="topic-h3">২.৪ Marketplace Booking Management (রোগীর বুকিং গ্রহণ বা প্রত্যাখ্যান)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/DriverPortalController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 129 – 206</strong></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>bookings()</code>: Lines 129 – 139 (সকল বুকিংয়ের তালিকা)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>showBooking()</code>: Lines 141 – 152 (রোগীর ফোন, পিকআপ ও ড্রপঅফ লোকেশন বিস্তারিত)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>respond()</code>: <strong>Lines 154 – 206</strong> (গ্রহণ/প্রত্যাখ্যান ডিসিশন)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Logic Flow in <code>respond()</code>):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> <code>Line 161-163</code>: ডিসিশন ভ্যালিডেশন — মান হতে হবে <code>'accepted'</code> অথবা <code>'rejected'</code>.</div>
+<div class="num-item"><span class="num-badge">2</span> <code>Line 165-194</code>: <code>DB::transaction</code> এর মধ্যে বুকিং ও অ্যাম্বুলেন্স লক করা হয়।</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 171-175</code>: চেক করা হয় বুকিংটি এখনও <code>pending</code> আছে কিনা (অন্য কেউ বা পূর্বেই হ্যান্ডেল করা হয়েছে কিনা)।</div>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 177-188</code>: ড্রাইভার যদি <code>'accepted'</code> চাপ দেয়:</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> চেক করে গাড়ি এভেইলেবল আছে কিনা।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> অ্যাম্বুলেন্সের স্ট্যাটাস পরিবর্তন করে <code>'booked'</code> করা হয়।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>location_updated_at = null</code> করে দেওয়া হয় যেন মার্কেটপ্লেসে এটি আর খালি গাড়ি হিসেবে না দেখায়।</div>
+<div class="num-item"><span class="num-badge">5</span> <code>Line 190-193</code>: বুকিং স্ট্যাটাস আপডেট হয় এবং <code>responded_at = now()</code> বসে।</div>
+<div class="num-item"><span class="num-badge">6</span> <code>Line 196-203</code>: <code>AmbulanceBookingNotifier</code> দিয়ে সংশ্লিষ্ট রোগীকে নোটিফিকেশন পাঠানো হয় যে ড্রাইভার রিকোয়েস্ট গ্রহণ বা প্রত্যাখ্যান করেছে।</div>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// app/Http/Controllers/DriverPortalController.php (Lines 177-188)
+if ($validated[&#x27;decision&#x27;] === &#x27;accepted&#x27;) {
+    if ($ambulance-&gt;status !== &#x27;available&#x27; || ! $ambulance-&gt;is_active) {
+        throw ValidationException::withMessages([
+            &#x27;decision&#x27; =&gt; &#x27;Your ambulance is not currently available.&#x27;,
+        ]);
+    }
+
+    $ambulance-&gt;update([
+        &#x27;status&#x27; =&gt; &#x27;booked&#x27;,
+        &#x27;location_updated_at&#x27; =&gt; null,
+    ]);
+}</code></pre></div>
+<hr class="divider">
+<h3 class="topic-h3">২.৫ Driver Verification & Profile Updates (কাগজপত্র আপডেট ও ব্লক লজিক)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/ProfileController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 128 – 204</strong> (<code>requestDriverVerificationUpdate()</code>)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে:</strong></div>
+<div class="num-item"><span class="num-badge">1</span> ড্রাইভার লাইসেন্স নবায়ন করলে বা গাড়ির নম্বর বদলালে সে এই মেথডে ফাইল আপলোড করে।</div>
+<div class="num-item"><span class="num-badge">2</span> ফাইলগুলো <code>private</code> ডিস্কে সংরক্ষণ করা হয় (Lines 160-178)।</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 197-200</code>: সিকিউরিটির স্বার্থে যতক্ষণ পর্যন্ত অ্যাডমিন নতুন কাগজপত্র যাচাই না করছে, ততক্ষণ পর্যন্ত ড্রাইভারের অ্যাম্বুলেন্স সাময়িকভাবে <code>unavailable</code> করে লক রাখা হয় (<code>ensureNoPendingVerificationUpdate</code>).</div>
+<hr class="divider">
+<h1 class="chapter-h1">PART 3: PATIENT / CITIZEN (রোগী ও সাধারণ নাগরিক লজিক)</h1>
+<p>পেশেন্ট বা সিটিজেন সিস্টেমে অ্যাম্বুলেন্স সেবা গ্রহণকারী। তার জন্য সিস্টেমে দুটি প্রধান পথ রয়েছে:</p>
+<p>১) সরকারি সেন্ট্রাল ইমার্জেন্সি কল (Emergency Request)</p>
+<p>২) প্রাইভেট মার্কেটপ্লেস থেকে সরাসরি অ্যাম্বুলেন্স ভাড়া করা (Marketplace Booking)</p>
+<hr class="divider">
+<h3 class="topic-h3">৩.১ Emergency Request Submission (জরুরি অ্যাম্বুলেন্স কল)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/EmergencyRequestController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 39 – 83</strong> (<code>store()</code> মেথড)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Logic Flow):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> <code>Line 41-68</code>: কঠোর ইনপুট ভ্যালিডেশন:</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>Line 47-55</code>: কাস্টম ফোন ভ্যালিডেশন — শুধুমাত্র স্ট্রিং নয়, আন্তর্জাতিক/লোকাল ফরম্যাট এবং কমপক্ষে ৭টি ডিজিট থাকতে হবে (<code>preg_match_all('/[0-9]/', $value) < 7</code>).</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>Line 60-61</code>: অক্ষাংশ ও দ্রাঘিমাংশ বাউন্ড চেক (<code>-90 to 90</code>, <code>-180 to 180</code>).</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>Line 62-66</code>: নির্দিষ্ট গন্তব্য হাসপাতালটি ডাটাবেজে সচল (<code>is_active = true</code>) থাকতে হবে।</div>
+<div class="num-item"><span class="num-badge">2</span> <code>Line 70-73</code>: ইউজারের অ্যাকাউন্টের সাথে রিলেশন ধরে রিকোয়েস্ট তৈরি হয়: <code>$request->user()->emergencyRequests()->create([...])</code>, ডিফল্ট স্ট্যাটাস থাকে <code>'pending'</code>.</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 74-78</code>: <code>EmergencyStatusNotifier</code> সার্ভিসের মাধ্যমে রোগীর অ্যাকাউন্টে নোটিফিকেশন এন্ট্রি হয়।</div>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 80-82</code>: রোগীকে ট্র্যাকিং পেজে (<code>emergency-requests.show</code>) রিডাইরেক্ট করা হয়।</div>
+<hr class="divider">
+<h3 class="topic-h3">৩.২ Live GPS Tracking of Assigned Ambulance (লাইভ অ্যাম্বুলেন্স ট্র্যাকিং)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/DispatchController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 411 – 447</strong> (<code>requestLocation()</code> ও <code>locationResponse()</code>)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Logic Flow):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> রোগী যখন ম্যাপে অ্যাম্বুলেন্সের লাইভ অবস্থান দেখতে চায়, রোগীর ব্রাউজার এই এন্ডপয়েন্টে পোলিং করে (<code>GET /emergency-requests/{id}/ambulance-location</code>).</div>
+<div class="num-item"><span class="num-badge">2</span> <code>Line 413-417</code>: অথরাইজেশন চেক — আবেদনকারী রোগী ছাড়া অন্য কেউ বা অননুমোদিত কেউ ট্র্যাকিং ডেটা দেখতে পারবে না (<code>$emergencyRequest->user_id === $request->user()->id</code>).</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 419-423</code>: রিকোয়েস্টের সক্রিয় অ্যাসাইনমেন্ট লোড করা হয় (<code>whereNull('released_at')</code>).</div>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 433-446</code>: ট্রিপ চলাকালীন সময়ে (<code>assigned</code>, <code>accepted</code>, <code>en_route</code>, <code>arrived</code>, <code>transporting</code>) অপারেটরের ডিভাইসের সর্বশেষ অক্ষাংশ ও দ্রাঘিমাংশ জেসন আকারে রিটার্ন করা হয়।</div>
+<hr class="divider">
+<h3 class="topic-h3">৩.৩ Marketplace Ambulance Search & Ranking (মার্কেটপ্লেস সার্চ ও দূরত্ব নির্ণয়)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/MarketplaceController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 25 – 189</strong> (<code>index()</code>) এবং <strong>Lines 371 – 415</strong> (অ্যালগরিদম লজিক)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Logic Flow):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> <strong>ইনপুট ভ্যালিডেশন ও জিওকোডিং (Lines 57-94):</strong> রোগী পিকআপ জেলা, উপজেলা ও ড্রপঅফ জেলা, উপজেলা নির্বাচন করে। <code>BangladeshGeography</code> সার্ভিসের মাধ্যমে নাম যাচাই করা হয় এবং <code>LocationGeocoder</code> (OpenStreetMap Nominatim) দিয়ে এর ম্যাপ কোঅর্ডিনেট বের করা হয়।</div>
+<div class="num-item"><span class="num-badge">2</span> <strong>Haversine Formula দিয়ে দূরত্ব ক্যালকুলেশন (Lines 371-382):</strong></div>
+<p>পৃথিবীর গোলকীয় ব্যাসার্ধ ৬৩৭১ কিমি ধরে রোগীর পিকআপ অবস্থান এবং অ্যাম্বুলেন্সের জিপিএস অবস্থানের মধ্যকার সোজা দূরত্ব (কিমি) হিসাব করা হয়।</p>
+<div class="num-item"><span class="num-badge">3</span> <strong>লাইভ লোকেশন ফ্রেশনেস যাচাই (Lines 114-116):</strong></div>
+<p><code>$ambulance->location_updated_at->gte(now()->subSeconds(60))</code> — ড্রাইভারের জিপিএস যদি গত ৬০ সেকেন্ডের মধ্যে সক্রিয় থাকে, তবে তাকে "Fresh Live Location" হিসেবে চিহ্নিত করা হয়।</p>
+<div class="num-item"><span class="num-badge">4</span> <strong>অ্যাম্বুলেন্স সর্টিং ও র‍্যাংকিং প্রায়োরিটি (Lines 393-415):</strong></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>১ম প্রায়োরিটি:</strong> লাইভ ফ্রেশ লোকেশন যার আছে সে সবার আগে আসবে।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>২য় প্রায়োরিটি:</strong> লাইভ লোকেশন থাকলে যার দূরত্ব (km) সবচেয়ে কম সে আগে আসবে।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>৩য় প্রায়োরিটি:</strong> সার্ভিস এরিয়া — একই উপজেলা হলে প্রায়োরিটি 0, একই জেলা হলে 1, অন্য জেলা হলে 2।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>৪র্থ প্রায়োরিটি:</strong> টাইব্রেকার হিসেবে গাড়ির নম্বর।</div>
+<div class="num-item"><span class="num-badge">5</span> <strong>সেশন সিকিউরিটি (Lines 137-140):</strong> সার্চে পাওয়া অ্যাম্বুলেন্সের আইডিগুলো ইউজারের সেশনে জমা রাখা হয় (<code>marketplace.live_location_ids</code>), যেন রোগী সার্চ ফলাফল বহির্ভূত কোনো অ্যাম্বুলেন্সের ট্র্যাকিং ডেটা দেখতে না পারে।</div>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// app/Http/Controllers/MarketplaceController.php (Lines 371-382)
+private function distanceInKilometers(float $latitude, float $longitude, float $targetLatitude, float $targetLongitude): float
+{
+    $earthRadius = 6371;
+    $latitudeDelta = deg2rad($targetLatitude - $latitude);
+    $longitudeDelta = deg2rad($targetLongitude - $longitude);
+    $a = sin($latitudeDelta / 2) ** 2
+        + cos(deg2rad($latitude)) * cos(deg2rad($targetLatitude))
+        * sin($longitudeDelta / 2) ** 2;
+    $a = min(1, max(0, $a));
+
+    return $earthRadius * 2 * atan2(sqrt($a), sqrt(1 - $a));
+}</code></pre></div>
+<hr class="divider">
+<h3 class="topic-h3">৩.৪ Marketplace Ambulance Booking (সরাসরি অ্যাম্বুলেন্স বুকিং)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/MarketplaceController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 191 – 292</strong> (<code>storeBooking()</code>)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Logic Flow):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> <code>Line 229-281</code>: <code>DB::transaction</code> এর মধ্যে <code>Ambulance::query()->lockForUpdate()</code> দিয়ে গাড়িটি লক করা হয়।</div>
+<div class="num-item"><span class="num-badge">2</span> <code>Line 242-250</code>: গাড়িটি এখনও <code>available</code> এবং <code>is_active</code> আছে কিনা যাচাই করা হয়।</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 252-256</code>: ড্রাইভার যেন নিজের গাড়ি নিজে বুক না করতে পারে তা নিশ্চিত করা হয় (<code>$lockedAmbulance->driver_user_id === $request->user()->id</code>).</div>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 258-262</code>: এই অ্যাম্বুলেন্সে ইতিমধ্যে অন্য কোনো গৃহীত বুকিং (<code>status = 'accepted'</code>) আছে কিনা তা চেক করা হয়।</div>
+<div class="num-item"><span class="num-badge">5</span> <code>Line 264-280</code>: বুকিং রেকর্ড তৈরি হয় <code>status = 'pending'</code> দিয়ে।</div>
+<div class="num-item"><span class="num-badge">6</span> <code>Line 284-288</code>: সংশ্লিষ্ট ড্রাইভারের কাছে নোটিফিকেশন চলে যায়।</div>
+<hr class="divider">
+<h3 class="topic-h3">৩.৫ Booking Cancellation (বুকিং বাতিলকরণ)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/MarketplaceController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 344 – 369</strong> (<code>cancelBooking()</code>)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে:</strong></div>
+<div class="num-item"><span class="num-badge">1</span> শুধুমাত্র বুকিংকারী রোগীই বাতিল করতে পারবে (<code>$booking->patient_user_id === $request->user()->id</code>).</div>
+<div class="num-item"><span class="num-badge">2</span> স্ট্যাটাস যদি পূর্বে ড্রাইভার কর্তৃক <code>'accepted'</code> হয়ে থাকে, তবে বুকিং বাতিল হওয়ার সাথে সাথে অ্যাম্বুলেন্সের স্ট্যাটাস পুনরায় <code>'available'</code> এ রূপান্তর করা হয় (Line 363-365)।</div>
+<hr class="divider">
+<h1 class="chapter-h1">PART 4: NEW ACCOUNT CREATION (ড্রাইভার ও পেশেন্ট রেজিস্ট্রেশন লজিক)</h1>
+<p>সিস্টেমে পেশেন্ট এবং ড্রাইভারের অ্যাকাউন্ট খোলার পদ্ধতি সম্পূর্ণ ভিন্ন আর্কিটেকচারে তৈরি।</p>
+<div class="table-container"><table><tr><th>বিষয়</th><th>Patient / Citizen রেজিস্ট্রেশন</th><th>Driver রেজিস্ট্রেশন ও অনবোর্ডিং</th></tr><tr><td><strong>উদ্দেশ্য</strong></td><td>তাৎক্ষণিক সেবা নেওয়া</td><td>বাণিজ্যিক ও পেশাদার সেবা প্রদান</td></tr><tr><td><strong>অ্যাক্সেস মেকানিজম</strong></td><td>তাৎক্ষণিক সক্রিয় (Instant Access)</td><td>প্রশাসনিক অনুমোদন সাপেক্ষ (2-Step Verification)</td></tr><tr><td><strong>ফাইল আপলোড</strong></td><td>কোনো ডকুমেন্টের প্রয়োজন নেই</td><td>৫টি বাধ্যতামূলক ছবি ও লাইসেন্স ফাইল</td></tr><tr><td><strong>স্টোরেজ পদ্ধতি</strong></td><td>সাধারণ ডাটাবেজ কলাম</td><td>Laravel Private Disk (<code>Storage::disk('private')</code>)</td></tr><tr><td><strong>অটোমেটিক রোল</strong></td><td><code>$user->role = 'patient'</code></td><td>অনুমোদনের পর <code>$user->role = 'driver'</code></td></tr><tr><td><strong>অ্যাম্বুলেন্স সংযুক্তি</strong></td><td>কোনো অ্যাম্বুলেন্স তৈরি হয় না</td><td>অনুমোদনের সাথে সাথে <code>Ambulance</code> তৈরি ও লিংক হয়</td></tr></table></div>
+<hr class="divider">
+<h3 class="topic-h3">৪.১ Patient (Citizen) Account Registration (তাৎক্ষণিক রেজিস্ট্রেশন)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/Auth/RegisteredUserController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 27 – 51</strong> (<code>store()</code> মেথড)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>রাউট লোকেশন:</strong> <code>POST /register/patient</code> (<code>routes/web.php</code> Lines 46-49)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Line-by-Line Breakdown):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> <code>Line 29-34</code>:</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>name</code>: আবশ্যক, স্ট্রিং, সর্বোচ্চ ২৫৫ ক্যারেক্টার।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>email</code>: আবশ্যক, ইমেইল ফরম্যাট, লোয়ারকেস, এবং <code>users</code> টেবিলে ইউনিক হতে হবে।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>phone</code>: আবশ্যক, সর্বোচ্চ ৩০ ক্যারেক্টার।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>password</code>: আবশ্যক, কনফার্মেশন সহ, ডিফল্ট পাসওয়ার্ড সিকিউরিটি রুলস।</div>
+<div class="num-item"><span class="num-badge">2</span> <code>Line 36-41</code>: <code>User::create([...])</code> দিয়ে ব্যবহারকারীর বেসিক তথ্য ইনসার্ট করা হয়।</div>
+<div class="num-item"><span class="num-badge">3</span> <code>Line 42-43</code>: ব্যবহারকারীর রোল নির্দিষ্ট করে দেওয়া হয়:</div>
+<p>```php</p>
+<p>$user->role = 'patient';</p>
+<p>$user->save();</p>
+<p>```</p>
+<div class="num-item"><span class="num-badge">4</span> <code>Line 45</code>: <code>Registered</code> ইভেন্ট ফায়ার করা হয়।</div>
+<div class="num-item"><span class="num-badge">5</span> <code>Line 46-47</code>: রোগীকে সরাসরি সিস্টেমে লগইন করিয়ে দেওয়া হয় (<code>Auth::login($user)</code>) এবং সেশন ফিক্সেশন অ্যাটাক রোধে <code>regenerate()</code> কল করা হয়।</div>
+<div class="num-item"><span class="num-badge">6</span> <code>Line 49</code>: রোগীকে সরাসরি <code>citizen.dashboard</code> এ রিডাইরেক্ট করা হয়।</div>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// app/Http/Controllers/Auth/RegisteredUserController.php (Lines 27-51)
+public function store(Request $request): RedirectResponse
+{
+    $validated = $request-&gt;validate([
+        &#x27;name&#x27; =&gt; [&#x27;required&#x27;, &#x27;string&#x27;, &#x27;max:255&#x27;],
+        &#x27;email&#x27; =&gt; [&#x27;required&#x27;, &#x27;string&#x27;, &#x27;lowercase&#x27;, &#x27;email&#x27;, &#x27;max:255&#x27;, &#x27;unique:&#x27;.User::class],
+        &#x27;phone&#x27; =&gt; [&#x27;required&#x27;, &#x27;string&#x27;, &#x27;max:30&#x27;],
+        &#x27;password&#x27; =&gt; [&#x27;required&#x27;, &#x27;confirmed&#x27;, Password::defaults()],
+    ]);
+
+    $user = User::create([
+        &#x27;name&#x27; =&gt; $validated[&#x27;name&#x27;],
+        &#x27;email&#x27; =&gt; $validated[&#x27;email&#x27;],
+        &#x27;password&#x27; =&gt; $validated[&#x27;password&#x27;],
+        &#x27;phone&#x27; =&gt; $validated[&#x27;phone&#x27;],
+    ]);
+    $user-&gt;role = &#x27;patient&#x27;;
+    $user-&gt;save();
+
+    event(new Registered($user));
+    Auth::login($user);
+    $request-&gt;session()-&gt;regenerate();
+
+    return redirect()-&gt;route(&#x27;citizen.dashboard&#x27;);
+}</code></pre></div>
+<hr class="divider">
+<h3 class="topic-h3">৪.২ Driver Application Registration (ড্রাইভার আবেদন ও ফাইল আপলোড)</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>ফাইল লোকেশন:</strong> <code>app/Http/Controllers/DriverApplicationController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>লাইন নম্বর:</strong> <strong>Lines 37 – 100</strong> (<code>store()</code> মেথড)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>রাউট লোকেশন:</strong> <code>POST /driver/apply</code> (<code>routes/web.php</code> Lines 52-55)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>কীভাবে কাজ করে (Line-by-Line Breakdown):</strong></div>
+<div class="num-item"><span class="num-badge">1</span> <strong>কঠোর ক্রস-টেবিল ভ্যালিডেশন (Lines 39-78):</strong></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>email</code> (Lines 41-51): চেক করা হয় ইমেইলটি মূল <code>users</code> টেবিলে ব্যবহৃত হয়েছে কিনা এবং কোনো পেন্ডিং <code>driver_applications</code> এ জমা আছে কিনা।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>vehicle_number</code> (Lines 55-63): চেক করা হয় গাড়ির নম্বরটি মূল <code>ambulances</code> টেবিলে ইতিমধ্যে নিবন্ধিত কিনা এবং কোনো পেন্ডিং আবেদনে আছে কিনা।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>vehicle_type</code> (Line 64): <code>AmbulanceType::values()</code> এ থাকা ১০টি অনুমোদিত ক্যাটাগরির সাথে মিলতে হবে।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>district_id</code> ও <code>upazila_id</code> (Lines 65-72): বাংলাদেশের সরকারি ভৌগোলিক তালিকা (<code>BangladeshGeography</code>) অনুযায়ী বৈধ জেলা ও উপজেলার সাথে মিলতে হবে।</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> ৫টি বাধ্যতামূলক ডকুমেন্ট (Lines 73-77): <code>profile_photo</code>, <code>driving_license</code>, <code>nid</code>, <code>ambulance_photo</code>, <code>ambulance_license</code> — প্রতিটি ইমেজ ফরম্যাট (jpg, png, webp) এবং সর্বোচ্চ ৪ মেগাবাইট।</div>
+<div class="num-item"><span class="num-badge">2</span> <strong>সুরক্ষিত ফাইল স্টোরেজ (Lines 80-83):</strong></div>
+<p>ফাইলগুলো পাবলিক ডিরেক্টরিতে রাখা হয় না। লারাভেলের <code>private</code> ডিস্কে সংরক্ষণ করা হয়:</p>
+<p>```php</p>
+<p>$paths[$column] = $request->file($field)->store('driver-applications', 'private');</p>
+<p>```</p>
+<div class="num-item"><span class="num-badge">3</span> <strong>আবেদন রেকর্ড সৃষ্টি (Lines 85-94):</strong></div>
+<p><code>DriverApplication::create([...])</code> কল করে পাসওয়ার্ড হ্যাশ সহ সমস্ত তথ্য জমা রাখা হয়। স্ট্যাটাস স্বয়ংক্রিয়ভাবে <code>'pending'</code> থাকে। কোনো <code>User</code> বা <code>Ambulance</code> রেকর্ড এই মুহূর্তে তৈরি হয় না।</p>
+<div class="num-item"><span class="num-badge">4</span> <strong>ইউজার ফিডব্যাক (Lines 96-99):</strong></div>
+<p>ড্রাইভারকে সরাসরি সিস্টেমে ঢুকতে দেওয়া হয় না; তাকে লগইন পেজে পাঠিয়ে দিয়ে মেসেজ দেওয়া হয়: <em>"Your driver application has been submitted. You can log in after an administrator approves it."</em></p>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// app/Http/Controllers/DriverApplicationController.php (Lines 80-99)
+$paths = [];
+foreach (self::DOCUMENTS as $field =&gt; $column) {
+    $paths[$column] = $request-&gt;file($field)-&gt;store(&#x27;driver-applications&#x27;, &#x27;private&#x27;);
+}
+
+DriverApplication::create([
+    ...collect($validated)-&gt;except([
+        &#x27;profile_photo&#x27;,
+        &#x27;driving_license&#x27;,
+        &#x27;nid&#x27;,
+        &#x27;ambulance_photo&#x27;,
+        &#x27;ambulance_license&#x27;,
+    ])-&gt;all(),
+    ...$paths,
+]);
+
+return redirect()-&gt;route(&#x27;login&#x27;)-&gt;with(
+    &#x27;status&#x27;,
+    &#x27;Your driver application has been submitted. You can log in after an administrator approves it.&#x27;
+);</code></pre></div>
+<hr class="divider">
+<h1 class="chapter-h1">VIVA CHEAT SHEET: ইভ্যালুয়েশনে স্যারদের প্রশ্ন করার কৌশল ও আপনার উত্তর</h1>
+<h3 class="topic-h3">প্রশ্ন ১: "কোডে কোথায় রোল ভ্যালিডেশন করা হয়েছে এবং অনুমোদনহীন এক্সেস কীভাবে আটকেছেন?"</h3>
+<div class="callout-box"><strong>উত্তরে যা দেখাবেন:</strong> <code>app/Http/Middleware/RoleMiddleware.php</code> এর <strong>Line 11-23</strong> খুলবেন।</div>
+<div class="callout-box">ব্যাখ্যা করবেন: মেথড সিগনেচারে ভ্যারিয়াডিক প্যারামিটার <code>string ...$roles</code> নেওয়া হয়েছে। <code>in_array($user->role, $roles, true)</code> দিয়ে চেক হয়। রোল না মিললে লারাভেলের <code>abort(403, 'Unauthorized access.')</code> কল হয়।</div>
+<h3 class="topic-h3">প্রশ্ন ২: "ড্রাইভার আবেদন সাবমিট করলেই কি ইউজার তৈরি হয়ে যায়?"</h3>
+<div class="callout-box"><strong>উত্তরে যা দেখাবেন:</strong> <code>DriverApplicationController.php</code> এর <strong>Line 85-94</strong> দেখাবেন।</div>
+<div class="callout-box">বলবেন: <em>"না স্যার, আবেদন সাবমিট করলে শুধু <code>driver_applications</code> টেবিলে <code>status = 'pending'</code> হয়ে জমা থাকে। কোনো <code>users</code> বা <code>ambulances</code> তৈরি হয় না। যখন অ্যাডমিন অনুমোদন করে (<code>DriverApplicationController.php</code> এর <strong>Lines 136-156</strong>), তখন একই <code>DB::transaction</code> এর ভেতর <code>User</code> ও <code>Ambulance</code> রো তৈরি হয় এবং ভূমিকা হিসেবে <code>'driver'</code> সেট হয়।"</em></div>
+<h3 class="topic-h3">প্রশ্ন ৩: "মার্কেটপ্লেসে অ্যাম্বুলেন্স সর্টিং করার লজিকটা কোডে দেখান।"</h3>
+<div class="callout-box"><strong>উত্তরে যা দেখাবেন:</strong> <code>app/Http/Controllers/MarketplaceController.php</code> এর <strong>Lines 393-415</strong> (<code>compareAmbulanceLocations()</code>) বের করবেন।</div>
+<div class="callout-box">বলবেন: *"স্যার, এখানে ৪-স্তরের প্রায়োরিটি আছে:</div>
+<div class="callout-box">১. <code>has_fresh_live_location</code> (গত ৬০ সেকেন্ডে সক্রিয় ছিল কিনা),</div>
+<div class="callout-box">২. <code>distance_km</code> (Haversine সূত্র দিয়ে হিসাবকৃত কিমি দূরত্ব),</div>
+<div class="callout-box">৩. <code>locationPriority()</code> (একই উপজেলা হলে 0, একই জেলা হলে 1, অন্য জেলা হলে 2),</div>
+<div class="callout-box">৪. গাড়ির নম্বরের বর্ণানুক্রমিক ক্রম।"*</div>
+<h3 class="topic-h3">প্রশ্ন ৪: "ডিসপ্যাচে দুজন ডিসপ্যাচার একসাথে একই অ্যাম্বুলেন্স এসাইন করতে গেলে কী ঘটবে?"</h3>
+<div class="callout-box"><strong>উত্তরে যা দেখাবেন:</strong> <code>app/Http/Controllers/DispatchController.php</code> এর <strong>Lines 82-126</strong> দেখাবেন।</div>
+<div class="callout-box">বলবেন: <em>"স্যার, আমরা <code>lockForUpdate()</code> এবং <code>DB::transaction()</code> ব্যবহার করেছি। প্রথম ডিসপ্যাচার রিকোয়েস্ট পাঠানোর সাথে সাথে ডাটাবেজ লেভেলে অ্যাম্বুলেন্স রো এক্সক্লুসিভ লক হয়ে যায়। দ্বিতীয় ডিসপ্যাচার রিকোয়েস্ট প্রসেস হওয়ার সময় <code>Line 116-120</code> এ এসে দেখবে অ্যাম্বুলেন্স আর <code>'available'</code> নেই অথবা অলরেডি অ্যাসাইনড। তখন সিস্টেম <code>ValidationException</code> থ্রো করবে এবং ডাটাবেজ কনসিস্টেন্ট থাকবে।"</em></div>
+<hr class="divider">
+<p><em>ডকুমেন্ট সমাপ্ত — Unified Ambulance System Evaluation & Code Logic Guide</em></p>
+
+</body>
+</html>

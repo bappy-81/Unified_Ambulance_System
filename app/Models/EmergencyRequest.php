@@ -23,6 +23,11 @@ class EmergencyRequest extends Model
         'destination_hospital_id',
         'status',
         'notes',
+        'dispatch_mode',
+        'auto_dispatch_status',
+        'current_candidate_driver_id',
+        'dispatched_candidates',
+        'candidate_expires_at',
     ];
 
     protected function casts(): array
@@ -31,12 +36,19 @@ class EmergencyRequest extends Model
             'patient_count' => 'integer',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'dispatched_candidates' => 'array',
+            'candidate_expires_at' => 'datetime',
         ];
     }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function currentCandidateDriver(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'current_candidate_driver_id');
     }
 
     public function destinationHospital(): BelongsTo

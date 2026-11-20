@@ -22,3 +22,5 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+__pycache__/
+extracted_ma_cn_ai/

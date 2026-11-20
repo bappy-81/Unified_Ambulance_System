@@ -45,6 +45,13 @@ class RegisteredUserController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        $ambulanceId = $request->input('request_ambulance')
+            ?: $request->session()->pull('pending_request_ambulance_id');
+
+        if ($ambulanceId) {
+            return redirect()->route('marketplace.direct-request', ['ambulance' => $ambulanceId]);
+        }
+
         return redirect()->route('citizen.dashboard');
     }
 }
