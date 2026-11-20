@@ -19,11 +19,15 @@ class DriverProfileChangeRequest extends Model
         'vehicle_number',
         'vehicle_type',
         'previous_ambulance_status',
+        'is_first_time',
     ];
 
     protected function casts(): array
     {
-        return ['reviewed_at' => 'datetime'];
+        return [
+            'reviewed_at' => 'datetime',
+            'is_first_time' => 'boolean',
+        ];
     }
 
     public function user(): BelongsTo

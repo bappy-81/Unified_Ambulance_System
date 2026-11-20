@@ -23,6 +23,7 @@ class Ambulance extends Model
         'longitude',
         'location_updated_at',
         'is_active',
+        'ambulance_photo_path',
     ];
 
     protected function casts(): array

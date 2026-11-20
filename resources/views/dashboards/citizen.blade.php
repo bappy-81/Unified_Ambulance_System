@@ -8,7 +8,14 @@ Patient dashboard | UEAS
 <main class="management-page">
         <p class="tagline">YOUR EMERGENCY REQUESTS</p>
         <h1>Patient dashboard</h1>
-        <div class="management-actions">
+        <div class="management-actions" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <button type="button" class="emergency-sos-pulse-btn js-open-emergency-sos-modal" aria-label="1-Tap Emergency SOS">
+                <span class="sos-icon-pulse">🚨</span>
+                <span class="sos-text">
+                    <strong>1-TAP EMERGENCY SOS</strong>
+                    <small>Auto-Dispatch Nearest Driver</small>
+                </span>
+            </button>
             <a class="btn" href="{{ route('emergency-requests.create') }}">Request an ambulance</a>
             <a class="secondary-button" href="{{ route('marketplace.index') }}">Find an ambulance</a>
             <a class="secondary-button" href="{{ route('live-map.index') }}">Live tracking map</a>
@@ -56,4 +63,5 @@ Patient dashboard | UEAS
             {{ $emergencyRequests->links() }}
         </section>
     </main>
+    @include('components.emergency-sos-modal')
 @endsection

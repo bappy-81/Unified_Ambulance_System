@@ -11,33 +11,29 @@
         <div class="app-navigation" id="app-navigation">
             @auth
                 @php($navigationRole = auth()->user()->role)
-                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <a class="{{ request()->routeIs('dashboard', 'admin.dashboard') ? 'is-active' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
                 @if ($navigationRole === 'admin')
-                    <span class="app-nav-section">Operations</span>
-                    <a href="{{ route('dispatch.emergency-requests.index') }}">Dispatch queue @if ($adminActionCounts['requests'])<span class="nav-count" aria-label="{{ $adminActionCounts['requests'] }} pending">{{ $adminActionCounts['requests'] }}</span>@endif</a>
-                    <span class="app-nav-section">Verification</span>
-                    <a href="{{ route('admin.driver-applications.index') }}">Driver applications @if ($adminActionCounts['applications'])<span class="nav-count" aria-label="{{ $adminActionCounts['applications'] }} pending">{{ $adminActionCounts['applications'] }}</span>@endif</a>
-                    <a href="{{ route('admin.driver-profile-updates.index') }}">Profile updates @if ($adminActionCounts['profile_updates'])<span class="nav-count" aria-label="{{ $adminActionCounts['profile_updates'] }} pending">{{ $adminActionCounts['profile_updates'] }}</span>@endif</a>
-                    <span class="app-nav-section">Fleet</span>
-                    <a href="{{ route('admin.ambulances.index') }}">Ambulances</a>
-                    <a href="{{ route('admin.hospitals.index') }}">Hospitals</a>
-                    <span class="app-nav-section">Analytics</span>
-                    <a href="{{ route('admin.reports') }}">Reports</a>
+                    <a class="{{ request()->routeIs('dispatch.emergency-requests.*') ? 'is-active' : '' }}" href="{{ route('dispatch.emergency-requests.index') }}">Dispatch queue @if ($adminActionCounts['requests'])<span class="nav-count" aria-label="{{ $adminActionCounts['requests'] }} pending">{{ $adminActionCounts['requests'] }}</span>@endif</a>
+                    <a class="{{ request()->routeIs('admin.driver-applications.*') ? 'is-active' : '' }}" href="{{ route('admin.driver-applications.index') }}">Driver applications @if ($adminActionCounts['applications'])<span class="nav-count" aria-label="{{ $adminActionCounts['applications'] }} pending">{{ $adminActionCounts['applications'] }}</span>@endif</a>
+                    <a class="{{ request()->routeIs('admin.driver-profile-updates.*') ? 'is-active' : '' }}" href="{{ route('admin.driver-profile-updates.index') }}">Profile updates @if ($adminActionCounts['profile_updates'])<span class="nav-count" aria-label="{{ $adminActionCounts['profile_updates'] }} pending">{{ $adminActionCounts['profile_updates'] }}</span>@endif</a>
+                    <a class="{{ request()->routeIs('admin.ambulances.*') ? 'is-active' : '' }}" href="{{ route('admin.ambulances.index') }}">Ambulances</a>
+                    <a class="{{ request()->routeIs('admin.hospitals.*') ? 'is-active' : '' }}" href="{{ route('admin.hospitals.index') }}">Hospitals</a>
+                    <a class="{{ request()->routeIs('admin.reports*') ? 'is-active' : '' }}" href="{{ route('admin.reports') }}">Reports</a>
                 @elseif ($navigationRole === 'dispatcher')
-                    <a href="{{ route('dispatch.emergency-requests.index') }}">Dispatch queue</a>
+                    <a class="{{ request()->routeIs('dispatch.emergency-requests.*') ? 'is-active' : '' }}" href="{{ route('dispatch.emergency-requests.index') }}">Dispatch queue</a>
                 @elseif (in_array($navigationRole, ['patient', 'citizen'], true))
-                    <a href="{{ route('emergency-requests.index') }}">My requests</a>
-                    <a href="{{ route('marketplace.index') }}">Find an ambulance</a>
-                    <a href="{{ route('live-map.index') }}">Live map</a>
-                    <a href="{{ route('bookings.index') }}">My bookings</a>
+                    <a class="{{ request()->routeIs('live-map') ? 'is-active' : '' }}" href="{{ route('live-map') }}">Live Map</a>
+                    <a class="{{ request()->routeIs('emergency-requests.*') ? 'is-active' : '' }}" href="{{ route('emergency-requests.index') }}">My requests</a>
+                    <a class="{{ request()->routeIs('marketplace.*') ? 'is-active' : '' }}" href="{{ route('marketplace.index') }}">Find an ambulance</a>
+                    <a class="{{ request()->routeIs('bookings.*') ? 'is-active' : '' }}" href="{{ route('bookings.index') }}">My bookings</a>
                 @elseif ($navigationRole === 'driver')
-                    <a href="{{ route('driver.bookings.index') }}">Booking requests</a>
+                    <a class="{{ request()->routeIs('driver.bookings.*') ? 'is-active' : '' }}" href="{{ route('driver.bookings.index') }}">Booking requests</a>
                 @endif
                 @if (in_array($navigationRole, ['patient', 'citizen', 'driver'], true))
-                    <a href="{{ route('profile.show') }}">My profile</a>
+                    <a class="{{ request()->routeIs('profile.*') ? 'is-active' : '' }}" href="{{ route('profile.show') }}">My profile</a>
                 @endif
                 @php($unreadNotificationCount = auth()->user()->unreadNotifications()->count())
-                <a id="notification-nav-link" href="{{ route('notifications.index') }}" data-latest-id="{{ auth()->user()->notifications()->latest()->value('id') ?? '' }}" data-unread-count="{{ $unreadNotificationCount }}">
+                <a id="notification-nav-link" class="{{ request()->routeIs('notifications.*') ? 'is-active' : '' }}" href="{{ route('notifications.index') }}" data-latest-id="{{ auth()->user()->notifications()->latest()->value('id') ?? '' }}" data-unread-count="{{ $unreadNotificationCount }}">
                     Notifications
                     <span id="notification-unread-count">{{ $unreadNotificationCount ? '('.$unreadNotificationCount.')' : '' }}</span>
                 </a>
@@ -48,7 +44,7 @@
                 </form>
             @else
                 <a href="{{ url('/') }}">Home</a>
-                <a href="{{ route('live-map.index') }}">Live map</a>
+                <a class="{{ request()->routeIs('live-map') ? 'is-active' : '' }}" href="{{ route('live-map') }}" style="color: #dc2626; font-weight: 600;">Live Map</a>
                 <a href="{{ url('/#services') }}">Services</a>
                 <a href="{{ url('/#how-it-works') }}">How it works</a>
                 <a href="{{ route('login') }}">Log in</a>

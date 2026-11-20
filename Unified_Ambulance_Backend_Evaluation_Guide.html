@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unified Ambulance System — Backend Evaluation & Viva Master Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+
+  @page {
+    size: A4;
+    margin: 16mm 14mm 16mm 14mm;
+    @bottom-right {
+      content: "Page " counter(page);
+      font-size: 8pt;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #8892b0;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.65;
+    color: #1e293b;
+    background-color: #ffffff;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Cover Banner */
+  .hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%);
+    color: #ffffff;
+    padding: 28px 24px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  }
+
+  .hero-badges {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .badge-tag {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(4px);
+    color: #f8fafc;
+    font-size: 8pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .hero-title {
+    font-size: 22pt;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .hero-subtitle {
+    font-size: 12pt;
+    font-weight: 500;
+    color: #93c5fd;
+    margin-bottom: 14px;
+  }
+
+  .hero-meta {
+    font-size: 8.5pt;
+    color: #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 12px;
+  }
+
+  /* Typography */
+  h1.chapter-h1 {
+    font-size: 15pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-bottom: 2.5px solid #0284c7;
+    padding-bottom: 6px;
+    margin: 28px 0 16px 0;
+    page-break-before: auto;
+    page-break-after: avoid;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  h2.section-h2 {
+    font-size: 12.5pt;
+    font-weight: 700;
+    color: #1e3a8a;
+    background: #f0fdf4;
+    border-left: 4px solid #16a34a;
+    padding: 6px 12px;
+    margin: 20px 0 10px 0;
+    border-radius: 0 6px 6px 0;
+    page-break-after: avoid;
+  }
+
+  h3.topic-h3 {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #0369a1;
+    margin: 14px 0 6px 0;
+    page-break-after: avoid;
+  }
+
+  h4.subtopic-h4 {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #475569;
+    margin: 10px 0 4px 0;
+  }
+
+  p {
+    margin-bottom: 8px;
+    color: #334155;
+  }
+
+  strong {
+    color: #0f172a;
+    font-weight: 700;
+  }
+
+  code {
+    font-family: 'Fira Code', Consolas, Monaco, monospace;
+    font-size: 8.5pt;
+    background: #f1f5f9;
+    color: #0369a1;
+    padding: 2px 5px;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 20px 0;
+  }
+
+  /* Lists */
+  .bullet-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 10pt;
+    color: #334155;
+  }
+
+  .bullet-dot {
+    color: #0284c7;
+    font-size: 8pt;
+    margin-top: 2px;
+  }
+
+  .num-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 10pt;
+    color: #334155;
+  }
+
+  .num-badge {
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 700;
+    font-size: 8pt;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Code Container */
+  .code-container {
+    position: relative;
+    background: #0f172a;
+    border-radius: 8px;
+    margin: 10px 0 14px 0;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    page-break-inside: avoid;
+  }
+
+  .code-badge {
+    position: absolute;
+    top: 6px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #94a3b8;
+    font-size: 7pt;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  pre {
+    margin: 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+  }
+
+  pre code {
+    font-family: 'Fira Code', Consolas, Monaco, monospace;
+    font-size: 8pt;
+    line-height: 1.45;
+    color: #e2e8f0;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  /* Tables */
+  .table-container {
+    margin: 12px 0 16px 0;
+    overflow-x: auto;
+    page-break-inside: avoid;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+
+  th {
+    background: #1e3a8a;
+    color: #ffffff;
+    font-weight: 700;
+    text-align: left;
+    padding: 8px 10px;
+    border: 1px solid #1e3a8a;
+  }
+
+  td {
+    padding: 7px 10px;
+    border: 1px solid #e2e8f0;
+    color: #334155;
+  }
+
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Viva Q&A Card */
+  .qa-card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    margin: 14px 0;
+    overflow: hidden;
+    page-break-inside: avoid;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  }
+
+  .qa-header {
+    background: #1e293b;
+    color: #ffffff;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .qa-badge {
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 8pt;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .qa-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .qa-body {
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    font-size: 9pt;
+    color: #1e293b;
+  }
+
+  .qa-ans-badge {
+    font-size: 7.5pt;
+    font-weight: 700;
+    color: #0369a1;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .qa-body p {
+    margin-bottom: 6px;
+    font-size: 9.5pt;
+  }
+
+  /* Print Specific */
+  @media print {
+    body {
+      font-size: 9.5pt;
+    }
+    .qa-card {
+      box-shadow: none;
+    }
+    .hero-banner {
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero-banner">
+  <div class="hero-badges">
+    <span class="badge-tag">Evaluation Master Document</span>
+    <span class="badge-tag">Laravel 11</span>
+    <span class="badge-tag">Backend Architecture & Viva</span>
+  </div>
+  <div class="hero-title">Unified Ambulance System</div>
+  <div class="hero-subtitle">Code Logic Location Map & 30 Probable Evaluation Q&A with Code References</div>
+  <div class="hero-meta">
+    <span>Author / Team: Backend Developer</span>
+    <span>Stack: Laravel 11 + PHP 8.2 + SQLite / MySQL</span>
+    <span>Evaluation Date: October 2026</span>
+  </div>
+</div>
+
+<h1 class="chapter-h1">Unified Ambulance System — Backend Logic Full Overview & Viva Q&A</h1>
+<p><strong>Project:</strong> Unified Ambulance System (Laravel 11, PHP)</p>
+<p><strong>Prepared for:</strong> AKLC AMDR Evaluation / Viva</p>
+<p><strong>Date:</strong> October 2026</p>
+<hr class="divider">
+<h1 class="chapter-h1">PART 1: SYSTEM ARCHITECTURE OVERVIEW</h1>
+<h2 class="section-h2">1.1 Technology Stack</h2>
+<div class="table-container"><table><tr><th>Layer</th><th>Technology</th></tr><tr><td>Framework</td><td>Laravel 11 (PHP)</td></tr><tr><td>Database</td><td>SQLite (dev) / MySQL (prod)</td></tr><tr><td>Auth</td><td>Laravel built-in session auth</td></tr><tr><td>Notifications</td><td>Laravel Database Notifications</td></tr><tr><td>Geocoding</td><td>OpenStreetMap Nominatim API</td></tr><tr><td>Geography Data</td><td>Static JSON file (bangladesh-geography.json)</td></tr><tr><td>Storage</td><td>Laravel private disk (driver documents)</td></tr></table></div>
+<hr class="divider">
+<h2 class="section-h2">1.2 User Roles — কোথায় কীভাবে কাজ করে</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Database:</strong> <code>database/migrations/2026_10_19_000000_add_role_to_users_table.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Model:</strong> <code>app/Models/User.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Middleware:</strong> <code>app/Http/Middleware/RoleMiddleware.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <strong>Routes:</strong> <code>routes/web.php</code></div>
+<h3 class="topic-h3">৬টি Role সিস্টেমে আছে:</h3>
+<div class="table-container"><table><tr><th>Role</th><th>কাজ</th></tr><tr><td><code>admin</code></td><td>সব কিছু দেখে ও নিয়ন্ত্রণ করে</td></tr><tr><td><code>dispatcher</code></td><td>Emergency request দেখে, ambulance assign করে</td></tr><tr><td><code>operator</code></td><td>Assigned trip operate করে, status update করে</td></tr><tr><td><code>driver</code></td><td>Marketplace booking accept/reject করে, location share করে</td></tr><tr><td><code>patient</code> / <code>citizen</code></td><td>Emergency request করে, marketplace থেকে ambulance বুক করে</td></tr><tr><td><code>hospital_staff</code></td><td>Hospital dashboard দেখে</td></tr></table></div>
+<h3 class="topic-h3">Role Logic কীভাবে কাজ করে — কোড থেকে:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// app/Http/Middleware/RoleMiddleware.php
+public function handle(Request $request, Closure $next, string ...$roles): Response
+{
+    $user = $request-&gt;user();
+    if (! $user) {
+        return redirect()-&gt;route(&#x27;login&#x27;);  // লগইন না থাকলে redirect
+    }
+    if (! in_array($user-&gt;role, $roles, true)) {
+        abort(403, &#x27;Unauthorized access.&#x27;);  // role না মিললে 403
+    }
+    return $next($request);
+}</code></pre></div>
+<h3 class="topic-h3">Routes-এ Role Middleware কীভাবে ব্যবহার হয়:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// routes/web.php
+Route::middleware(&#x27;role:patient,citizen&#x27;)-&gt;group(...);    // শুধু citizen
+Route::middleware(&#x27;role:admin,dispatcher&#x27;)-&gt;group(...);   // dispatcher panel
+Route::middleware(&#x27;role:driver&#x27;)-&gt;group(...);             // driver portal
+Route::middleware(&#x27;role:admin&#x27;)-&gt;group(...);              // admin panel</code></pre></div>
+<hr class="divider">
+<h1 class="chapter-h1">PART 2: DATABASE SCHEMA — সব টেবিল ও সম্পর্ক</h1>
+<h2 class="section-h2">2.1 সম্পূর্ণ ERD (Entity Relationship)</h2>
+<div class="code-container"><pre><code class="language-">users (id, name, email, password, role, phone, address, profile_photo_path)
+  │
+  ├──[HasOne]──► ambulances (driver_user_id)
+  │               (id, vehicle_number, type, status, hospital_id,
+  │                latitude, longitude, location_updated_at,
+  │                primary_district_id, primary_upazila_id, is_active)
+  │                    │
+  │                    ├──[HasMany]──► ambulance_assignments
+  │                    └──[HasMany]──► ambulance_bookings
+  │
+  ├──[HasMany]──► emergency_requests
+  │               (id, user_id, caller_name, phone, emergency_type,
+  │                patient_count, pickup_address, lat, lng,
+  │                destination_hospital_id, status, notes)
+  │                    │
+  │                    ├──[HasMany]──► ambulance_assignments
+  │                    │               (id, emergency_request_id, ambulance_id,
+  │                    │                operator_id, assigned_by, assigned_at,
+  │                    │                released_at, latitude, longitude)
+  │                    │
+  │                    └──[HasMany]──► emergency_request_status_histories
+  │                                   (id, emergency_request_id,
+  │                                    ambulance_assignment_id, user_id,
+  │                                    from_status, to_status)
+  │
+  ├──[HasMany]──► ambulance_bookings (patient_user_id)
+  │               (id, patient_user_id, ambulance_id, contact_phone,
+  │                pickup_address, pickup_district, pickup_upazila,
+  │                pickup_lat, pickup_lng, dropoff_address, dropoff_district,
+  │                dropoff_upazila, dropoff_lat, dropoff_lng,
+  │                emergency_type, notes, status, responded_at)
+  │
+  ├──[HasOne]──► driver_applications
+  │               (id, user_id, name, email, password, phone, address,
+  │                profile_photo_path, driving_license_photo_path,
+  │                nid_photo_path, ambulance_photo_path,
+  │                ambulance_license_photo_path, vehicle_number,
+  │                vehicle_type, district_id, upazila_id, status, admin_notes)
+  │
+  └──[HasMany]──► driver_profile_change_requests
+                  (id, user_id, profile_photo_path, driving_license_photo_path,
+                   nid_photo_path, ambulance_photo_path,
+                   ambulance_license_photo_path, vehicle_number,
+                   vehicle_type, status, admin_notes)
+
+hospitals (id, name, address, phone, latitude, longitude, is_active)</code></pre></div>
+<h2 class="section-h2">2.2 Ambulance Status Values</h2>
+<div class="code-container"><pre><code class="language-">available → booked → (assigned/bookings end) → available
+unavailable (driver set করলে)</code></pre></div>
+<hr class="divider">
+<h1 class="chapter-h1">PART 3: CORE BUSINESS LOGIC — প্রতিটি Feature কোড থেকে</h1>
+<hr class="divider">
+<h2 class="section-h2">3.1 Authentication (Login/Registration)</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Http/Controllers/Auth/AuthenticatedSessionController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Http/Controllers/Auth/RegisteredUserController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Http/Controllers/DriverApplicationController.php</code></div>
+<h3 class="topic-h3">Logic Flow:</h3>
+<p><strong>Citizen Registration:</strong></p>
+<div class="num-item"><span class="num-badge">1</span> User <code>/register/patient</code> এ যায়</div>
+<div class="num-item"><span class="num-badge">2</span> <code>RegisteredUserController@store</code> → validate করে</div>
+<div class="num-item"><span class="num-badge">3</span> User create হয়, <code>role = 'patient'</code> set হয়</div>
+<div class="num-item"><span class="num-badge">4</span> Login হয়ে redirect হয় citizen dashboard এ</div>
+<p><strong>Admin Login আলাদা:</strong></p>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">Route::get(&#x27;/admin/login&#x27;, [AuthenticatedSessionController::class, &#x27;createAdmin&#x27;]);
+Route::post(&#x27;/admin/login&#x27;, [AuthenticatedSessionController::class, &#x27;storeAdmin&#x27;])
+    -&gt;middleware(&#x27;throttle:admin-login&#x27;);</code></pre></div>
+<p><strong>Homepage Role-Based Redirect:</strong></p>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">Route::get(&#x27;/&#x27;, function () {
+    if (auth()-&gt;check()) {
+        $dashboardRoutes = [
+            &#x27;admin&#x27;          =&gt; &#x27;admin.dashboard&#x27;,
+            &#x27;dispatcher&#x27;     =&gt; &#x27;dispatch.dashboard&#x27;,
+            &#x27;operator&#x27;       =&gt; &#x27;operator.dashboard&#x27;,
+            &#x27;driver&#x27;         =&gt; &#x27;driver.dashboard&#x27;,
+            &#x27;hospital_staff&#x27; =&gt; &#x27;hospital.dashboard&#x27;,
+            &#x27;patient&#x27;        =&gt; &#x27;citizen.dashboard&#x27;,
+            &#x27;citizen&#x27;        =&gt; &#x27;citizen.dashboard&#x27;,
+        ];
+        return redirect()-&gt;route($dashboardRoutes[auth()-&gt;user()-&gt;role] ?? &#x27;dashboard&#x27;);
+    }
+    return view(&#x27;home&#x27;);
+});</code></pre></div>
+<hr class="divider">
+<h2 class="section-h2">3.2 Driver Application & Approval</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Http/Controllers/DriverApplicationController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>database/migrations/2026_10_19_041000_create_driver_applications_table.php</code></div>
+<h3 class="topic-h3">Logic Flow (কোড থেকে):</h3>
+<p><strong>Step 1 — Apply করা:</strong></p>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// DriverApplicationController@store
+$validated = $request-&gt;validate([
+    &#x27;email&#x27; =&gt; [
+        Rule::unique(&#x27;users&#x27;, &#x27;email&#x27;),                    // user table এ নেই
+        Rule::unique(&#x27;driver_applications&#x27;, &#x27;email&#x27;)       // pending application নেই
+            -&gt;where(fn($q) =&gt; $q-&gt;where(&#x27;status&#x27;, &#x27;pending&#x27;)),
+    ],
+    &#x27;vehicle_number&#x27; =&gt; [
+        Rule::unique(&#x27;ambulances&#x27;, &#x27;vehicle_number&#x27;),      // ambulance table এ নেই
+        Rule::unique(&#x27;driver_applications&#x27;, &#x27;vehicle_number&#x27;)
+            -&gt;where(fn($q) =&gt; $q-&gt;where(&#x27;status&#x27;, &#x27;pending&#x27;)),
+    ],
+    &#x27;profile_photo&#x27; =&gt; [&#x27;required&#x27;, &#x27;image&#x27;, &#x27;max:4096&#x27;],
+    // + driving_license, nid, ambulance_photo, ambulance_license
+]);
+
+// Documents store হয় private disk এ
+$paths[$column] = $request-&gt;file($field)-&gt;store(&#x27;driver-applications&#x27;, &#x27;private&#x27;);
+
+DriverApplication::create([...$validated, ...$paths]);</code></pre></div>
+<p><strong>Step 2 — Admin Approve করা (DB Transaction):</strong></p>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// DriverApplicationController@approve
+DB::transaction(function () use ($driverApplication): void {
+    $application = DriverApplication::query()-&gt;lockForUpdate()-&gt;findOrFail(...);
+    abort_unless($application-&gt;status === &#x27;pending&#x27;, 409); // double-approve রোধ
+
+    // User তৈরি হয়
+    $user = User::create([...]);
+    $user-&gt;role = &#x27;driver&#x27;;
+    $user-&gt;save();
+
+    // Ambulance তৈরি হয়
+    Ambulance::create([
+        &#x27;driver_user_id&#x27; =&gt; $user-&gt;id,
+        &#x27;vehicle_number&#x27; =&gt; $application-&gt;vehicle_number,
+        &#x27;type&#x27;           =&gt; $application-&gt;vehicle_type,
+        &#x27;primary_district_id&#x27; =&gt; $application-&gt;district_id,
+        &#x27;primary_upazila_id&#x27;  =&gt; $application-&gt;upazila_id,
+        &#x27;status&#x27;         =&gt; &#x27;unavailable&#x27;,  // শুরুতে unavailable
+        &#x27;is_active&#x27;      =&gt; true,
+    ]);
+
+    $application-&gt;update([&#x27;status&#x27; =&gt; &#x27;approved&#x27;, &#x27;user_id&#x27; =&gt; $user-&gt;id]);
+});</code></pre></div>
+<hr class="divider">
+<h2 class="section-h2">3.3 Emergency Request System</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Http/Controllers/EmergencyRequestController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Models/EmergencyRequest.php</code></div>
+<h3 class="topic-h3">Emergency Request Status Lifecycle:</h3>
+<div class="code-container"><pre><code class="language-">pending → assigned → accepted → en_route → arrived → transporting → completed
+        ↓          ↓
+     cancelled   pending (reassignment)</code></pre></div>
+<h3 class="topic-h3">Store Logic (কোড থেকে):</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// EmergencyRequestController@store
+// Phone validation custom rule:
+function (string $attribute, mixed $value, Closure $fail): void {
+    if (
+        ! preg_match(&#x27;/^\+?[0-9][0-9\s().-]{6,28}$/&#x27;, $value)
+        || preg_match_all(&#x27;/[0-9]/&#x27;, $value) &lt; 7   // কমপক্ষে ৭টি digit
+    ) {
+        $fail(&#x27;Enter a valid phone number.&#x27;);
+    }
+},
+
+$emergencyRequest = $request-&gt;user()-&gt;emergencyRequests()-&gt;create([
+    ...$validated,
+    &#x27;status&#x27; =&gt; &#x27;pending&#x27;,
+]);
+
+// Notification পাঠানো হয় patient কে
+$notifier-&gt;send($user, $emergencyRequest, &#x27;Your emergency request has been submitted...&#x27;);</code></pre></div>
+<h3 class="topic-h3">Authorization Logic:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// index() এ role check
+abort_unless(in_array($request-&gt;user()-&gt;role, [&#x27;patient&#x27;, &#x27;citizen&#x27;, &#x27;admin&#x27;, &#x27;dispatcher&#x27;], true), 403);
+
+// patient নিজের request ই দেখতে পারবে
+$requests = in_array($request-&gt;user()-&gt;role, [&#x27;patient&#x27;, &#x27;citizen&#x27;], true)
+    ? $request-&gt;user()-&gt;emergencyRequests()
+    : EmergencyRequest::query();  // admin/dispatcher সব দেখবে</code></pre></div>
+<hr class="divider">
+<h2 class="section-h2">3.4 Dispatch System — Ambulance Assignment</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Http/Controllers/DispatchController.php</code></div>
+<h3 class="topic-h3">Status Transition Table (TRANSITIONS constant):</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">private const TRANSITIONS = [
+    &#x27;pending&#x27;     =&gt; [&#x27;assigned&#x27;, &#x27;cancelled&#x27;],
+    &#x27;assigned&#x27;    =&gt; [&#x27;accepted&#x27;, &#x27;pending&#x27;, &#x27;cancelled&#x27;],
+    &#x27;accepted&#x27;    =&gt; [&#x27;en_route&#x27;],
+    &#x27;en_route&#x27;    =&gt; [&#x27;arrived&#x27;],
+    &#x27;arrived&#x27;     =&gt; [&#x27;transporting&#x27;],
+    &#x27;transporting&#x27;=&gt; [&#x27;completed&#x27;],
+];</code></pre></div>
+<h3 class="topic-h3">Assign Logic — DB Transaction + Pessimistic Lock:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// DispatchController@assign
+DB::transaction(function () use ($request, $emergencyRequest, $validated): void {
+    // 1. Request lock করো — race condition রোধ
+    $lockedRequest = EmergencyRequest::query()-&gt;lockForUpdate()-&gt;findOrFail($id);
+
+    // 2. Status check
+    if (! in_array($lockedRequest-&gt;status, [&#x27;pending&#x27;, &#x27;assigned&#x27;], true)) {
+        throw ValidationException::withMessages([&#x27;status&#x27; =&gt; &#x27;Cannot assign.&#x27;]);
+    }
+
+    // 3. Ambulance lock করো
+    $ambulance = Ambulance::query()-&gt;lockForUpdate()-&gt;findOrFail($ambulance_id);
+
+    // 4. Ambulance available কিনা check
+    if (! $ambulance-&gt;is_active || $ambulance-&gt;status !== &#x27;available&#x27;) {
+        throw ValidationException::withMessages([&#x27;ambulance_id&#x27; =&gt; &#x27;Not available.&#x27;]);
+    }
+
+    // 5. Active assignment আছে কিনা check
+    if ($ambulance-&gt;assignments()-&gt;whereNull(&#x27;released_at&#x27;)-&gt;exists()) {
+        throw ValidationException::withMessages([&#x27;ambulance_id&#x27; =&gt; &#x27;Already assigned.&#x27;]);
+    }
+
+    // 6. Previous assignment release করো (reassign হলে)
+    if ($previousAssignment) {
+        $previousAssignment-&gt;update([&#x27;released_at&#x27; =&gt; now()]);
+        $previousAmbulance-&gt;update([&#x27;status&#x27; =&gt; &#x27;available&#x27;]);
+    }
+
+    // 7. নতুন assignment তৈরি করো
+    $assignment = $lockedRequest-&gt;assignments()-&gt;create([
+        &#x27;ambulance_id&#x27; =&gt; $ambulance-&gt;id,
+        &#x27;operator_id&#x27;  =&gt; $validated[&#x27;operator_id&#x27;],
+        &#x27;assigned_by&#x27;  =&gt; $request-&gt;user()-&gt;id,
+        &#x27;assigned_at&#x27;  =&gt; now(),
+    ]);
+
+    // 8. Ambulance status booked করো
+    $ambulance-&gt;update([&#x27;status&#x27; =&gt; &#x27;booked&#x27;]);
+
+    // 9. Status history record করো
+    $this-&gt;recordStatusChange($lockedRequest, &#x27;pending&#x27;, &#x27;assigned&#x27;, $user, $assignment);
+});</code></pre></div>
+<h3 class="topic-h3">Status Update (Operator করে):</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// DispatchController@updateStatus
+$allowed = self::TRANSITIONS[$lockedRequest-&gt;status] ?? [];
+if (! in_array($validated[&#x27;status&#x27;], $allowed, true)) {
+    throw ValidationException::withMessages([&#x27;status&#x27; =&gt; &#x27;Invalid transition.&#x27;]);
+}
+
+// Trip complete হলে ambulance release হয়
+if ($validated[&#x27;status&#x27;] === &#x27;completed&#x27;) {
+    $lockedAssignment-&gt;update([&#x27;released_at&#x27; =&gt; now()]);
+    $ambulance-&gt;update([&#x27;status&#x27; =&gt; &#x27;available&#x27;]);
+}</code></pre></div>
+<h3 class="topic-h3">Status History Recording:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">private function recordStatusChange(
+    EmergencyRequest $emergencyRequest,
+    string $fromStatus,
+    string $toStatus,
+    User $user,
+    ?AmbulanceAssignment $assignment = null,
+): void {
+    $emergencyRequest-&gt;update([&#x27;status&#x27; =&gt; $toStatus]);
+    EmergencyRequestStatusHistory::create([
+        &#x27;emergency_request_id&#x27;     =&gt; $emergencyRequest-&gt;id,
+        &#x27;ambulance_assignment_id&#x27;  =&gt; $assignment?-&gt;id,
+        &#x27;user_id&#x27;                  =&gt; $user-&gt;id,
+        &#x27;from_status&#x27;              =&gt; $fromStatus,
+        &#x27;to_status&#x27;                =&gt; $toStatus,
+    ]);
+}</code></pre></div>
+<hr class="divider">
+<h2 class="section-h2">3.5 Live Location Tracking</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Http/Controllers/DispatchController.php</code> (operator location)</div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Http/Controllers/DriverPortalController.php</code> (driver location)</div>
+<h3 class="topic-h3">Operator Trip Location Update:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// DispatchController@updateLocation — শুধু active trip এ কাজ করে
+if (
+    $lockedAssignment-&gt;released_at                    // trip ended
+    || ! in_array($lockedRequest-&gt;status, [&#x27;accepted&#x27;, &#x27;en_route&#x27;, &#x27;arrived&#x27;, &#x27;transporting&#x27;], true)
+) {
+    throw ValidationException::withMessages([&#x27;location&#x27; =&gt; &#x27;Location sharing only during active trip.&#x27;]);
+}
+
+$lockedAssignment-&gt;update([
+    &#x27;latitude&#x27;           =&gt; $validated[&#x27;latitude&#x27;],
+    &#x27;longitude&#x27;          =&gt; $validated[&#x27;longitude&#x27;],
+    &#x27;location_updated_at&#x27;=&gt; now(),
+]);</code></pre></div>
+<h3 class="topic-h3">Driver Marketplace Location Update:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// DriverPortalController@updateLiveLocation — শুধু available ambulance
+if (! $ambulance-&gt;is_active || $ambulance-&gt;status !== &#x27;available&#x27;) {
+    return null;  // 409 response
+}
+// Pending verification থাকলে block
+$this-&gt;ensureNoPendingVerificationUpdate($request-&gt;user()-&gt;id);
+
+$ambulance-&gt;update([
+    &#x27;latitude&#x27;            =&gt; $validated[&#x27;latitude&#x27;],
+    &#x27;longitude&#x27;           =&gt; $validated[&#x27;longitude&#x27;],
+    &#x27;location_updated_at&#x27; =&gt; now(),
+]);</code></pre></div>
+<h3 class="topic-h3">Live Location Staleness Check (60 seconds):</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// MarketplaceController
+$ambulance-&gt;has_fresh_live_location = $hasCoordinates
+    &amp;&amp; $ambulance-&gt;location_updated_at !== null
+    &amp;&amp; $ambulance-&gt;location_updated_at-&gt;gte(now()-&gt;subSeconds(60));</code></pre></div>
+<hr class="divider">
+<h2 class="section-h2">3.6 Marketplace & Ambulance Booking</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Http/Controllers/MarketplaceController.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Services/BangladeshGeography.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Services/LocationGeocoder.php</code></div>
+<h3 class="topic-h3">Search & Sorting Logic:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// MarketplaceController@index
+// 1. District/Upazila validate হয়
+// 2. Geocoding হয় Nominatim API দিয়ে
+// 3. Haversine formula দিয়ে distance calculate হয়
+
+private function distanceInKilometers(float $lat, float $lng, float $tLat, float $tLng): float
+{
+    $earthRadius = 6371;
+    $latDelta    = deg2rad($tLat - $lat);
+    $lngDelta    = deg2rad($tLng - $lng);
+    $a = sin($latDelta / 2) ** 2
+        + cos(deg2rad($lat)) * cos(deg2rad($tLat)) * sin($lngDelta / 2) ** 2;
+    $a = min(1, max(0, $a));
+    return $earthRadius * 2 * atan2(sqrt($a), sqrt(1 - $a));
+}</code></pre></div>
+<h3 class="topic-h3">Ambulance Sort Priority:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// compareAmbulanceLocations()
+// Priority 1: fresh live location আছে কিনা
+// Priority 2: live location থাকলে → distance অনুযায়ী
+// Priority 3: district/upazila match (primary_service_area)
+// Priority 4: vehicle_number alphabetical
+
+private function locationPriority(Ambulance $a, string $districtId, string $upazilaId): int
+{
+    if ($a-&gt;primary_district_id === $districtId) {
+        return $a-&gt;primary_upazila_id === $upazilaId ? 0 : 1;  // 0=same upazila, 1=same district
+    }
+    return 2;  // different district
+}</code></pre></div>
+<h3 class="topic-h3">Booking Logic (DB Transaction):</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// MarketplaceController@storeBooking
+DB::transaction(function () use (...): AmbulanceBooking {
+    $lockedAmbulance = Ambulance::query()-&gt;lockForUpdate()-&gt;findOrFail($ambulance-&gt;id);
+
+    // নিজের ambulance book করা যাবে না
+    if ($lockedAmbulance-&gt;driver_user_id === $request-&gt;user()-&gt;id) {
+        throw ValidationException::withMessages([&#x27;ambulance&#x27; =&gt; &#x27;Cannot book own ambulance.&#x27;]);
+    }
+    // Already booked check
+    if ($lockedAmbulance-&gt;bookings()-&gt;where(&#x27;status&#x27;, &#x27;accepted&#x27;)-&gt;exists()) {
+        throw ValidationException::withMessages([&#x27;ambulance&#x27; =&gt; &#x27;Already has active booking.&#x27;]);
+    }
+
+    return $request-&gt;user()-&gt;ambulanceBookings()-&gt;create([...]);
+});
+
+// Driver কে notification পাঠানো হয়
+$notifier-&gt;send($booking-&gt;ambulance-&gt;driver, $booking, &#x27;A patient has requested your ambulance.&#x27;);</code></pre></div>
+<h3 class="topic-h3">Driver Respond (Accept/Reject):</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// DriverPortalController@respond
+if ($validated[&#x27;decision&#x27;] === &#x27;accepted&#x27;) {
+    if ($ambulance-&gt;status !== &#x27;available&#x27; || ! $ambulance-&gt;is_active) {
+        throw ValidationException::withMessages([...]);
+    }
+    $ambulance-&gt;update([
+        &#x27;status&#x27;              =&gt; &#x27;booked&#x27;,
+        &#x27;location_updated_at&#x27; =&gt; null,  // location sharing বন্ধ হয়
+    ]);
+}
+$lockedBooking-&gt;update([&#x27;status&#x27; =&gt; $validated[&#x27;decision&#x27;], &#x27;responded_at&#x27; =&gt; now()]);
+
+// Patient কে notification পাঠানো হয়
+$notifier-&gt;send($booking-&gt;patient, $booking, &#x27;Driver accepted/rejected...&#x27;);</code></pre></div>
+<hr class="divider">
+<h2 class="section-h2">3.7 LocationGeocoder Service — Nominatim Integration</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Services/LocationGeocoder.php</code></div>
+<h3 class="topic-h3">Logic:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">public function geocode(string $location): ?array
+{
+    // 1. SHA256 hash দিয়ে cache key তৈরি
+    $cacheKey = &#x27;location-geocode:&#x27; . hash(&#x27;sha256&#x27;, mb_strtolower($location));
+
+    // 2. 30 দিন cache করা হয়
+    $coordinates = Cache::remember($cacheKey, now()-&gt;addDays(30), function () use ($location): array {
+
+        // 3. Rate limiting — Nominatim allows 1 req/sec
+        Cache::lock(&#x27;nominatim-request-throttle&#x27;, 20)-&gt;block(30, function () use ($location) {
+            $lastRequestAt = (float) Cache::get(&#x27;nominatim:last-request-at&#x27;, 0);
+            $waitMicroseconds = (int) ceil((1 - (microtime(true) - $lastRequestAt)) * 1_000_000);
+            if ($waitMicroseconds &gt; 0) {
+                usleep($waitMicroseconds);  // wait করে তারপর request করে
+            }
+            Cache::put(&#x27;nominatim:last-request-at&#x27;, microtime(true), now()-&gt;addMinute());
+
+            return Http::acceptJson()
+                -&gt;withUserAgent($this-&gt;userAgent())
+                -&gt;timeout(8)
+                -&gt;get(config(&#x27;services.nominatim.url&#x27;), [
+                    &#x27;q&#x27;            =&gt; $location,
+                    &#x27;format&#x27;       =&gt; &#x27;jsonv2&#x27;,
+                    &#x27;limit&#x27;        =&gt; 1,
+                    &#x27;countrycodes&#x27; =&gt; &#x27;bd&#x27;,  // শুধু Bangladesh
+                ])-&gt;throw();
+        });
+    });
+
+    return isset($coordinates[&#x27;not_found&#x27;]) ? null : $coordinates;
+}</code></pre></div>
+<hr class="divider">
+<h2 class="section-h2">3.8 BangladeshGeography Service</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Services/BangladeshGeography.php</code></div>
+<h3 class="topic-h3">Logic:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// Singleton-like lazy loading — একবার load হয়
+private ?array $data = null;
+
+private function data(): array
+{
+    if ($this-&gt;data === null) {
+        $this-&gt;data = json_decode(
+            File::get(public_path(&#x27;data/bangladesh-geography.json&#x27;)),
+            true,
+            512,
+            JSON_THROW_ON_ERROR
+        );
+    }
+    return $this-&gt;data;
+}
+
+// Upazila গুলো district অনুযায়ী group করে দেয় dropdown এর জন্য
+public function upazilasGroupedByDistrict(): array
+{
+    return collect($this-&gt;data()[&#x27;upazilas&#x27;])
+        -&gt;groupBy(&#x27;district_id&#x27;)
+        -&gt;map(fn(Collection $upazilas) =&gt; $upazilas-&gt;sortBy(&#x27;name&#x27;)-&gt;values()-&gt;all())
+        -&gt;all();
+}</code></pre></div>
+<hr class="divider">
+<h2 class="section-h2">3.9 Notification System</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Services/EmergencyStatusNotifier.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Services/AmbulanceBookingNotifier.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Notifications/EmergencyStatusNotification.php</code></div>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Notifications/AmbulanceBookingNotification.php</code></div>
+<h3 class="topic-h3">Logic:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// EmergencyStatusNotification — database channel এ store হয়
+public function via(object $notifiable): array
+{
+    return [&#x27;database&#x27;];  // notifications table এ যায়
+}
+
+public function toDatabase(object $notifiable): array
+{
+    return [
+        &#x27;emergency_request_id&#x27; =&gt; $this-&gt;emergencyRequest-&gt;id,
+        &#x27;status&#x27;               =&gt; $this-&gt;emergencyRequest-&gt;status,
+        &#x27;message&#x27;              =&gt; $this-&gt;message,
+        &#x27;url&#x27;                  =&gt; route(&#x27;emergency-requests.show&#x27;, $this-&gt;emergencyRequest),
+    ];
+}</code></pre></div>
+<h3 class="topic-h3">Error Handling:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// Notification fail হলেও main flow break হবে না
+public function send(...): void
+{
+    try {
+        Notification::send($recipient, new EmergencyStatusNotification(...));
+    } catch (Throwable $exception) {
+        Log::error(&#x27;Emergency status notification could not be stored.&#x27;, [...]);
+    }
+}</code></pre></div>
+<hr class="divider">
+<h2 class="section-h2">3.10 Driver Availability & Verification Lock</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Http/Controllers/DriverPortalController.php</code></div>
+<h3 class="topic-h3">Availability Update Logic:</h3>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">// updateAvailability
+DB::transaction(function () use ($request, $validated): void {
+    $ambulance = Ambulance::query()-&gt;lockForUpdate()
+        -&gt;where(&#x27;driver_user_id&#x27;, $request-&gt;user()-&gt;id)-&gt;firstOrFail();
+
+    // Emergency dispatch এ থাকলে block
+    if ($ambulance-&gt;assignments()-&gt;whereNull(&#x27;released_at&#x27;)-&gt;exists()) {
+        throw ValidationException::withMessages([
+            &#x27;status&#x27; =&gt; &#x27;Reserved for active emergency dispatch.&#x27;
+        ]);
+    }
+
+    // Pending verification থাকলে block
+    $this-&gt;ensureNoPendingVerificationUpdate($request-&gt;user()-&gt;id);
+
+    // Available হলে location শেয়ার, unavailable হলে null
+    $ambulance-&gt;update([
+        &#x27;status&#x27;              =&gt; $validated[&#x27;status&#x27;],
+        &#x27;latitude&#x27;            =&gt; $validated[&#x27;status&#x27;] === &#x27;available&#x27; ? $validated[&#x27;latitude&#x27;] : null,
+        &#x27;longitude&#x27;           =&gt; $validated[&#x27;status&#x27;] === &#x27;available&#x27; ? $validated[&#x27;longitude&#x27;] : null,
+        &#x27;location_updated_at&#x27; =&gt; $validated[&#x27;status&#x27;] === &#x27;available&#x27; ? now() : null,
+    ]);
+});</code></pre></div>
+<hr class="divider">
+<h2 class="section-h2">3.11 AmbulanceType Enum</h2>
+<h3 class="topic-h3">কোড লোকেশন:</h3>
+<div class="bullet-item"><span class="bullet-dot">&#9679;</span> <code>app/Enums/AmbulanceType.php</code></div>
+<div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">enum AmbulanceType: string
+{
+    case BasicLifeSupport  = &#x27;Basic Life Support (BLS)&#x27;;
+    case AdvancedLifeSupport = &#x27;Advanced Life Support (ALS)&#x27;;
+    case Icu               = &#x27;ICU Ambulance&#x27;;
+    case Ac                = &#x27;AC Ambulance&#x27;;
+    case Freezer           = &#x27;Freezer Ambulance&#x27;;
+    case Air               = &#x27;Air Ambulance&#x27;;
+    case Neonatal          = &#x27;Neonatal Ambulance&#x27;;
+    case Cardiac           = &#x27;Cardiac Ambulance&#x27;;
+    case Hearse            = &#x27;Hearse / Dead Body Ambulance&#x27;;
+    case Boat              = &#x27;Boat Ambulance&#x27;;
+
+    public static function values(): array
+    {
+        return array_column(self::cases(), &#x27;value&#x27;);  // validation এ Rule::in() তে ব্যবহার হয়
+    }
+}</code></pre></div>
+<hr class="divider">
+<h1 class="chapter-h1">PART 4: REQUEST FLOW DIAGRAMS</h1>
+<h2 class="section-h2">4.1 Emergency Request Flow</h2>
+<div class="code-container"><pre><code class="language-">Citizen submits emergency request
+        ↓
+EmergencyRequestController@store
+        ↓ validate + create
+emergency_requests [status=pending]
+        ↓ notification sent
+Dispatcher sees it in dispatch panel
+        ↓
+DispatchController@assign (DB Transaction + Lock)
+        ↓ ambulance status → booked
+        ↓ assignment created
+        ↓ status_history recorded
+emergency_requests [status=assigned]
+        ↓ notification to patient
+Operator logs in, sees assignment
+        ↓
+DispatchController@updateStatus
+        ↓ pending→accepted→en_route→arrived→transporting→completed
+        ↓ each step: status_history logged
+        ↓ each step: patient notified
+Trip complete → ambulance [status=available] again</code></pre></div>
+<h2 class="section-h2">4.2 Marketplace Booking Flow</h2>
+<div class="code-container"><pre><code class="language-">Citizen opens marketplace
+        ↓
+POST /marketplace/search
+        ↓ BangladeshGeography validates district/upazila
+        ↓ LocationGeocoder geocodes via Nominatim (cached 30 days)
+        ↓ Haversine distance calculated
+        ↓ Ambulances sorted by: freshness &gt; distance &gt; service_area &gt; vehicle_number
+Citizen sees available ambulances
+        ↓
+POST /marketplace/ambulances/{id}/book (DB Transaction + Lock)
+        ↓ Validates ambulance still available
+        ↓ booking created [status=pending]
+        ↓ Driver notified
+Driver sees pending booking in portal
+        ↓
+POST /driver/bookings/{id}/respond (accepted/rejected)
+        ↓ If accepted: ambulance [status=booked]
+        ↓ Patient notified</code></pre></div>
+<h2 class="section-h2">4.3 Driver Application Flow</h2>
+<div class="code-container"><pre><code class="language-">Guest submits driver application
+        ↓
+DriverApplicationController@store
+        ↓ validate (unique email, vehicle_number)
+        ↓ 5 documents stored to private disk
+driver_applications [status=pending]
+        ↓
+Admin reviews → DriverApplicationController@approve
+        ↓ DB Transaction + lockForUpdate
+        ↓ User created (role=driver)
+        ↓ Ambulance created (status=unavailable)
+        ↓ application [status=approved, user_id=new user]
+Driver can now login</code></pre></div>
+<hr class="divider">
+<h1 class="chapter-h1">PART 5: PROBABLE VIVA QUESTIONS & ANSWERS</h1>
+<hr class="divider">
+<h2 class="section-h2">SECTION A: Basic Architecture</h2>
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q1</span>
+    <span class="qa-title">তোমার system এ কয়টি User role আছে এবং কোথায় define করা হয়েছে?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>৬টি role — <code>admin</code>, <code>dispatcher</code>, <code>operator</code>, <code>driver</code>, <code>patient</code>, <code>citizen</code>। <code>users</code> table এ <code>role</code> column আছে (default: <code>citizen</code>)। Migration: <code>2026_10_19_000000_add_role_to_users_table.php</code>। Middleware: <code>app/Http/Middleware/RoleMiddleware.php</code> এ <code>in_array($user->role, $roles)</code> দিয়ে check হয়।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q2</span>
+    <span class="qa-title">RoleMiddleware কীভাবে কাজ করে?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>Route define করার সময় <code>->middleware('role:admin,dispatcher')</code> দেওয়া হয়। Middleware এ <code>$roles</code> array আসে। <code>in_array($user->role, $roles, true)</code> দিয়ে check করে — না মিললে <code>abort(403)</code>, login না থাকলে <code>redirect('login')</code>।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q3</span>
+    <span class="qa-title">একজন user login করার পর কোথায় redirect হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>routes/web.php</code> এর <code>Route::get('/')</code> এবং <code>/dashboard</code> এ একটি array map আছে <code>role => route_name</code>। User এর role অনুযায়ী সেই route এ redirect হয়। Example: <code>driver</code> → <code>driver.dashboard</code>, <code>admin</code> → <code>admin.dashboard</code>।</p>
+  </div>
+</div>
+<hr class="divider">
+<h2 class="section-h2">SECTION B: Emergency Request</h2>
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q4</span>
+    <span class="qa-title">Emergency request submit করলে কী হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>EmergencyRequestController@store</code> এ validation হয়। Custom phone validator দিয়ে phone check হয় (regex + কমপক্ষে ৭ digit)। তারপর <code>status='pending'</code> দিয়ে DB তে save হয়। <code>EmergencyStatusNotifier</code> দিয়ে patient কে database notification পাঠানো হয়।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q5</span>
+    <span class="qa-title">Phone number validation কীভাবে implement করেছ?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>Laravel এর custom closure rule দিয়ে:</p><div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">function (string $attribute, mixed $value, Closure $fail): void {
+    if (
+        ! preg_match(&#x27;/^\+?[0-9][0-9\s().-]{6,28}$/&#x27;, $value)
+        || preg_match_all(&#x27;/[0-9]/&#x27;, $value) &lt; 7
+    ) {
+        $fail(&#x27;Enter a valid phone number.&#x27;);
+    }
+}</code></pre></div><p>Regex দিয়ে format check, <code>preg_match_all</code> দিয়ে digit count check।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q6</span>
+    <span class="qa-title">Patient কি অন্যের emergency request দেখতে পারবে?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>না। <code>show()</code> এ check আছে: <code>patient/citizen</code> হলে <code>$emergencyRequest->user_id === $request->user()->id</code> — না মিললে <code>abort(404)</code>। <code>admin/dispatcher</code> সব দেখতে পারবে।</p>
+  </div>
+</div>
+<hr class="divider">
+<h2 class="section-h2">SECTION C: Dispatch & Assignment</h2>
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q7</span>
+    <span class="qa-title">Ambulance assign করার সময় Race Condition কীভাবে handle করেছ?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>DB::transaction()</code> এর ভেতরে <code>lockForUpdate()</code> ব্যবহার করেছি। Emergency request lock হয়, তারপর ambulance lock হয়। একই ambulance একাধিক dispatcher একসাথে assign করতে চাইলেও একজনই সফল হবে — বাকিজন "not available" error পাবে।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q8</span>
+    <span class="qa-title">Emergency request এর status transition কীভাবে control করা হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>DispatchController</code> এ <code>TRANSITIONS</code> constant আছে:</p><div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">&#x27;pending&#x27; =&gt; [&#x27;assigned&#x27;, &#x27;cancelled&#x27;],
+&#x27;assigned&#x27; =&gt; [&#x27;accepted&#x27;, &#x27;pending&#x27;, &#x27;cancelled&#x27;],
+&#x27;accepted&#x27; =&gt; [&#x27;en_route&#x27;],
+// ...</code></pre></div><p><code>updateStatus()</code> এ <code>self::TRANSITIONS[$currentStatus]</code> থেকে allowed array পাওয়া যায়। Requested status সেই array তে না থাকলে <code>ValidationException</code> throw হয়।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q9</span>
+    <span class="qa-title">Status history কেন রাখা হয়েছে এবং কোথায়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>emergency_request_status_histories</code> table এ প্রতিটি status change record হয় — <code>from_status</code>, <code>to_status</code>, <code>user_id</code> (কে করেছে), <code>ambulance_assignment_id</code>, timestamp সহ। এটা audit trail হিসেবে কাজ করে — কখন কোন operator কী করেছে track করা যায়।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q10</span>
+    <span class="qa-title">Trip complete হলে ambulance এর কী হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>updateStatus()</code> এ যখন <code>status === 'completed'</code>: 1. <code>assignment->released_at = now()</code> (assignment release হয়) 2. <code>ambulance->status = 'available'</code> (আবার available হয়)</p><p><code>released_at</code> null মানে active assignment, non-null মানে ended।</p>
+  </div>
+</div>
+<hr class="divider">
+<h2 class="section-h2">SECTION D: Marketplace & Booking</h2>
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q11</span>
+    <span class="qa-title">Marketplace এ ambulance কোন order এ দেখানো হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>compareAmbulanceLocations()</code> method এ multi-level sorting: 1. <strong>Fresh live location</strong> আছে কিনা (60 seconds এর মধ্যে update হয়েছে কিনা) 2. Live location থাকলে — <strong>Haversine distance</strong> (কাছের আগে) 3. <strong>Service area priority</strong> — same upazila (0) > same district (1) > other (2) 4. <strong>Vehicle number</strong> alphabetical</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q12</span>
+    <span class="qa-title">Haversine formula কী এবং কোথায় ব্যবহার হয়েছে?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>Haversine formula দিয়ে দুটো GPS coordinate এর মধ্যে straight-line distance (km) calculate হয়। <code>MarketplaceController::distanceInKilometers()</code> এ implement করা হয়েছে। Earth radius 6371 km ধরে trigonometric calculation করা হয়। Patient এর pickup location থেকে ambulance এর location পর্যন্ত distance বের করে।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q13</span>
+    <span class="qa-title">Nominatim geocoding এ rate limiting কীভাবে করেছ?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>LocationGeocoder</code> এ: 1. <code>Cache::lock('nominatim-request-throttle', 20)->block(30, ...)</code> — distributed lock 2. <code>Cache::get('nominatim:last-request-at')</code> দিয়ে শেষ request এর time দেখে 3. 1 second এর কম হলে <code>usleep()</code> দিয়ে wait করে 4. Result 30 দিন cache করা হয় SHA256 hash key দিয়ে — same location বারবার geocode হয় না</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q14</span>
+    <span class="qa-title">Driver নিজের ambulance book করতে পারবে কিনা?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>না। <code>storeBooking()</code> এ check আছে:</p><div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">if ($lockedAmbulance-&gt;driver_user_id === $request-&gt;user()-&gt;id) {
+    throw ValidationException::withMessages([&#x27;ambulance&#x27; =&gt; &#x27;Cannot book own ambulance.&#x27;]);
+}</code></pre></div>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q15</span>
+    <span class="qa-title">Driver booking accept করার সময় কী কী check হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    
+  </div>
+</div>
+<hr class="divider">
+<h2 class="section-h2">SECTION E: Services & Design</h2>
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q16</span>
+    <span class="qa-title">BangladeshGeography service এ lazy loading কীভাবে implement করেছ?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>private ?array $data = null</code> রাখা আছে। <code>data()</code> method call হলে প্রথমবার JSON file read করে <code>$this->data</code> তে store করে। পরের call গুলোয় আর file read হয় না — same request এ cache হয়ে থাকে।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q17</span>
+    <span class="qa-title">Notification system এ কোন channel ব্যবহার করেছ?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>database</code> channel। <code>via()</code> method এ <code>return ['database']</code>। Notifications <code>notifications</code> table এ JSON হিসেবে store হয়। User এর <code>unread_notifications</code>, <code>notifications</code> relation এ পাওয়া যায়।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q18</span>
+    <span class="qa-title">Notification fail হলে কি main flow break হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>না। <code>EmergencyStatusNotifier::send()</code> এ <code>try-catch(Throwable)</code> দিয়ে wrap করা। Fail হলে শুধু <code>Log::error()</code> হয়, exception propagate হয় না। Emergency request submit successful থাকে।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q19</span>
+    <span class="qa-title">Driver application approve করার সময় DB transaction কেন?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>একটি approve action এ ৩টি DB operation হয়: 1. User create 2. Ambulance create 3. Application update (status=approved, user_id set)</p><p>যেকোনো একটি fail করলে সব rollback হওয়া দরকার। না হলে user তৈরি হবে কিন্তু ambulance না হওয়া বা application status update না হওয়ার inconsistency হবে। তাই <code>DB::transaction()</code> + <code>lockForUpdate()</code> ব্যবহার।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q20</span>
+    <span class="qa-title"><code>lockForUpdate()</code> এবং <code>lock()</code> এর পার্থক্য কী?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>lockForUpdate()</code> হলো SQL এর <code>SELECT ... FOR UPDATE</code> — row lock করে, অন্য transaction সেই row update করতে পারে না। <code>lock()</code> হলো <code>LOCK IN SHARE MODE</code> — read lock, অন্যরা read করতে পারে কিন্তু write পারে না। এই project এ সর্বত্র <code>lockForUpdate()</code> ব্যবহার হয়েছে কারণ আমরা update করব।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q21</span>
+    <span class="qa-title">AmbulanceType enum কোথায় validate করা হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>AmbulanceType::values()</code> static method <code>array_column(self::cases(), 'value')</code> দিয়ে সব valid type এর string array return করে। Validation এ <code>Rule::in(AmbulanceType::values())</code> দিয়ে check হয়। এতে hardcoded string ব্যবহার করতে হয় না।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q22</span>
+    <span class="qa-title">Driver pending verification update থাকলে কী কী block হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>ensureNoPendingVerificationUpdate()</code> method call হয় তিনটি জায়গায়: 1. <code>updateAvailability()</code> — availability change block 2. <code>updateLiveLocation()</code> — location update block 3. <code>respond()</code> (booking respond) — booking response block</p><p>মানে driver verify pending থাকলে কোনো operational action করতে পারবে না।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q23</span>
+    <span class="qa-title">Live location এর staleness কীভাবে detect করা হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>location_updated_at</code> timestamp check করা হয়। <code>$ambulance->location_updated_at->gte(now()->subSeconds(60))</code> — মানে ৬০ সেকেন্ডের মধ্যে update হয়েছে কিনা। না হলে <code>has_fresh_live_location = false</code> এবং marketplace এ সেই ambulance নিচে rank পায়।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q24</span>
+    <span class="qa-title">Document (photo) গুলো কোথায় এবং কীভাবে store হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>Laravel এর <code>private</code> disk এ store হয় (publicly accessible না)।</p><div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">$path = $request-&gt;file($field)-&gt;store(&#x27;driver-applications&#x27;, &#x27;private&#x27;);</code></pre></div><p>View করার জন্য controller এর <code>document()</code> method এ auth check করে তারপর:</p><div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">Storage::disk(&#x27;private&#x27;)-&gt;response($path, basename($path), [
+    &#x27;Content-Disposition&#x27; =&gt; &#x27;inline&#x27;,
+    &#x27;X-Content-Type-Options&#x27; =&gt; &#x27;nosniff&#x27;,
+]);</code></pre></div>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q25</span>
+    <span class="qa-title">MarketplaceController এ session কীভাবে ব্যবহার হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>Search result এর ambulance ID গুলো session এ রাখা হয়:</p><div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">$request-&gt;session()-&gt;put(&#x27;marketplace.live_location_ids&#x27;, $displayedAmbulances-&gt;pluck(&#x27;id&#x27;)-&gt;all());</code></pre></div><p><code>liveLocation()</code> endpoint এ শুধু সেই session এর ID গুলো access করতে পারে — যে ambulance search করেনি সে অন্য ambulance এর location দেখতে পারবে না। New search করলে session clear হয়।</p>
+  </div>
+</div>
+<hr class="divider">
+<h2 class="section-h2">SECTION F: Advanced Questions</h2>
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q26</span>
+    <span class="qa-title">Ambulance reassign করা হলে কী হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>assign()</code> এ আগের active assignment থাকলে: 1. <code>$previousAssignment->released_at = now()</code> (release হয়) 2. Previous ambulance <code>status = 'available'</code> হয় তারপর নতুন assignment তৈরি হয়। EmergencyRequest এর status <code>assigned</code> থাকলে status history নতুন করে record হয় না (ইতিমধ্যে assigned তে আছে)।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q27</span>
+    <span class="qa-title">Dispatch করার সময় ambulance কতটি condition check হয়?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>৪টি condition: 1. <code>$ambulance->is_active === true</code> 2. <code>$ambulance->status === 'available'</code> 3. <code>assignments()->whereNull('released_at')->exists() === false</code> (active assignment নেই) 4. <code>bookings()->where('status', 'accepted')->exists() === false</code> (active booking নেই)</p><p>সব মিলে তবেই assign হবে।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q28</span>
+    <span class="qa-title">তোমার project এ কোন security considerations আছে?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q29</span>
+    <span class="qa-title"><code>abort_unless()</code> এবং <code>abort_if()</code> কীভাবে ব্যবহার করেছ?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p><code>abort_unless(condition, code)</code> — condition false হলে abort। Example:</p><div class="code-container"><span class="code-badge">PHP</span><pre><code class="language-php">abort_unless($booking-&gt;patient_user_id === $request-&gt;user()-&gt;id, 404);</code></pre></div><p>Patient শুধু নিজের booking দেখতে পারবে। 404 দেওয়া হয় 403 এর বদলে — এতে resource এর existence expose হয় না।</p>
+  </div>
+</div>
+<hr class="divider">
+
+<div class="qa-card">
+  <div class="qa-header">
+    <span class="qa-badge">Q30</span>
+    <span class="qa-title">আগামীতে system improve করলে কী যোগ করবে?</span>
+  </div>
+  <div class="qa-body">
+    <div class="qa-ans-badge">EXPLANATION & CODE POINTER:</div>
+    <p>সম্ভাব্য improvements: 1. <strong>Queue/Job</strong> — notification async করা (currently synchronous) 2. <strong>WebSocket/Pusher</strong> — real-time location update (currently polling) 3. <strong>Payment integration</strong> — marketplace booking payment 4. <strong>Rating system</strong> — driver/booking rating 5. <strong>SMS notification</strong> — <code>database</code> channel এর পাশাপাশি Twilio/SMSBD 6. <strong>API endpoints</strong> — mobile app support 7. <strong>Hospital bed tracking</strong> — hospital_staff এর জন্য 8. <strong>Ambulance GPS device integration</strong> — automated location update</p>
+  </div>
+</div>
+<hr class="divider">
+<h1 class="chapter-h1">APPENDIX: FILE REFERENCE MAP</h1>
+<div class="table-container"><table><tr><th>Feature</th><th>Controller</th><th>Model</th><th>Service</th><th>Migration</th></tr><tr><td>Auth</td><td><code>Auth/AuthenticatedSessionController</code></td><td><code>User</code></td><td>—</td><td><code>000000_create_users</code></td></tr><tr><td>Role Guard</td><td>—</td><td>—</td><td><code>RoleMiddleware</code></td><td><code>000000_add_role</code></td></tr><tr><td>Emergency Request</td><td><code>EmergencyRequestController</code></td><td><code>EmergencyRequest</code></td><td><code>EmergencyStatusNotifier</code></td><td><code>030000_create_emergency_requests</code></td></tr><tr><td>Dispatch</td><td><code>DispatchController</code></td><td><code>AmbulanceAssignment</code>, <code>EmergencyRequestStatusHistory</code></td><td><code>EmergencyStatusNotifier</code></td><td><code>060000_create_ambulance_assignments</code></td></tr><tr><td>Marketplace</td><td><code>MarketplaceController</code></td><td><code>AmbulanceBooking</code></td><td><code>LocationGeocoder</code>, <code>BangladeshGeography</code></td><td><code>042000_create_ambulance_bookings</code></td></tr><tr><td>Driver Portal</td><td><code>DriverPortalController</code></td><td><code>Ambulance</code>, <code>AmbulanceBooking</code></td><td><code>AmbulanceBookingNotifier</code></td><td><code>070000_add_location_tracking</code></td></tr><tr><td>Driver Application</td><td><code>DriverApplicationController</code></td><td><code>DriverApplication</code></td><td><code>BangladeshGeography</code></td><td><code>041000_create_driver_applications</code></td></tr><tr><td>Hospital</td><td><code>HospitalController</code></td><td><code>Hospital</code></td><td>—</td><td><code>010000_create_hospitals</code></td></tr><tr><td>Notification</td><td><code>NotificationController</code></td><td>—</td><td><code>EmergencyStatusNotifier</code>, <code>AmbulanceBookingNotifier</code></td><td><code>080000_create_notifications</code></td></tr></table></div>
+<hr class="divider">
+<p><em>End of Document — Unified Ambulance System Backend Overview & Viva Guide</em></p>
+
+</body>
+</html>

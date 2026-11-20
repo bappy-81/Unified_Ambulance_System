@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unified Emergency Ambulance System (UEAS) — Uber & Pathao Transformation Master Plan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+
+  @page {
+    size: A4;
+    margin: 14mm 12mm 14mm 12mm;
+    @bottom-right {
+      content: "পৃষ্ঠা " counter(page);
+      font-size: 8pt;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #64748b;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+    font-size: 10pt;
+    line-height: 1.6;
+    color: #1e293b;
+    background-color: #ffffff;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+
+  /* Header Cover */
+  .hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 40%, #0369a1 100%);
+    color: #ffffff;
+    padding: 24px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+  }
+
+  .hero-badges {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-red { background: #ef4444; color: #ffffff; }
+  .badge-blue { background: #0284c7; color: #ffffff; }
+  .badge-green { background: #10b981; color: #ffffff; }
+  .badge-purple { background: #8b5cf6; color: #ffffff; }
+  .badge-glass { background: rgba(255,255,255,0.18); color: #f8fafc; }
+
+  .hero-title {
+    font-size: 19pt;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 8px;
+  }
+
+  .hero-subtitle {
+    font-size: 10.5pt;
+    color: #cbd5e1;
+    max-width: 95%;
+  }
+
+  /* Grid layout for meta info */
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+
+  .meta-item {
+    font-size: 8.5pt;
+  }
+  .meta-label {
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    font-size: 7.5pt;
+  }
+  .meta-val {
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2px;
+  }
+
+  /* Section Styles */
+  h2.section-header {
+    font-size: 13pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-bottom: 2px solid #0284c7;
+    padding-bottom: 4px;
+    margin: 18px 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Phase Card Container */
+  .phase-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    margin-bottom: 22px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+
+  .phase-header {
+    background: #f1f5f9;
+    padding: 12px 16px;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .phase-title {
+    font-size: 12pt;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .phase-body {
+    padding: 14px 16px;
+  }
+
+  .phase-desc {
+    font-size: 9.5pt;
+    color: #334155;
+    margin-bottom: 12px;
+  }
+
+  /* Key Value Details */
+  .details-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 9pt;
+  }
+
+  .details-table th, .details-table td {
+    padding: 6px 10px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .details-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    width: 25%;
+  }
+
+  /* Prompt Box */
+  .prompt-box {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 10px;
+    border-left: 4px solid #10b981;
+  }
+
+  .prompt-box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #334155;
+  }
+
+  .prompt-box-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #34d399;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .prompt-content {
+    font-family: 'Fira Code', monospace;
+    font-size: 8.2pt;
+    line-height: 1.45;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Lists */
+  ul.task-list {
+    margin-left: 18px;
+    margin-bottom: 10px;
+    font-size: 9pt;
+    color: #334155;
+  }
+
+  ul.task-list li {
+    margin-bottom: 3px;
+  }
+
+  /* Instruction callout */
+  .callout-box {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    padding: 10px 14px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 9pt;
+  }
+
+  .callout-box strong {
+    color: #14532d;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Cover Header -->
+  <div class="hero-banner">
+    <div class="hero-badges">
+      <span class="badge badge-red">Emergency System</span>
+      <span class="badge badge-blue">Uber & Pathao Benchmark</span>
+      <span class="badge badge-green">100% Free Stack (৳০ খরচ)</span>
+      <span class="badge badge-purple">Laravel 12 + Leaflet + OSRM</span>
+    </div>
+    <h1 class="hero-title">Unified Emergency Ambulance System (UEAS)<br>Master Implementation Roadmap</h1>
+    <p class="hero-subtitle">
+      Pathao এবং Uber-এর অ্যালগরিদম ও ফিচার বিশ্লেষণ করে প্রস্তুতকৃত সম্পূর্ণ স্বয়ংসম্পূর্ণ ৮-ফেজ মাস্টার প্ল্যান। প্রতিটি ফেজের জন্য ডেডিকেটেড <strong>কপি-পেস্ট প্রম্পট</strong> অন্তর্ভুক্ত রয়েছে, যা সরাসরি অ্যাসিস্ট্যান্টকে দিলে সম্পূর্ণ কোড ও ফিচার নিখুঁতভাবে বাস্তবায়ন হয়ে যাবে।
+    </p>
+  </div>
+
+  <div class="meta-grid">
+    <div class="meta-item">
+      <div class="meta-label">প্রজেক্ট নাম</div>
+      <div class="meta-val">UEAS (Unified Ambulance)</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">ফ্রেমওয়ার্ক ও ল্যাঙ্গুয়েজ</div>
+      <div class="meta-val">PHP 8.2+ / Laravel 12</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">মোট ফেজ সংখ্যা</div>
+      <div class="meta-val">৮ টি স্বয়ংসম্পূর্ণ ফেজ</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">এপিআই ও অবকাঠামো খরচ</div>
+      <div class="meta-val">৳ ০.০০ (১০০% ফ্রি ওপেন-সোর্স)</div>
+    </div>
+  </div>
+
+  <div class="callout-box">
+    <strong>💡 কীভাবে এই ডকুমেন্টটি ব্যবহার করবেন:</strong><br>
+    এই ডকুমেন্টের প্রতিটি ফেজ সম্পূর্ণ স্বাধীন ও মডিউলারভাবে ডিজাইন করা হয়েছে। নিচে প্রতিটি ফেজের মধ্যে একটি সবুজ বর্ডারের <strong>"COPY-PASTE PROMPT FOR ANTIGRAVITY"</strong> বক্স রয়েছে। যেকোনো ফেজের কোড শুরু করতে শুধু সেই বক্সের পুরো লেখাটি কপি করে চ্যাটে পাঠিয়ে দিন—অ্যাসিস্ট্যান্ট কোনো অতিরিক্ত প্রশ্ন ছাড়াই স্বয়ংক্রিয়ভাবে সব ফাইল, ডাটাবেজ মাইগ্রেশন ও ইউআই কোড লিখে দেবে।
+  </div>
+
+  <h2 class="section-header">📌 ৮-ফেজ মাস্টার প্ল্যানের সারসংক্ষেপ (Overview)</h2>
+  <table class="details-table" style="margin-bottom: 24px;">
+    <thead>
+      <tr>
+        <th style="width: 10%;">ফেজ নং</th>
+        <th style="width: 30%;">ফিচারের নাম</th>
+        <th style="width: 35%;">Uber / Pathao ইন্সপিরেশন</th>
+        <th style="width: 25%;">ব্যবহৃত ফ্রি প্রযুক্তি</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Phase 1</strong></td>
+        <td>1-Tap Emergency SOS & Smart Auto-Dispatch</td>
+        <td>Uber/Pathao-এর তাৎক্ষণিক রাইড সার্চ ও অটো-ড্রাইভার ম্যাচিং</td>
+        <td>Haversine Algorithm + Laravel DB Cascade</td>
+      </tr>
+      <tr>
+        <td><strong>Phase 2</strong></td>
+        <td>Driver Siren Alert, Timer & 1-Click Google Nav</td>
+        <td>Pathao Captain অ্যাপের লাউড সাইরেন ও ভয়েস নেভিগেশন</td>
+        <td>Web Audio API + Google Maps DeepLink</td>
+      </tr>
+      <tr>
+        <td><strong>Phase 3</strong></td>
+        <td>Real Road Polyline, Live ETA & Fare Engine</td>
+        <td>Uber-এর রাস্তার আসল বাঁক (Polyline), নিখুঁত সময় ও ভাড়া</td>
+        <td>OSRM (Open Source Routing) + Dynamic Calculator</td>
+      </tr>
+      <tr>
+        <td><strong>Phase 4</strong></td>
+        <td>Public Live Tracking Link ("Share with Family")</td>
+        <td>Uber Safety Toolkit-এর 'Share Trip Status' লিংক</td>
+        <td>Secure UUID Token + Leaflet Real-time Map</td>
+      </tr>
+      <tr>
+        <td><strong>Phase 5</strong></td>
+        <td>4-Digit Trip PIN & Emergency Medical Profile</td>
+        <td>Uber PIN Verification & Medical ID</td>
+        <td>Laravel OTP Engine + Medical Schema</td>
+      </tr>
+      <tr>
+        <td><strong>Phase 6</strong></td>
+        <td>Hospital ER Pre-Arrival Triage Dashboard</td>
+        <td>Uber Health ও হাসপাতালের ইমার্জেন্সি রেডি বোর্ড</td>
+        <td>Real-time Blade View + Live Audio Chime</td>
+      </tr>
+      <tr>
+        <td><strong>Phase 7</strong></td>
+        <td>Full Bangla Localization & Mobile Bottom-Sheet</td>
+        <td>Pathao-এর সহজ বাংলা ইউজার ইন্টারফেস ও বটম ড্রয়ার</td>
+        <td>Laravel Lang (bn/en) + Vanilla Touch Sheet</td>
+      </tr>
+      <tr>
+        <td><strong>Phase 8</strong></td>
+        <td>Free Sandbox bKash Payment & Digital Receipt</td>
+        <td>Pathao Pay / Uber Cashless Payment & Digital Invoice</td>
+        <td>bKash Merchant Sandbox + PDF Invoice</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== PHASE 1 ==================== -->
+  <div class="page-break"></div>
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-title">
+        <span class="badge badge-red">Phase 1</span>
+        1-Tap Emergency SOS & Smart Auto-Dispatch Cascade Engine
+      </div>
+      <span class="badge badge-green">Free Tech: Haversine + DB Cascade</span>
+    </div>
+    <div class="phase-body">
+      <p class="phase-desc">
+        <strong>সমস্যা ও উদ্দেশ্য:</strong> বর্তমানে রোগীকে জেলা/উপজেলা সিলেক্ট করে ড্রাইভারের লিস্ট খুঁজে ১ জন ১ জন করে বুকিং পাঠাতে হয়। জরুরি মুহূর্তে (হার্ট অ্যাটাক/দুর্ঘটনা) মানুষ এত সময় পায় না। এই ফেজে Uber-এর মতো "1-Tap Emergency SOS" মোড যোগ হবে—ইউজারের জিপিএস থেকে সরাসরি নিকটস্থ ৩-৫ জন সক্রিয় ড্রাইভারের কাছে ক্রমানুসারে (Cascade) কল যাবে।
+      </p>
+
+      <ul class="task-list">
+        <li><strong>মডেল ও ডাটাবেজ:</strong> <code>emergency_requests</code> টেবিলে <code>dispatch_mode</code> ('auto'|'manual'), <code>dispatched_driver_ids</code>, <code>cascade_index</code>, <code>auto_expires_at</code> কলাম যোগ করা।</li>
+        <li><strong>অ্যালগরিদম সার্ভিস:</strong> <code>AutoDispatchService.php</code> তৈরি—যা রোগীর ল্যাটিচিউড/লঙ্গিচিউড থেকে Haversine ফর্মুলায় নিকটস্থ অ্যাক্টিভ এম্বুলেন্স শর্টলিস্ট করবে।</li>
+        <li><strong>কন্ট্রোলার মেথড:</strong> <code>EmergencyRequestController@storeAutoDispatch</code> এবং ড্রাইভার রেসপন্স টাইমআউট চেক।</li>
+        <li><strong>ইউজার ইন্টারফেস:</strong> সিটিজেন ড্যাশবোর্ডে পালসিং লাল "EMERGENCY SOS" বাটন এবং খোঁজার সময়ে Uber-এর মতো লাইভ রেডার অ্যানিমেশন ("Searching for nearest ambulance...")।</li>
+      </ul>
+
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-title">📋 COPY-PASTE PROMPT FOR ANTIGRAVITY (PHASE 1)</div>
+        </div>
+        <div class="prompt-content">Please implement Phase 1: "1-Tap Emergency SOS & Smart Auto-Dispatch Cascade Engine" for Unified Ambulance System:
+
+1. Create a migration to add `dispatch_mode` (enum: 'manual', 'auto_sos', default 'manual'), `auto_dispatch_status` (enum: 'idle', 'searching', 'matched', 'timed_out'), `current_candidate_driver_id` (nullable foreign key to users), and `dispatched_candidates` (json, nullable) to `emergency_requests`.
+2. Create `App\Services\AutoDispatchService` with:
+   - `findNearestAvailableAmbulances(float $lat, float $lng, ?string $ambulanceType = null, int $limit = 5): Collection` using Haversine straight-line distance.
+   - `dispatchNextCandidate(EmergencyRequest $request): ?User` which assigns the closest pending driver and sets a 25-second acceptance window.
+   - `handleCandidateTimeout(EmergencyRequest $request): void` to automatically cascade to the next nearest candidate if the current driver ignores or declines.
+3. Add a dedicated route and controller action `POST /emergency-requests/auto-dispatch` in `EmergencyRequestController.php` that accepts `{ latitude, longitude, emergency_type, patient_count, contact_phone, pickup_address }`.
+4. In `resources/views/citizen/dashboard.blade.php` and `resources/views/home.blade.php`, add an intuitive, high-visibility "1-Tap Emergency SOS" button that uses navigator.geolocation to immediately trigger the auto-dispatch modal with an animated radar scanner.
+5. Provide polling/live status endpoint `GET /emergency-requests/{emergencyRequest}/auto-status` returning current match progress.
+6. Verify and ensure existing tests pass and write a test case verifying nearest driver selection.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE 2 ==================== -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-title">
+        <span class="badge badge-red">Phase 2</span>
+        Driver Siren Audio Alert, 20s Acceptance Countdown & 1-Click Google Nav
+      </div>
+      <span class="badge badge-green">Free Tech: Web Audio API + Google DeepLink</span>
+    </div>
+    <div class="phase-body">
+      <p class="phase-desc">
+        <strong>সমস্যা ও উদ্দেশ্য:</strong> ড্রাইভারের স্ক্রিনে রিকোয়েস্ট এলে ড্রাইভার টের পায় না যদি না সে তাকিয়ে থাকে। এই ফেজে Pathao Captain অ্যাপের মতো লাউড সাইরেন অডিও বাজবে, স্ক্রিনে ১৫-২০ সেকেন্ডের কাউন্টডাউন টাইমার ভেসে উঠবে, এবং এক্সেপ্ট করার পর ১-ক্লিকেই ড্রাইভারের ফোনে গুগল ম্যাপসের ভয়েস নেভিগেশন চালু হবে।
+      </p>
+
+      <ul class="task-list">
+        <li><strong>অডিও অ্যালার্ট:</strong> Web Audio API সিন্থেসাইজার / রয়্যালটি-ফ্রি এম্বুলেন্স সাইরেন অডিও লুপ যা নতুন রিকোয়েস্ট আসামাত্রই একটানা বাজবে।</li>
+        <li><strong>ফুলস্ক্রিন মডাল:</strong> ড্রাইভার ড্যাশবোর্ডে একটি ইমার্জেন্সি মডাল আসবে: রোগীর দূরত্ব, পিকআপ ঠিকানা, ইমার্জেন্সি টাইপ এবং ২০ সেকেন্ডের রিং টাইমার।</li>
+        <li><strong>১-ট্যাপ রেসপন্স:</strong> "Accept Emergency" (সবুজ) এবং "Decline" (লাল) বাটন। Decline করলে সাইরেন থেমে পরের ড্রাইভারের কাছে ট্রিপ চলে যাবে।</li>
+        <li><strong>Google Maps Deep Link:</strong> এক্সেপ্ট করার পর <code>https://www.google.com/maps/dir/?api=1&destination={lat},{lng}&travelmode=driving</code> বাটনে চাপ দিলেই কোনো API Key ছাড়াই ড্রাইভারের ফোনে টার্ন-বাই-টার্ন ভয়েস নেভিগেশন ওপেন হবে।</li>
+      </ul>
+
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-title">📋 COPY-PASTE PROMPT FOR ANTIGRAVITY (PHASE 2)</div>
+        </div>
+        <div class="prompt-content">Please implement Phase 2: "Driver Siren Audio Alert, 20s Acceptance Countdown & 1-Click Google Navigation" for Unified Ambulance System:
+
+1. Update `resources/views/driver/dashboard.blade.php` and its driver portal JavaScript:
+   - Implement an audio alert system using HTML5 Audio / Web Audio API that plays a distinct ambulance siren loop when a pending booking or auto-dispatch request arrives.
+   - Add a high-urgency Emergency Request Modal showing:
+     * Patient Pickup Address & Distance from driver
+     * Emergency Type (e.g. Cardiac, Trauma, Oxygen required)
+     * A visual 20-second circular/linear countdown progress bar
+     * "Accept Booking" (large green button) and "Decline" (red button).
+2. If the 20-second timer expires without action or if the driver clicks Decline:
+   - Call `POST /driver/bookings/{booking}/respond` with `response: 'rejected'`, stop the siren audio, and trigger auto-cascade to next driver.
+3. In `resources/views/driver/bookings/show.blade.php` and `driver.dashboard`, once a trip is accepted:
+   - Add a prominent "Start Google Maps Turn-by-Turn Voice Navigation" button styled with the Google Maps icon linking to:
+     `https://www.google.com/maps/dir/?api=1&destination={pickup_latitude},{pickup_longitude}&travelmode=driving` target="_blank".
+   - If the trip is in 'transporting' phase with a destination hospital, update the link to the hospital's coordinates.
+4. Test with mock driver accounts to ensure audio autoplay permissions and modal timers work smoothly on desktop and mobile.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE 3 ==================== -->
+  <div class="page-break"></div>
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-title">
+        <span class="badge badge-red">Phase 3</span>
+        Real Road Route Polyline, Dynamic Live ETA & Fare Calculation Engine
+      </div>
+      <span class="badge badge-green">Free Tech: OSRM (Open Source Routing) + Dynamic Calculator</span>
+    </div>
+    <div class="phase-body">
+      <p class="phase-desc">
+        <strong>সমস্যা ও উদ্দেশ্য:</strong> বর্তমানে ম্যাপে কেবল মার্কার দেখা যায়, রাস্তার আসল রুট বা গাড়িটি ঠিক কত মিনিটে পৌঁছাবে (ETA) তা দেখা যায় না। কোনো ভাড়ার হিসেবও নেই। এই ফেজে বিনামূল্যে <strong>OSRM API</strong> ইন্টিগ্রেশনের মাধ্যমে রাস্তার নিখুঁত বাঁকসহ নীল রঙের রুট (Polyline), রিয়েল-টাইম পৌঁছানোর সময় এবং এম্বুলেন্সের ধরনভিত্তিক ভাড়া নির্ধারণ সিস্টেম যোগ হবে।
+      </p>
+
+      <ul class="task-list">
+        <li><strong>OSRM সার্ভিস:</strong> <code>App\Services\OsrmRoutingService.php</code> তৈরি—যা দুটি বিন্দুর মাঝে ড্রাইভ করার আসল দূরত্ব (কিমি), সময় (মিনিট) এবং GeoJSON কো-অর্ডিনেট রিটার্ন করে।</li>
+        <li><strong>ভাড়া ক্যালকুলেটর:</strong> <code>FareCalculatorService.php</code> তৈরি—বেস ফেয়ার + (দূরত্ব × প্রতি কিমি রেট)। বেসিক, এসি, নন-এসি, আইসিইউ এবং ফ্রিজার এম্বুলেন্সের জন্য কনফিগারযোগ্য রেট।</li>
+        <li><strong>ম্যাপ ফ্রন্টএন্ড:</strong> Leaflet ম্যাপে সোজা দাগের বদলে OSRM-এর আসল রাস্তার পলিলাইন ড্র করা এবং ড্রাইভারের দূরত্ব অনুযায়ী "Arriving in 9 mins (3.4 km)" লাইভ ব্যাজ প্রদর্শন।</li>
+      </ul>
+
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-title">📋 COPY-PASTE PROMPT FOR ANTIGRAVITY (PHASE 3)</div>
+        </div>
+        <div class="prompt-content">Please implement Phase 3: "Real Road Route Polyline, Dynamic Live ETA & Fare Calculation Engine" for Unified Ambulance System:
+
+1. Create `App\Services\OsrmRoutingService`:
+   - Method `getRoute(float $fromLat, float $fromLng, float $toLat, float $toLng): ?array`
+   - Calls the free public OSRM driving API (`https://router.project-osrm.org/route/v1/driving/{fromLng},{fromLat};{toLng},{toLat}?overview=full&geometries=geojson`).
+   - Returns `{ distance_km: float, duration_minutes: int, geometry: array, summary: string }` with caching to prevent excessive network calls.
+2. Create `App\Services\FareCalculatorService`:
+   - Define base fare and per-km pricing for each `AmbulanceType` (e.g. Basic: Base ৳800 + ৳35/km; AC: Base ৳1200 + ৳50/km; ICU: Base ৳3500 + ৳100/km; Freezer: Base ৳2500 + ৳70/km).
+   - Method `estimateFare(string $ambulanceType, float $distanceKm): array` returning `{ min_fare, max_fare, base_fare, distance_fare, total_estimated_fare }`.
+3. Update `MarketplaceController.php` and `EmergencyRequestController.php` to include estimated ETA and fare breakdown in booking and search views.
+4. In `resources/views/marketplace/booking.blade.php` and `live-map.blade.php`:
+   - Fetch the OSRM route geometry and render a sleek road polyline using Leaflet `L.geoJSON()`.
+   - Display a floating status card: "Ambulance arriving in {X} mins ({Y} km away) · Est. Fare: ৳{Z}".
+5. Ensure a graceful fallback to straight-line distance if OSRM is unreachable.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE 4 ==================== -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-title">
+        <span class="badge badge-red">Phase 4</span>
+        Public Shareable Trip Tracking Link ("Share with Family" / WhatsApp SOS)
+      </div>
+      <span class="badge badge-green">Free Tech: UUID Signed Token + Leaflet Web Map</span>
+    </div>
+    <div class="phase-body">
+      <p class="phase-desc">
+        <strong>সমস্যা ও উদ্দেশ্য:</strong> রোগী যখন এম্বুলেন্সে থাকে, হাসপাতালে অপেক্ষারত স্বজন বা ডাক্তাররা বারবার রোগীকে ফোন দিয়ে বিরক্ত করে—"এখন গাড়ি কোথায়?"। Uber-এর মতো একটি ওয়ান-ক্লিক পাবলিক শেয়ার লিংক তৈরি করা হবে, যা WhatsApp বা মেসেঞ্জারে পাঠিয়ে দিলে যে কেউ লগইন ছাড়াই ব্রাউজারে এম্বুলেন্সের লাইভ অবস্থান দেখতে পারবে।
+      </p>
+
+      <ul class="task-list">
+        <li><strong>ডাটাবেজ:</strong> <code>ambulance_bookings</code> টেবিলে ইউনিক <code>share_token</code> (UUID v4) যোগ করা।</li>
+        <li><strong>পাবলিক রাউট:</strong> <code>GET /track/{share_token}</code> এবং লাইভ পোলিং রাউট <code>GET /track/{share_token}/data</code>। কোনো অথেন্টিকেশন গার্ড লাগবে না।</li>
+        <li><strong>ডেডিকেটেড ভিউ:</strong> <code>resources/views/public/track-trip.blade.php</code>—ক্লিন মোবাইল-ফার্স্ট ফুলস্ক্রিন ম্যাপ, ড্রাইভারের নাম ও গাড়ির নম্বর, লাইভ ইটিএ এবং বড় করে "Call Driver" বাটন।</li>
+        <li><strong>১-ক্লিক WhatsApp শেয়ার বাটন:</strong> <code>https://wa.me/?text=Track+our+emergency+ambulance+live+here:+{url}</code> বাটন যুক্ত করা।</li>
+      </ul>
+
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-title">📋 COPY-PASTE PROMPT FOR ANTIGRAVITY (PHASE 4)</div>
+        </div>
+        <div class="prompt-content">Please implement Phase 4: "Public Shareable Trip Tracking Link (Share with Family / WhatsApp)" for Unified Ambulance System:
+
+1. Add a migration to add `share_token` (string, 64 chars, unique, indexed) to `ambulance_bookings` and `emergency_requests`. Automatically populate it with `Str::uuid()` in model boot hooks.
+2. Create public routes in `routes/web.php` (no auth middleware required):
+   - `GET /track/{share_token}` -> `PublicTrackingController@show`
+   - `GET /track/{share_token}/data` -> `PublicTrackingController@liveData` (throttled).
+3. Create `resources/views/public/track-trip.blade.php`:
+   - Mobile-optimized, ultra-clean emergency tracking interface.
+   - Shows real-time Leaflet map with moving ambulance icon, pickup and destination pins.
+   - Live ETA chip ("Ambulance 1.8 km away • Arriving in ~5 mins").
+   - Driver card with driver photo, vehicle plate number, ambulance category, and click-to-call button.
+   - Direct Emergency "Call 999" shortcut button.
+4. On the patient booking page (`resources/views/marketplace/booking.blade.php`), add a prominent "Share Live Trip with Family" section with:
+   - "Copy Tracking Link" button with instant clipboard feedback.
+   - "Share via WhatsApp" button (`https://wa.me/?text=...`).
+5. Write unit/feature tests verifying that valid tokens load the tracking page while invalid tokens return 404.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE 5 ==================== -->
+  <div class="page-break"></div>
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-title">
+        <span class="badge badge-red">Phase 5</span>
+        4-Digit Trip Verification PIN & Emergency Medical Profile
+      </div>
+      <span class="badge badge-green">Free Tech: Laravel OTP Generator + Medical Schema</span>
+    </div>
+    <div class="phase-body">
+      <p class="phase-desc">
+        <strong>সমস্যা ও উদ্দেশ্য:</strong> হাসপাতালে বা জরুরি ভিড়ে ভুল এম্বুলেন্সে রোগী ওঠার বা ভুল ট্রিপ কনফার্ম করার আশঙ্কা থাকে (Uber PIN Verification-এর আদলে)। সাথে রোগীর রক্তের গ্রুপ, পূর্ববর্তী রোগ ও অক্সিজেন লাগবে কি না তা ড্রাইভার ও হাসপাতালকে আগে থেকেই অবহিত করা জরুরি।
+      </p>
+
+      <ul class="task-list">
+        <li><strong>ডাটাবেজ ফিল্ডস:</strong> বুকিং টেবিলে <code>verification_pin</code> (৪ সংখ্যার ওটিপি), <code>pin_verified_at</code> এবং মেডিক্যাল ইনফো: <code>blood_group</code>, <code>oxygen_required</code>, <code>critical_condition_notes</code>, <code>emergency_contact_phone</code>।</li>
+        <li><strong>পিন সিকিউরিটি ফ্লো:</strong> রোগীর স্ক্রিনে ৪ সংখ্যার বড় পিন কার্ড দেখাবে ("Give this PIN to the driver upon arrival")। ড্রাইভার রোগীর কাছে পৌঁছে রোগীকে গাড়িতে তোলার সময় পিন সাবমিট না করলে ট্রিপ <code>transporting</code> স্টেজে যাবে না।</li>
+        <li><strong>মেডিক্যাল ব্যাজ:</strong> ড্রাইভার ও ডিসপ্যাচারের স্ক্রিনে হাইলাইট করা মেডিক্যাল ইনফো কার্ড (যেমন: রক্তের গ্রুপ O+, অক্সিজেন প্রয়োজন: হ্যাঁ)।</li>
+      </ul>
+
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-title">📋 COPY-PASTE PROMPT FOR ANTIGRAVITY (PHASE 5)</div>
+        </div>
+        <div class="prompt-content">Please implement Phase 5: "4-Digit Trip Verification PIN & Emergency Medical Profile" for Unified Ambulance System:
+
+1. Create a migration to add to `ambulance_bookings` and `emergency_requests`:
+   - `verification_pin` (string, 4 chars, nullable)
+   - `pin_verified_at` (timestamp, nullable)
+   - `blood_group` (enum: 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown')
+   - `oxygen_required` (boolean, default false)
+   - `emergency_contact_name` (string, nullable)
+   - `emergency_contact_phone` (string, nullable)
+2. In model lifecycle, generate a random 4-digit code (`sprintf('%04d', random_int(1000, 9999))`) whenever a booking/emergency request is created.
+3. Update Patient Booking View (`resources/views/marketplace/booking.blade.php`):
+   - Display a bold, security-styled badge: "Your 4-Digit Trip PIN: [ 4 8 2 1 ]".
+   - Helper text: "Share this PIN with the ambulance operator when they arrive at your pickup location."
+4. Update Driver Trip View (`resources/views/driver/bookings/show.blade.php`):
+   - Display Patient Medical Alert Card (Blood Group, Oxygen requirement, Pre-existing conditions).
+   - When the ambulance is in 'arrived' state, show a PIN verification form before allowing status update to 'transporting'.
+   - Validate that the submitted PIN matches `verification_pin`. Reject with error if incorrect.
+5. Add tests validating PIN generation and rejection of incorrect PIN submissions.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE 6 ==================== -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-title">
+        <span class="badge badge-red">Phase 6</span>
+        Hospital Pre-Arrival ER Triage Dashboard (Uber Health Model)
+      </div>
+      <span class="badge badge-green">Free Tech: Real-Time Blade View + Web Audio Chime</span>
+    </div>
+    <div class="phase-body">
+      <p class="phase-desc">
+        <strong>সমস্যা ও উদ্দেশ্য:</strong> বর্তমানে <code>hospital_staff</code>-এর জন্য ড্যাশবোর্ড কেবল একটি সাধারণ প্লেসহোল্ডার। কিন্তু বাস্তবে এম্বুলেন্স রোগী নিয়ে আসার আগেই হাসপাতাল কর্তৃপক্ষের প্রস্তুতি নেওয়া দরকার। এই ফেজে হাসপাতালের জন্য একটি লাইভ <strong>Emergency Room (ER) Board</strong> তৈরি হবে—যেখানে আসন্ন রোগীর ইটিএ, রক্তের গ্রুপ ও কন্ডিশন লাইভ দেখা যাবে।
+      </p>
+
+      <ul class="task-list">
+        <li><strong>কন্ট্রোলার ও ফিল্টার:</strong> <code>HospitalController@triageDashboard</code> তৈরি—যা সংশ্লিষ্ট হাসপাতালে আসা সক্রিয় এম্বুলেন্সগুলোর (`transporting` ও `accepted` স্টেজ) তালিকা ফেচ করবে।</li>
+        <li><strong>লাইভ ইমার্জেন্সি বোর্ড:</strong> <code>resources/views/hospital/dashboard.blade.php</code> রিডিজাইন—আসন্ন এম্বুলেন্সের গাড়ির নম্বর, ড্রাইভারের ফোন, আগমনের আনুমানিক মিনিট এবং রোগীর জরুরি কেস টাইপ।</li>
+        <li><strong>অডিও নোটিফিকেশন:</strong> যখন কোনো এম্বুলেন্স ৫ মিনিটের মধ্যে পৌঁছাবে, হাসপাতাল কম্পিউটারে সতর্কবার্তা বীপ/চাইম বেজে উঠবে।</li>
+        <li><strong>অ্যাকশন বাটন:</strong> "ER Bed Reserved", "ICU Team Notified", "Stretcher Ready" চেকবক্স যা ডিসপ্যাচার ও রোগীর স্ক্রিনেও আপডেট দেখাবে।</li>
+      </ul>
+
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-title">📋 COPY-PASTE PROMPT FOR ANTIGRAVITY (PHASE 6)</div>
+        </div>
+        <div class="prompt-content">Please implement Phase 6: "Hospital Pre-Arrival ER Triage Dashboard" for Unified Ambulance System:
+
+1. Update `app/Http/Controllers/HospitalController.php`:
+   - Replace the static placeholder dashboard with a dedicated `dashboard(Request $request)` method.
+   - Fetch active trips headed to the authenticated staff member's hospital:
+     * Emergency requests where `destination_hospital_id = staff.hospital_id` and status in ('en_route', 'arrived', 'transporting').
+     * Include driver, vehicle number, live location, patient blood group, oxygen requirements, and calculated ETA.
+2. Overhaul `resources/views/hospital/dashboard.blade.php` to become an Emergency Room (ER) Triage Live Board:
+   - Split view: Incoming Ambulances on top, ER Preparation Controls on bottom.
+   - For each incoming ambulance:
+     * Live ETA Countdown Badge (e.g. "Arriving in 7 mins")
+     * Patient condition, Blood Group, Oxygen tag
+     * Driver contact quick dial button
+     * Preparation Status toggles: "Trolley Assigned", "ICU Bed Alerted", "Doctor on Standby".
+3. Add a soft incoming alert sound when a new ambulance is designated to this hospital or reaches within 5 minutes.
+4. Add an AJAX polling endpoint `GET /hospital/live-incoming-feed` updating every 10 seconds.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE 7 ==================== -->
+  <div class="page-break"></div>
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-title">
+        <span class="badge badge-red">Phase 7</span>
+        Full Bilingual Localization (বাংলা ও ইংরেজি) & Mobile Bottom-Sheet UI
+      </div>
+      <span class="badge badge-green">Free Tech: Laravel Localization (bn/en) + Vanilla Touch Sheet</span>
+    </div>
+    <div class="phase-body">
+      <p class="phase-desc">
+        <strong>সমস্যা ও উদ্দেশ্য:</strong> বাংলাদেশে জরুরি পরিস্থিতিতে সাধারণ মানুষ এবং বেশিরভাগ এম্বুলেন্স চালক ইংরেজি ভাষার চেয়ে বাংলায় স্বাচ্ছন্দ্যবোধ করেন। Pathao ও Uber BD-এর মতো এই ফেজে সম্পূর্ণ ওয়েবসাইটে <strong>English ⇄ বাংলা</strong> সুইচিং এবং মোবাইলের জন্য প্রিমিয়াম স্লাইডিং বটম ড্রয়ার যোগ হবে।
+      </p>
+
+      <ul class="task-list">
+        <li><strong>লোকালাইজেশন আর্কিটেকচার:</strong> <code>lang/bn/</code> এবং <code>lang/en/</code> ফোল্ডারে <code>app.php</code>, <code>booking.php</code>, <code>emergency.php</code> ফাইল তৈরি।</li>
+        <li><strong>ভাষা পরিবর্তন রাউট:</strong> <code>GET /locale/{lang}</code> রাউট এবং সেশন মিডলওয়্যার <code>SetLocaleMiddleware.php</code> তৈরি।</li>
+        <li><strong>হেডারে ভাষা টগল:</strong> নেভিগেশন বারে ফ্ল্যাগ/টেক্সট টগল (EN | বাং)।</li>
+        <li><strong>মোবাইল বটম-শিট UI:</strong> উবার/পাঠাও-এর মতো টাচ-ফ্রেন্ডলি বটম কার্ড যাতে আঙুল দিয়ে সোয়াইপ করে ট্রিপ ইনফো ও ম্যাপ বড়-ছোট করা যায়।</li>
+      </ul>
+
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-title">📋 COPY-PASTE PROMPT FOR ANTIGRAVITY (PHASE 7)</div>
+        </div>
+        <div class="prompt-content">Please implement Phase 7: "Full Bilingual Localization (English & Bangla) & Mobile Bottom-Sheet UI" for Unified Ambulance System:
+
+1. Setup Laravel Localization:
+   - Create language files in `lang/en/` and `lang/bn/` covering:
+     * Navigation, Home hero, Ambulance types, Emergency types, Booking stages, Driver portal buttons, Form validation errors.
+   - Create `App\Http\Middleware\SetLocaleMiddleware` to read the preferred language from session or cookie, defaulting to 'bn' (Bangla) or 'en'. Register it in web middleware group.
+   - Add route `GET /language/{locale}` in `routes/web.php` to switch between 'en' and 'bn'.
+2. Add a clean Language Switcher (EN | বাংলা) toggle in the primary navigation header in `resources/views/layouts/app.blade.php` and `resources/views/home.blade.php`.
+3. In `resources/views/marketplace/booking.blade.php` and `resources/views/live-map.blade.php`, implement a modern mobile sliding Bottom Sheet (Drawer) using Vanilla CSS/JS:
+   - Floating collapsed pill at the bottom on mobile devices.
+   - Swiping or tapping expands it to show Driver Profile, Vehicle Details, Live ETA, Emergency PIN, and Call Button without obscuring the Leaflet map.
+4. Verify all Blade views wrap user-facing strings in `__('...')` helper.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PHASE 8 ==================== -->
+  <div class="phase-card">
+    <div class="phase-header">
+      <div class="phase-title">
+        <span class="badge badge-red">Phase 8</span>
+        Free Sandbox Digital Payment (bKash & Nagad) & Digital Trip Invoice
+      </div>
+      <span class="badge badge-green">Free Tech: bKash Merchant Sandbox + Printable Receipt</span>
+    </div>
+    <div class="phase-body">
+      <p class="phase-desc">
+        <strong>সমস্যা ও উদ্দেশ্য:</strong> ট্রিপ শেষে ভাড়া নিয়ে ড্রাইভার ও রোগীর মধ্যে বিতর্ক এড়াতে উবার/পাঠাও-এর মতো স্বচ্ছ ডিজিটাল ভাউচার এবং ফ্রি bKash Sandbox ইন্টিগ্রেশন (টেস্টিং ও ডেমোর জন্য সম্পূর্ণ ফ্রি)। ট্রিপ শেষের সাথে সাথে স্বয়ংক্রিয় ভাউচার তৈরি হবে।
+      </p>
+
+      <ul class="task-list">
+        <li><strong>পেমেন্ট ফিল্ডস:</strong> <code>ambulance_bookings</code> টেবিলে <code>payment_method</code> ('cash', 'bkash', 'nagad'), <code>payment_status</code> ('pending', 'completed'), <code>final_fare</code>, <code>transaction_id</code> কলাম যোগ করা।</li>
+        <li><strong>bKash স্যান্ডবক্স সার্ভিস:</strong> <code>App\Services\BkashPaymentService.php</code> তৈরি—যা ফ্রি bKash Sandbox ক্রিয়েট ও এক্সিকিউট পেমেন্ট সিমুলেট করে।</li>
+        <li><strong>ডিজিটাল ইনভয়েস ভিউ:</strong> <code>resources/views/marketplace/receipt.blade.php</code>—প্রিন্ট ও পিডিএফ ফ্রেন্ডলি ভাউচার (যাত্রা শুরুর সময়, ড্রপঅফ সময়, কিমি দূরত্ব, ভাড়ার বিস্তারিত ব্রেকডাউন)।</li>
+      </ul>
+
+      <div class="prompt-box">
+        <div class="prompt-box-header">
+          <div class="prompt-box-title">📋 COPY-PASTE PROMPT FOR ANTIGRAVITY (PHASE 8)</div>
+        </div>
+        <div class="prompt-content">Please implement Phase 8: "Free Sandbox Digital Payment (bKash) & Digital Trip Invoice" for Unified Ambulance System:
+
+1. Create a migration to add payment columns to `ambulance_bookings`:
+   - `fare_amount` (decimal: 10, 2, nullable)
+   - `payment_method` (enum: 'cash', 'bkash', 'nagad', default 'cash')
+   - `payment_status` (enum: 'unpaid', 'paid', 'refunded', default 'unpaid')
+   - `transaction_id` (string, nullable)
+   - `paid_at` (timestamp, nullable)
+2. Create `App\Services\BkashSandboxService`:
+   - Mock/Sandbox bKash Payment API implementation for test mode (Create Payment, Execute Payment, Query Payment) allowing full end-to-end checkout demonstration without real financial credentials.
+3. Add Payment Routes & Controller:
+   - `POST /bookings/{booking}/pay/bkash` -> initiates sandbox payment
+   - `GET /bookings/{booking}/pay/callback` -> handles success/failure
+   - `POST /bookings/{booking}/pay/cash-confirm` -> allows driver or patient to confirm cash payment on arrival.
+4. Create a clean, printable Digital Trip Receipt view `resources/views/marketplace/receipt.blade.php`:
+   - Includes UEAS official emergency header, Trip ID, Patient Name, Ambulance Plate, Pickup and Dropoff addresses, Travel Duration, Distance in KM, Itemized Fare Breakdown, and Payment Status Badge.
+   - Includes a "Print / Save as PDF" button using `window.print()`.
+5. Add a test asserting successful payment transition from 'unpaid' to 'paid'.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout-box" style="margin-top: 20px;">
+    <strong>🏁 সারসংক্ষেপ ও পরবর্তী পদক্ষেপ:</strong><br>
+    এই প্ল্যানটি অনুসরণ করলে আপনার UEAS প্রজেক্টটি একটি সাধারণ একাডেমিক ডেমো থেকে সরাসরি জাতীয় পর্যায়ের প্রোডাকশন-রেডি প্ল্যাটফর্মে (উবার ও পাঠাও মানের) রূপান্তরিত হবে—সম্পূর্ণ ফ্রি ওপেন-সোর্স প্রযুক্তি দিয়ে। আপনি যখনই প্রস্তুত হবেন, শুধু কাঙ্ক্ষিত ফেজের প্রম্পটটি কপি করে চ্যাটে পাঠিয়ে দিন!
+  </div>
+
+</body>
+</html>
