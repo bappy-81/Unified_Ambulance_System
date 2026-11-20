@@ -30,15 +30,64 @@ Review booking #{{ $booking->id }} | UEAS
             <dt>Requested</dt><dd>{{ $booking->created_at->format('F j, Y H:i') }}</dd>
         </dl>
 
+        @php
+            $isTransporting = $booking->status === 'transporting';
+            $isActiveTrip = in_array($booking->status, ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'], true);
+            $navLat = ($isTransporting && $booking->dropoff_latitude) ? $booking->dropoff_latitude : $booking->pickup_latitude;
+            $navLng = ($isTransporting && $booking->dropoff_longitude) ? $booking->dropoff_longitude : $booking->pickup_longitude;
+            $navLabel = $isTransporting ? __('To Hospital/Dropoff') : __('To Patient Pickup');
+        @endphp
+
+        @if ($isActiveTrip)
+            <section class="active-trip-hud" style="background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border: 2px solid #10b981; border-radius: 12px; padding: 20px; margin-top: 1.5rem; margin-bottom: 1.5rem; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.15);">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 26px;">🚑</span>
+                        <div>
+                            <h2 style="color: #065f46; margin: 0; font-size: 18px; font-weight: 800;">{{ __('Active Trip HUD') }}</h2>
+                            <p style="color: #047857; margin: 2px 0 0 0; font-size: 13px;">{{ __('Trip in progress — Ambulance locked to this trip') }}</p>
+                        </div>
+                    </div>
+                    <span class="status-badge status-{{ $booking->status }}" style="background: #10b981; color: #fff; font-weight: 800; font-size: 12px; padding: 6px 14px; border-radius: 20px;">
+                        {{ ucfirst($booking->status) }}
+                    </span>
+                </div>
+
+                <div class="hud-actions" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    @if ($navLat && $navLng)
+                        <a class="btn google-maps-voice-nav-btn"
+                           href="https://www.google.com/maps/dir/?api=1&destination={{ (float) $navLat }},{{ (float) $navLng }}&travelmode=driving"
+                           target="_blank"
+                           rel="noopener"
+                           style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); color: #ffffff; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; padding: 12px 18px; border-radius: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); text-decoration: none; font-size: 14px;">
+                            <span>🗺️</span>
+                            <span>{{ __('Start Google Navigation') }} ({{ $navLabel }}) ↗</span>
+                        </a>
+                    @endif
+
+                    @if ($booking->contact_phone)
+                        <a href="tel:{{ $booking->contact_phone }}"
+                           class="btn"
+                           style="background: #0284c7; color: #ffffff; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; padding: 12px 18px; border-radius: 8px; text-decoration: none; font-size: 14px; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);">
+                            <span>📞</span>
+                            <span>{{ __('Call Patient') }}: {{ $booking->contact_phone }}</span>
+                        </a>
+                    @endif
+
+                    <form method="POST" action="{{ route('driver.bookings.complete', $booking) }}" onsubmit="return confirm('{{ __('Are you sure you want to mark this trip as completed? This will release your ambulance as available.') }}');" style="display: inline;">
+                        @csrf
+                        <button type="submit" class="btn complete-trip-btn" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #ffffff; font-weight: 800; padding: 12px 22px; border-radius: 8px; border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); font-size: 14px; display: inline-flex; align-items: center; gap: 8px;">
+                            <span>🏁</span>
+                            <span>{{ __('Complete Trip') }}</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+        @endif
+
         <section class="management-section">
-            <h2>Trip route map</h2>
+            <h2>{{ __('Trip route map') }}</h2>
             <div id="driver-trip-map" class="location-map" role="region" aria-label="Trip pickup and destination map"></div>
-            @php
-                $isTransporting = $booking->status === 'transporting';
-                $navLat = ($isTransporting && $booking->dropoff_latitude) ? $booking->dropoff_latitude : $booking->pickup_latitude;
-                $navLng = ($isTransporting && $booking->dropoff_longitude) ? $booking->dropoff_longitude : $booking->pickup_longitude;
-                $navLabel = $isTransporting ? 'To Hospital/Dropoff' : 'To Patient Pickup';
-            @endphp
             @if ($booking->status === 'accepted' || $booking->status === 'transporting')
                 @if ($navLat && $navLng)
                     <div class="management-actions" style="margin-top: 1.25rem;">

@@ -179,6 +179,8 @@ Route::middleware('auth')->group(function () {
             ->name('bookings.show');
         Route::post('/bookings/{booking}/respond', [DriverPortalController::class, 'respond'])
             ->name('bookings.respond');
+        Route::post('/bookings/{booking}/complete', [DriverPortalController::class, 'completeBooking'])
+            ->name('bookings.complete');
         Route::post('/emergency-requests/{emergencyRequest}/respond', [EmergencyRequestController::class, 'respondAutoDispatch'])
             ->name('emergency-requests.respond');
     });

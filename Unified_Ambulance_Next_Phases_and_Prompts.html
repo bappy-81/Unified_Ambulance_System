@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unified Emergency Ambulance System (UEAS) — Single Active Trip Lock & Future Phases Roadmap</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+
+  @page {
+    size: A4;
+    margin: 14mm 12mm 14mm 12mm;
+    @bottom-right {
+      content: "পৃষ্ঠা " counter(page);
+      font-size: 8pt;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #64748b;
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.55;
+    color: #1e293b;
+    background-color: #ffffff;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .page-break {
+    page-break-before: always;
+  }
+
+  /* Header Cover */
+  .hero-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 45%, #0369a1 100%);
+    color: #ffffff;
+    padding: 22px 24px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
+  }
+
+  .hero-badges {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .badge-red { background: #dc2626; color: #ffffff; }
+  .badge-blue { background: #0284c7; color: #ffffff; }
+  .badge-green { background: #16a34a; color: #ffffff; }
+  .badge-purple { background: #7c3aed; color: #ffffff; }
+  .badge-amber { background: #d97706; color: #ffffff; }
+
+  h1.hero-title {
+    font-size: 19pt;
+    font-weight: 800;
+    line-height: 1.25;
+    margin-bottom: 6px;
+    color: #ffffff;
+  }
+
+  p.hero-subtitle {
+    font-size: 10.5pt;
+    color: #cbd5e1;
+    font-weight: 400;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+  }
+
+  .meta-item {
+    font-size: 8.5pt;
+  }
+  .meta-label {
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    font-size: 7.5pt;
+  }
+  .meta-val {
+    font-weight: 700;
+    color: #0f172a;
+    margin-top: 2px;
+  }
+
+  /* Section Styles */
+  h2.section-header {
+    font-size: 13pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-bottom: 2px solid #0284c7;
+    padding-bottom: 4px;
+    margin: 18px 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  h3.sub-header {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 12px 0 6px 0;
+  }
+
+  /* Cards */
+  .card-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  }
+
+  .card-header {
+    background: #f1f5f9;
+    padding: 10px 14px;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .card-title {
+    font-size: 11pt;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-body {
+    padding: 12px 14px;
+  }
+
+  /* Layer Box */
+  .layer-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .layer-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0284c7;
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+
+  .layer-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .layer-desc {
+    font-size: 8.5pt;
+    color: #475569;
+    line-height: 1.45;
+  }
+
+  /* Prompt Box */
+  .prompt-box {
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+    font-family: 'Fira Code', monospace;
+    font-size: 8pt;
+    line-height: 1.45;
+    border: 1px solid #334155;
+    position: relative;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .prompt-box-title {
+    font-size: 8pt;
+    font-weight: 700;
+    color: #38bdf8;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px dashed #334155;
+    padding-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .table-custom {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 8.5pt;
+  }
+
+  .table-custom th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    padding: 7px 10px;
+    text-align: left;
+    border: 1px solid #cbd5e1;
+  }
+
+  .table-custom td {
+    padding: 7px 10px;
+    border: 1px solid #e2e8f0;
+    vertical-align: top;
+  }
+
+  .table-custom tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  .code-inline {
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: 'Fira Code', monospace;
+    font-size: 8pt;
+    border: 1px solid #e2e8f0;
+  }
+
+  ul.feature-list {
+    margin-left: 18px;
+    margin-bottom: 10px;
+    font-size: 9pt;
+  }
+
+  ul.feature-list li {
+    margin-bottom: 4px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <div class="hero-banner">
+    <div class="hero-badges">
+      <span class="badge badge-red">Emergency Concurrency Architecture</span>
+      <span class="badge badge-blue">State Machine Mutex</span>
+      <span class="badge badge-green">Future Roadmap & Prompts</span>
+      <span class="badge badge-purple">Uber/Pathao Grade</span>
+    </div>
+    <h1 class="hero-title">Unified Emergency Ambulance System (UEAS)</h1>
+    <p class="hero-subtitle">ড্রাইভার ট্রিপ কনকারেন্সি লক আর্কিটেকচার (Single-Active-Trip Lock) এবং ভবিষ্যৎ ফিজিবল ফিচারসমূহের পূর্ণাঙ্গ মাস্টারপ্ল্যান ও প্রম্পট</p>
+  </div>
+
+  <!-- Meta Info -->
+  <div class="meta-grid">
+    <div class="meta-item">
+      <div class="meta-label">সিস্টেম আর্কিটেকচার</div>
+      <div class="meta-val">Single-Active-Trip Mutex</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">এনফোর্সমেন্ট লেয়ার</div>
+      <div class="meta-val">DB Lock + Engine + UI HUD</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">পরবর্তী সম্ভাব্য ফেজ</div>
+      <div class="meta-val">৭টি উচ্চমূল্যের ফিচার</div>
+    </div>
+    <div class="meta-item">
+      <div class="meta-label">এক্সিকিউশন ফরম্যাট</div>
+      <div class="meta-val">Ready Copy-Paste Prompts</div>
+    </div>
+  </div>
+
+  <!-- ==================== PART 1: CONCURRENCY LOCK ARCHITECTURE ==================== -->
+  <h2 class="section-header">
+    <span>🔒</span> পর্ব ১: ড্রাইভার সিঙ্গেল-অ্যাক্টিভ-ট্রিপ লক (Single-Active-Trip Concurrency Lock)
+  </h2>
+
+  <div class="card-box">
+    <div class="card-header">
+      <div class="card-title">
+        <span>💡</span> সমস্যা ও বাস্তব প্রেক্ষাপট (The Real-World Problem)
+      </div>
+      <span class="badge badge-amber">Critical Business Logic</span>
+    </div>
+    <div class="card-body">
+      <p style="margin-bottom: 8px;">
+        <strong>সমস্যা:</strong> উবার বা পাঠাও-এর মতো একটি এম্বুলেন্স বাস্তব জীবনে কখনোই একসাথে দুজন রোগীকে আলাদা আলাদা গন্তব্যে নিয়ে যেতে পারে না। যদি একজন চালক একটি ইমার্জেন্সি এসওএস (SOS) বা ডিরেক্ট বুকিং গ্রহণ করেন, তবে যতক্ষণ না সেই রোগী হাসপাতালে পৌঁছান এবং ট্রিপটি আনুষ্ঠানিকভাবে <span class="code-inline">completed</span> হয়, চালকের পক্ষে অন্য কোনো ট্রিপ রিসিভ করা সম্পূর্ণ অসম্ভব হতে হবে।
+      </p>
+      <p>
+        <strong>উদ্দেশ্য:</strong> সিস্টেমের ব্যাকএন্ড ডাটাবেজ, ডিসপ্যাচ ম্যাচিং ইঞ্জিন, রিয়েল-টাইম পোsession ফিল্টার এবং ড্রাইভার অ্যাপ ইউআই—এই ৪টি স্তরে এমন একটি নিশ্ছিদ্র লক নিশ্চিত করা যাতে চালক ট্রিপে থাকা অবস্থায় কোনো অ্যালার্ম/সাইরেন বাজবে না, নতুন রিকোয়েস্ট আসবে না এবং চালক কোনোভাবেই দ্বিতীয় ট্রিপ নিতে পারবেন না।
+      </p>
+    </div>
+  </div>
+
+  <h3 class="sub-header">🛡️ ৪-স্তরের নিশ্ছিদ্র লক বাস্তবায়ন কৌশল (4-Layer Architectural Implementation)</h3>
+
+  <div class="layer-container">
+    <div class="layer-card">
+      <div class="layer-title"><span>🗄️</span> স্তর ১: ডাটাবেজ স্টেট মেশিন ও পেসিমিস্টিক লক (DB Lock)</div>
+      <div class="layer-desc">
+        চালকের <span class="code-inline">ambulances</span> টেবিলে স্টেটাস থাকবে <span class="code-inline">'available' | 'busy' | 'maintenance'</span>। ট্রিপ গ্রহণ (<span class="code-inline">accept</span>) করার মুহূর্তে <span class="code-inline">DB::transaction</span> এর মধ্যে <span class="code-inline">lockForUpdate()</span> চালিয়ে চেক হবে চালকের পূর্বের কোনো অসমাপ্ত ট্রিপ (<span class="code-inline">hasActiveTrip()</span>) আছে কি না। থাকলে সাথে সাথে এক্সেপশন থ্রো করবে এবং তাৎক্ষণিক এম্বুলেন্স স্টেটাস <span class="code-inline">'busy'</span> হয়ে যাবে।
+      </div>
+    </div>
+
+    <div class="layer-card">
+      <div class="layer-title"><span>⚙️</span> স্তর ২: অটো-ডিসপ্যাচ ও মার্কেটপ্লেস এক্সক্লুশন ফিল্টার</div>
+      <div class="layer-desc">
+        <span class="code-inline">AutoDispatchService</span> যখন নিকটস্থ চালক খুঁজবে, তখন কুয়েরিতে স্বয়ংক্রিয়ভাবে বাদ পড়বে যেকোনো চালক যার স্টেটাস <span class="code-inline">busy</span> অথবা যার কোনো চলমান বুকিং বা অ্যাসাইনমেন্ট রয়েছে। অনুরূপভাবে সাধারণ রোগী লাইভ ম্যাপ বা মার্কেটপ্লেস সার্চেও সেই এম্বুলেন্সটি আর বুক করার সুযোগ পাবেন না।
+      </div>
+    </div>
+
+    <div class="layer-card">
+      <div class="layer-title"><span>🔕</span> স্তর ৩: ইনকামিং রিকোয়েস্ট সাপ্রেশন (No Siren While Driving)</div>
+      <div class="layer-desc">
+        চালক যখন রোগী নিয়ে হাসপাতালে যাচ্ছেন, তখন যাতে অন্য কোনো কল বা অ্যালার্ম না বাজে সেজন্য ড্রাইভার পোর্টালের <span class="code-inline">/driver/incoming-requests</span> পোsession মেথডে চেক থাকবে: চালক যদি একটিভ ট্রিপে থাকেন তবে সাইরেন অডিও বা পপআপ সাপ্রেস হয়ে রিটার্ন করবে <span class="code-inline">['has_incoming' => false, 'on_active_trip' => true]</span>।
+      </div>
+    </div>
+
+    <div class="layer-card">
+      <div class="layer-title"><span>📱</span> স্তর ৪: ড্রাইভার ড্যাশবোর্ড 'অ্যাক্টিভ ট্রিপ HUD' ও কমপ্লিট বাটন</div>
+      <div class="layer-desc">
+        ট্রিপে থাকা অবস্থায় ড্রাইভারের ড্যাশবোর্ডে সাধারণ অনলাইন/অফলাইন টগলের বদলে একটি <strong>"Active Emergency HUD"</strong> চলে আসবে। এতে রোগীর নাম, ১-ক্লিক গুগল নেভিগেশন এবং একটি বড় <strong>"✅ Complete Trip"</strong> বাটন থাকবে। ট্রিপ শেষ করে চালক যখন এই বাটনে চাপ দেবেন, তখনই কেবল ট্রিপ <span class="code-inline">completed</span> হবে এবং এম্বুলেন্স আবার <span class="code-inline">available</span> স্টেটে ফিরবে।
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt for Concurrency Lock -->
+  <div class="prompt-box">
+    <div class="prompt-box-title">
+      <span>📋 COPY-PASTE PROMPT: IMPLEMENT SINGLE ACTIVE TRIP CONCURRENCY LOCK</span>
+      <span>READY FOR AGENT</span>
+    </div>
+Please implement the "Single Active Trip Concurrency Lock & Driver Complete Trip Workflow" for Unified Ambulance System:
+
+1. Data & Model Layer:
+   - In `User` and `Ambulance` models, add `hasActiveTrip(): bool` helper that checks if the driver currently has any `AmbulanceBooking` with status in `['accepted', 'in_transit']` OR any `AmbulanceAssignment` where `released_at IS NULL` and emergency request status in `['accepted', 'en_route', 'arrived', 'transporting']`.
+   - In `DriverPortalController::respond()`, enforce inside DB transaction that if `$ambulance->status !== 'available'` OR `$driver->hasActiveTrip()`, reject acceptance with validation error "You already have an active ongoing trip."
+   - Set `$ambulance->update(['status' => 'busy'])` upon acceptance.
+
+2. Driver Incoming Polling Suppression:
+   - In `DriverPortalController::incomingRequests()`, if the driver `$user->hasActiveTrip()`, return immediately `['has_incoming' => false, 'on_active_trip' => true]`. Do NOT ring siren audio or return pending candidates when driver is transporting a patient.
+
+3. Complete Trip Workflow:
+   - Add route `POST /driver/bookings/{booking}/complete` in `routes/web.php` handled by `DriverPortalController::completeBooking()`.
+   - Inside DB transaction, transition booking status to `'completed'`, update `$ambulance->update(['status' => 'available'])`, and notify the patient via `AmbulanceBookingNotifier`.
+   - In `resources/views/driver/booking.blade.php` and `resources/views/driver/dashboard.blade.php`, show an "Active Trip HUD" with Google Navigation button, Patient Call button, and prominent "Complete Trip" action button with confirmation dialog.
+
+4. Write comprehensive automated feature test `tests/Feature/DriverSingleActiveTripLockTest.php` verifying single trip lock and trip completion flow.
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- ==================== PART 2: FUTURE PHASES ROADMAP ==================== -->
+  <h2 class="section-header">
+    <span>🚀</span> পর্ব ২: পরবর্তীতে আর কী কী আকর্ষণীয় ফিচার যোগ করা যেতে পারে? (Future Roadmap)
+  </h2>
+
+  <p style="margin-bottom: 14px; font-size: 9.5pt; color: #475569;">
+    উবার ও পাঠাও-এর মতো পূর্ণাঙ্গ ইমার্জেন্সি মেডিকেল প্ল্যাটফর্ম গড়ে তুলতে যে সকল আকর্ষণীয়, উচ্চমূল্যের এবং পরীক্ষকদের মুগ্ধ করার মতো ফিচারসমূহ বাস্তবায়ন করা সম্ভব, তার তালিকা ও কপি-পেস্ট প্রম্পট নিচে দেওয়া হলো:
+  </p>
+
+  <table class="table-custom">
+    <thead>
+      <tr>
+        <th style="width: 12%;">মডিউল</th>
+        <th style="width: 25%;">ফিচারের নাম</th>
+        <th style="width: 35%;">বাস্তব উপযোগিতা ও সমস্যা সমাধান</th>
+        <th style="width: 28%;">ব্যবহৃত টেকনোলজি</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>ফিচার ১</strong></td>
+        <td><strong>৪-সংখ্যার ট্রিপ ভেরিফিকেশন পিন ও মেডিকেল প্রোফাইল</strong></td>
+        <td>উবার পিন ভেরিফিকেশনের মতো চালক ঘটনাস্থলে এসে রোগীর পিন ইনপুট না দেওয়া পর্যন্ত ট্রিপ শুরু হবে না। রোগীর রক্তের গ্রুপ ও অ্যালার্জি তথ্য ডিসপ্লে।</td>
+        <td>Laravel OTP Engine + Medical Schema</td>
+      </tr>
+      <tr>
+        <td><strong>ফিচার ২</strong></td>
+        <td><strong>হাসপাতাল ইমার্জেন্সি রুম (ER) প্রি-অ্যারাইভাল ড্যাশবোর্ড</strong></td>
+        <td>এম্বুলেন্স পৌঁছানোর ৫ মিনিট পূর্বে হাসপাতালের ইমার্জেন্সি ডক্টরের স্ক্রিনে সাউন্ড অ্যালার্ম বাজবে যাতে আইসিইউ বেড ও অক্সিজেন আগে থেকেই প্রস্তুত থাকে।</td>
+        <td>Hospital ER Portal + Web Audio API Chime</td>
+      </tr>
+      <tr>
+        <td><strong>ফিচার ৩</strong></td>
+        <td><strong>ফ্রি স্যান্ডবক্স bKash পেমেন্ট ও ডিজিটাল ক্যাশ মেমো</strong></td>
+        <td>ট্রিপ শেষে ভাড়া নিয়ে চালক ও রোগীর বিতর্ক এড়াতে অটোমেটিক ভাড়া হিসাব, ফ্রি বিকাশ স্যান্ডবক্স গেটওয়ে এবং ডাউনলোডযোগ্য পিডিএফ রসিদ।</td>
+        <td>bKash Merchant Sandbox + DomPDF / Printable Receipt</td>
+      </tr>
+      <tr>
+        <td><strong>ফিচার ৪</strong></td>
+        <td><strong>অটোমেটিক বাংলা এসএমএস ব্যাকআপ (SMS Gateway)</strong></td>
+        <td>দুর্বল ইন্টারনেট বা বাটন ফোন ব্যবহারকারী রোগীদের মোবাইলে চালকের নাম, ফোন নম্বর, এম্বুলেন্সের নম্বর ও ট্র্যাকিং লিংক সহ স্বয়ংক্রিয় বাংলা এসএমএস প্রেরণ।</td>
+        <td>Greenweb BD / Twilio SMS Notification Channel</td>
+      </tr>
+      <tr>
+        <td><strong>ফিচার ৫</strong></td>
+        <td><strong>এআই-পাওয়ার্ড ইমার্জেন্সি ট্রায়াজ ও হাসপাতাল রিকমেন্ডার</strong></td>
+        <td>রোগীর লক্ষণ (যেমন: বুকে তীব্র ব্যথা ও শ্বাসকষ্ট) লিখলে জেমিনাই এআই রোগীর সংকটাপন্নতার মাত্রা নির্ধারণ করে নিকটস্থ কার্ডিয়াক বা বার্ন হাসপাতাল সাজেস্ট করবে।</td>
+        <td>Google Gemini Flash API + Structured Prompt</td>
+      </tr>
+      <tr>
+        <td><strong>ফিচার ৬</strong></td>
+        <td><strong>ড্রাইভার ট্রিপ হিস্ট্রি, দৈনিক আয় ও শিফট অ্যানালিটিক্স</strong></td>
+        <td>চালক কতটি ট্রিপ সম্পন্ন করলেন, কত টাকা আয় হলো, জ্বালানি খরচ এবং রেটিং দেখতে পারবেন চার্ট ও গ্রাফের মাধ্যমে।</td>
+        <td>Chart.js + Driver Shift Analytics</td>
+      </tr>
+      <tr>
+        <td><strong>ফিচার ৭</strong></td>
+        <td><strong>ইন-অ্যাপ পুশ-টু-টক ভয়েস কল ও ওয়াকিটকি ব্রিজ</strong></td>
+        <td>ইমার্জেন্সি মুহূর্তে চালক গাড়ি চালানোর সময় টাইপ না করে এক ট্যাপে রোগীর সাথে ওয়াকিটকির মতো ভয়েস ব্রিজে কথা বলতে পারবেন।</td>
+        <td>WebRTC Voice Channel / Web Audio</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Detailed Feature Cards with Prompts -->
+
+  <!-- FEATURE 1 PROMPT -->
+  <div class="card-box" style="margin-top: 16px;">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge badge-purple">Feature 1</span>
+        ৪-সংখ্যার ট্রিপ ভেরিফিকেশন পিন ও মেডিকেল প্রোফাইল (Phase 5)
+      </div>
+      <span class="badge badge-green">High Security & Anti-Fraud</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size: 8.5pt; color: #475569; margin-bottom: 8px;">
+        উবার/পাঠাও-এর অন্যতম জনপ্রিয় সুরক্ষা ফিচার হলো ৪-ডিজিটের স্টার্ট পিন। চালক ঘটনাস্থলে পৌঁছে রোগীর কাছ থেকে পিন নিয়ে ইনপুট দিলে তবেই ট্রিপ শুরু হবে। সাথে সাথে রোগীর ইমার্জেন্সি প্রোফাইল (রক্তের গ্রুপ, ডায়াবেটিস, জরুরি যোগাযোগের নম্বর) চালক দেখতে পারবেন।
+      </p>
+      <div class="prompt-box">
+        <div class="prompt-box-title">📋 COPY-PASTE PROMPT: 4-DIGIT TRIP PIN & EMERGENCY MEDICAL PROFILE</div>
+Please implement Phase 5: "4-Digit Trip Verification PIN & Patient Emergency Medical Profile" for Unified Ambulance System:
+
+1. Schema & Migration:
+   - Add columns to `users` or a new `patient_medical_profiles` table: `blood_group` (A+, A-, B+, B-, AB+, AB-, O+, O-), `chronic_conditions` (Diabetes, Asthma, Hypertension, Cardiac), `known_allergies`, `emergency_contact_name`, `emergency_contact_phone`.
+   - Add column `start_trip_pin` (CHAR(4)) to `ambulance_bookings` and `emergency_requests`. Automatically generate a 4-digit numeric code upon trip creation.
+   - Add `trip_started_at` timestamp.
+
+2. PIN Verification Engine:
+   - Display the 4-digit PIN prominently on Patient Booking screen and Public Tracking page with message: "Share this PIN with your ambulance driver upon arrival."
+   - In Driver Portal (`driver/booking.blade.php`), show a PIN verification input box before allowing the driver to click "Start Trip".
+   - Create route `POST /driver/bookings/{booking}/verify-pin`. If PIN matches, set `trip_started_at = now()`, transition status to `in_transit`, and notify the patient. If wrong, return error "Invalid verification PIN."
+
+3. Patient Medical ID Badge:
+   - When trip starts, display patient's Blood Group and critical medical notes on Driver's Active Trip HUD for paramedic awareness.
+   - Allow patients to update their medical info in `/profile/edit`.
+
+4. Write automated tests in `tests/Feature/TripPinAndMedicalProfileTest.php`.
+      </div>
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- FEATURE 2 PROMPT -->
+  <div class="card-box">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge badge-red">Feature 2</span>
+        হাসপাতাল ইমার্জেন্সি রুম (ER) প্রি-অ্যারাইভাল ড্যাশবোর্ড ও লাইভ অ্যালার্ম (Phase 6)
+      </div>
+      <span class="badge badge-blue">Hospital Collaboration</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size: 8.5pt; color: #475569; margin-bottom: 8px;">
+        জরুরি রোগী হাসপাতালে আসার পূর্বেই জরুরি বিভাগের ডাক্তার ও নার্সরা যাতে আইসিইউ বেড, ভেন্টিলেটর এবং ওটি রেডি রাখতে পারেন তার জন্য রিয়েল-টাইম স্ক্রিন। এম্বুলেন্স ৫ মিনিট দূরে থাকতেই সিস্টেমে স্বয়ংক্রিয় অডিও চাইম বাজবে।
+      </p>
+      <div class="prompt-box">
+        <div class="prompt-box-title">📋 COPY-PASTE PROMPT: HOSPITAL ER PRE-ARRIVAL TRIAGE DASHBOARD</div>
+Please implement Phase 6: "Hospital ER Pre-Arrival Triage Dashboard & Live Audio Chime" for Unified Ambulance System:
+
+1. Hospital Staff Route & Controller:
+   - Create route `GET /hospital/triage-board` accessible by `hospital_staff` and `admin` roles in `HospitalController::triageBoard()`.
+   - Display all inbound ambulances heading to the logged-in staff's hospital (`ambulance_bookings` and `emergency_requests` where dropoff matches hospital).
+
+2. Triage Board UI:
+   - Live incoming card feed showing: Patient Name, Urgency Level (Red: Cardiac/Trauma, Yellow: Maternity, Green: General), Ambulance Number, Driver Contact, and Live ETA in minutes.
+   - Web Audio API Sound Chime: When any incoming ambulance reaches <= 5 minutes ETA, play a clean hospital chime alert ("Ding-Dong: Emergency Ambulance Arriving in 5 Minutes") and flash a visual red pulse.
+
+3. Bed & Department Preparation Action:
+   - Staff can click "Mark Bed Ready (ICU #3)" or "Emergency Team Standby" which updates the trip status and notifies the ambulance driver.
+
+4. Write automated tests in `tests/Feature/HospitalTriageBoardTest.php`.
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURE 3 PROMPT -->
+  <div class="card-box" style="margin-top: 16px;">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge badge-green">Feature 3</span>
+        ফ্রি স্যান্ডবক্স bKash পেমেন্ট গেটওয়ে ও ডিজিটাল ইনভয়েস রসিদ (Phase 8)
+      </div>
+      <span class="badge badge-amber">Fintech & Invoice</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size: 8.5pt; color: #475569; margin-bottom: 8px;">
+        ট্রিপ শেষ হওয়ার পর ভাড়ার হিসাবের স্বচ্ছতা নিশ্চিত করতে উবার ভাউচারের মতো একটি প্রফেশনাল ডিজিটাল ইনভয়েস এবং ফ্রি বিকাশ স্যান্ডবক্স গেটওয়ে (টেস্টিং ও ডেমো প্রদর্শনীর জন্য সম্পূর্ণ ফ্রি)।
+      </p>
+      <div class="prompt-box">
+        <div class="prompt-box-title">📋 COPY-PASTE PROMPT: SANDBOX BKASH PAYMENT & PRINTABLE TRIP INVOICE</div>
+Please implement Phase 8: "Free Sandbox bKash Payment Gateway & Digital Trip Invoice Receipt" for Unified Ambulance System:
+
+1. Fare Calculation & Payment Schema:
+   - In `ambulance_bookings`, add `base_fare`, `per_km_rate`, `distance_km`, `total_fare`, `payment_method` ('cash', 'bkash', 'nagad'), `payment_status` ('pending', 'paid'), `transaction_id`.
+   - Calculate fare automatically upon trip completion: `Base Fare (e.g. 1000 BDT) + (Distance KM * 40 BDT)`.
+
+2. bKash Sandbox Checkout:
+   - Implement simulated / sandbox bKash payment modal with bKash official brand colors (Pink #e2136e), Demo Phone Number input, OTP (e.g. 1234), and Demo PIN (e.g. 12345).
+   - On successful transaction, save unique Transaction ID (e.g. `BKASH-TRX-XXXXXX`) and update payment status to `paid`.
+
+3. Digital Printable Receipt:
+   - Create view `resources/views/receipts/trip-invoice.blade.php` displaying official UEAS header, Trip Date, Patient Name, Driver Name, Pickup & Destination, Distance, Total Fare Breakdown, bKash TRX ID, and Emergency National Helpline (999).
+   - Add "Download PDF / Print Receipt" button with print media CSS styling.
+
+4. Write automated tests in `tests/Feature/TripPaymentAndInvoiceTest.php`.
+      </div>
+    </div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <!-- FEATURE 4 PROMPT -->
+  <div class="card-box">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge badge-blue">Feature 4</span>
+        স্বয়ংক্রিয় বাংলা এসএমএস নোটিফিকেশন ফলব্যাক (SMS Gateway Integration)
+      </div>
+      <span class="badge badge-purple">Telecommunication</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size: 8.5pt; color: #475569; margin-bottom: 8px;">
+        বাংলাদেশে সড়ক দুর্ঘটনা বা প্রত্যন্ত অঞ্চলে ইন্টারনেটের গতি কম থাকে। ড্রাইভার বুকিং বা এসওএস গ্রহণ করার সাথে সাথেই রোগীর দেওয়া ফোন নম্বরে স্বয়ংক্রিয় বাংলা এসএমএস চলে যাবে।
+      </p>
+      <div class="prompt-box">
+        <div class="prompt-box-title">📋 COPY-PASTE PROMPT: AUTOMATED BENGALI SMS NOTIFICATION GATEWAY</div>
+Please implement "Automated Bengali SMS Gateway Notification Channel" for Unified Ambulance System:
+
+1. SMS Service Integration:
+   - Create `App\Services\SmsGatewayService` supporting Bangladesh SMS API (e.g. Greenweb / SSL Wireless / BulkSMS BD or Mock SMS logger for local environment).
+   - Configurable in `.env`: `SMS_GATEWAY_API_KEY`, `SMS_SENDER_ID`, `SMS_DRIVER=log|greenweb`.
+
+2. Automated Triggers:
+   - On Driver Acceptance: Send SMS to `contact_phone`:
+     "জরুরি এম্বুলেন্স নিশ্চিত হয়েছে! চালক: {driver_name}, মোবাইল: {driver_phone}, এম্বুলেন্স: {vehicle_number}। লাইভ ট্র্যাকিং: {short_tracking_url}"
+   - On Driver Arrival: Send SMS: "আপনার এম্বুলেন্স চালক পিকআপ স্থানে পৌঁছেছেন।"
+   - On Trip Completion: Send SMS: "আপনার জরুরি ট্রিপ সফলভাবে সম্পন্ন হয়েছে। ভাড়া: {fare} টাকা।"
+
+3. Write tests in `tests/Feature/SmsNotificationServiceTest.php`.
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURE 5 PROMPT -->
+  <div class="card-box" style="margin-top: 16px;">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge badge-amber">Feature 5</span>
+        এআই-পাওয়ার্ড ইমার্জেন্সি ট্রায়াজ ও বিশেষায়িত হাসপাতাল রিকমেন্ডার (Gemini AI)
+      </div>
+      <span class="badge badge-red">AI & Clinical Safety</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size: 8.5pt; color: #475569; margin-bottom: 8px;">
+        রোগী বা স্বজনরা বিপদের মুহূর্তে বুঝতে পারেন না রোগীকে কোন হাসপাতালে নিয়ে গেলে সংশ্লিষ্ট স্পেশালিস্ট পাওয়া যাবে। জেমিনাই এআই রোগীর লক্ষণ শুনে অবিলম্বে জরুরি ক্যাটাগরি এবং সঠিক বিশেষায়িত হাসপাতাল নির্বাচন করে দেবে।
+      </p>
+      <div class="prompt-box">
+        <div class="prompt-box-title">📋 COPY-PASTE PROMPT: GEMINI AI EMERGENCY TRIAGE & HOSPITAL RECOMMENDER</div>
+Please implement "AI Emergency Symptom Triage & Specialized Hospital Recommender" for Unified Ambulance System:
+
+1. Gemini AI Triage Service:
+   - Create `App\Services\AiEmergencyTriageService` utilizing `google-genai` SDK or HTTP client with `GEMINI_API_KEY`.
+   - Input: Patient symptoms string (Bangla or English, e.g. "তীব্র বুকে ব্যথা, বাম হাত অবশ, শ্বাস নিতে কষ্ট হচ্ছে").
+   - Output JSON schema: `urgency_level` ('critical', 'urgent', 'standard'), `triage_code` ('CARDIAC', 'NEURO', 'TRAUMA', 'RESPIRATORY', 'MATERNITY', 'BURNS'), `suggested_action`, `recommended_specialty`.
+
+2. Hospital Matching:
+   - Query `hospitals` table matching recommended specialty (e.g., if CARDIAC, prioritize National Institute of Cardiovascular Diseases or National Heart Foundation; if BURNS, prioritize Sheikh Hasina National Institute of Burn).
+   - Display AI recommendation card on 1-Tap SOS modal and Emergency Request creation form.
+
+3. Write automated tests in `tests/Feature/AiEmergencyTriageTest.php`.
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURE 6 PROMPT -->
+  <div class="card-box" style="margin-top: 16px;">
+    <div class="card-header">
+      <div class="card-title">
+        <span class="badge badge-green">Feature 6</span>
+        ড্রাইভার শিফট অ্যানালিটিক্স, দৈনিক আয় ও ট্রিপ রিপোর্ট ড্যাশবোর্ড
+      </div>
+      <span class="badge badge-blue">Driver Productivity</span>
+    </div>
+    <div class="card-body">
+      <p style="font-size: 8.5pt; color: #475569; margin-bottom: 8px;">
+        এম্বুলেন্স চালকদের জন্য একটি প্রোডাক্টিভ পোর্টাল যেখানে তারা কত ঘণ্টা অনলাইনে ছিলেন, আজকের মোট আয়, কিলোমিটার ভ্রমণ ও সাপ্তাহিক আয়ের গ্রাফ দেখতে পারবেন।
+      </p>
+      <div class="prompt-box">
+        <div class="prompt-box-title">📋 COPY-PASTE PROMPT: DRIVER SHIFT & EARNINGS ANALYTICS</div>
+Please implement "Driver Shift, Trip History & Earnings Analytics Dashboard" for Unified Ambulance System:
+
+1. Shift & Earnings Tracking:
+   - Log driver online/offline toggle timestamps to calculate total daily online hours.
+   - Aggregate completed bookings and assignments: Daily Completed Trips, Total Distance (KM), Total Earnings (BDT).
+
+2. Analytics Dashboard UI:
+   - In Driver Portal, add "My Earnings & Trips" tab (`/driver/earnings`).
+   - Clean statistics summary cards: Today's Earnings, Weekly Total, Completed Trips, Average Response Time.
+   - Interactive Chart.js bar chart displaying trips and earnings for the last 7 days.
+   - Filterable completed trip history table with date picker and "Export to CSV/Excel" button.
+
+3. Write automated tests in `tests/Feature/DriverEarningsAnalyticsTest.php`.
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

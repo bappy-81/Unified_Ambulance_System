@@ -127,5 +127,15 @@
     "Swipe down to minimize": "ছোট করতে নিচে সোয়াইপ করুন",
     "Language Switcher": "ভাষা পরিবর্তনকারী",
     "Please correct the following:": "অনুগ্রহ করে নিম্নলিখিত তথ্য সংশোধন করুন:",
-    "pending": "অপেক্ষমাণ"
+    "pending": "অপেক্ষমাণ",
+    "Active Trip HUD": "সক্রিয় ট্রিপ কন্ট্রোল (HUD)",
+    "Complete Trip": "ট্রিপ সম্পন্ন করুন",
+    "Start Google Navigation": "গুগল নেভিগেশন শুরু করুন",
+    "Call Patient": "রোগীকে কল করুন",
+    "To Hospital/Dropoff": "হাসপাতাল/গন্তব্যে",
+    "To Patient Pickup": "রোগীর পিকআপে",
+    "Trip in progress — Ambulance locked to this trip": "ট্রিপ চলমান — এম্বুলেন্স এই ট্রিপে লক রয়েছে",
+    "Are you sure you want to mark this trip as completed? This will release your ambulance as available.": "আপনি কি নিশ্চিতভাবে এই ট্রিপটি সম্পন্ন হিসেবে চিহ্নিত করতে চান? এর ফলে আপনার এম্বুলেন্স পুনরায় সেবায় উন্মুক্ত হবে।",
+    "Trip marked as completed. Ambulance is now available.": "ট্রিপ সফলভাবে সম্পন্ন হয়েছে। এম্বুলেন্স এখন অন্যান্য সেবার জন্য উন্মুক্ত।",
+    "You already have an active ongoing trip.": "আপনার ইতিমধ্যে একটি সক্রিয় ট্রিপ চলমান রয়েছে।"
 }
