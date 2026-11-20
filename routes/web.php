@@ -32,8 +32,6 @@ Route::get('/language/{locale}', function (string $locale) {
     return redirect()->back(fallback: '/');
 })->name('language.switch');
 
-Route::get('/locale/{locale}', fn (string $locale) => redirect()->route('language.switch', ['locale' => $locale]));
-
 Route::get('/', function () {
     if (auth()->check()) {
         $dashboardRoutes = [
@@ -41,7 +39,6 @@ Route::get('/', function () {
             'dispatcher' => 'dispatch.dashboard',
             'operator' => 'operator.dashboard',
             'driver' => 'driver.dashboard',
-            'hospital_staff' => 'hospital.dashboard',
             'patient' => 'citizen.dashboard',
             'citizen' => 'citizen.dashboard',
         ];
@@ -104,7 +101,6 @@ Route::middleware('auth')->group(function () {
             'dispatcher' => 'dispatch.dashboard',
             'operator' => 'operator.dashboard',
             'driver' => 'driver.dashboard',
-            'hospital_staff' => 'hospital.dashboard',
             'patient' => 'citizen.dashboard',
             'citizen' => 'citizen.dashboard',
         ];
@@ -234,10 +230,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('hospital')->name('hospital.')->middleware('role:admin,hospital_staff')->group(function () {
-        Route::view('/dashboard', 'workspace', [
-            'title' => 'Hospital Dashboard',
-            'description' => 'View hospital-related coordination information.',
-        ])->name('dashboard');
+        Route::get('/dashboard', fn () => redirect()->route('dashboard'))->name('dashboard');
     });
 
     Route::prefix('citizen')->name('citizen.')->middleware('role:admin,patient,citizen')->group(function () {

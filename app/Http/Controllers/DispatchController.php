@@ -266,20 +266,6 @@ class DispatchController extends Controller
             ->with('success', 'Emergency request cancelled.');
     }
 
-    public function operatorIndex(Request $request): View
-    {
-        $assignments = AmbulanceAssignment::query()
-            ->with(['emergencyRequest', 'ambulance'])
-            ->when(
-                $request->user()->role === 'operator',
-                fn ($query) => $query->where('operator_id', $request->user()->id)
-            )
-            ->latest('assigned_at')
-            ->paginate(15);
-
-        return view('operator.assignments', compact('assignments'));
-    }
-
     public function operatorShow(Request $request, AmbulanceAssignment $assignment): View
     {
         $this->authorizeOperatorAssignment($request, $assignment);

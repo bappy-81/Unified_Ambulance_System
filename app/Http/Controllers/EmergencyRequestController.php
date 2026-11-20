@@ -109,16 +109,6 @@ class EmergencyRequestController extends Controller
         return view('emergency-requests.show', compact('emergencyRequest', 'activeAssignment'));
     }
 
-    public function reviewIndex(): View
-    {
-        return view('emergency-requests.index', [
-            'emergencyRequests' => EmergencyRequest::with('destinationHospital')
-                ->latest()
-                ->paginate(15),
-            'reviewQueue' => true,
-        ]);
-    }
-
     public function autoDispatch(
         Request $request,
         AutoDispatchService $autoDispatchService,

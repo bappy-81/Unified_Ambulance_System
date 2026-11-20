@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+tests
+.phpunit.result.cache
+*.log
+.env
+.env.example
+.env.backup
+Homestead.json
+Homestead.yaml
+Thumbs.db

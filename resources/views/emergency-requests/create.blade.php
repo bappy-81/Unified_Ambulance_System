@@ -14,6 +14,16 @@ Request an ambulance | UEAS
         <p class="tagline">EMERGENCY INTAKE</p>
         <h1>Request an ambulance</h1>
         <p class="form-intro">Submit an emergency request. A dispatcher will review it as soon as possible.</p>
+        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 14px 18px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <strong style="color: #991b1b; display: block; font-size: 14px;">🚨 Need immediate emergency ambulance dispatch?</strong>
+                <span style="color: #7f1d1d; font-size: 13px;">Use 1-Tap Emergency SOS or browse live ambulances for instant nearest driver matching with siren alert and live GPS tracking.</span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <a class="btn" href="{{ route('citizen.dashboard') }}" style="background: #dc2626; color: #ffffff; font-size: 13px; font-weight: 700; text-decoration: none; padding: 6px 12px; border-radius: 6px;">🚨 1-Tap SOS</a>
+                <a class="btn" href="{{ route('marketplace.index') }}" style="background: #0284c7; color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none; padding: 6px 12px; border-radius: 6px;">🚑 Live Map</a>
+            </div>
+        </div>
         <form class="management-form" method="POST" action="{{ route('emergency-requests.store') }}">
             @csrf
             <label for="caller_name">Caller name</label>

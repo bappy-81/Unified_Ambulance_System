@@ -13,7 +13,7 @@
 /.zed
 /auth.json
 /node_modules
-/public/build
+# /public/build
 /public/hot
 /public/storage
 /storage/*.key
@@ -22,5 +22,5 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
-__pycache__/
-extracted_ma_cn_ai/
+
+.vercel

@@ -8,7 +8,7 @@ Patient dashboard | UEAS
 <main class="management-page">
         <p class="tagline">YOUR EMERGENCY REQUESTS</p>
         <h1>Patient dashboard</h1>
-        <div class="management-actions" style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div class="management-actions" style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px;">
             <button type="button" class="emergency-sos-pulse-btn js-open-emergency-sos-modal" aria-label="1-Tap Emergency SOS">
                 <span class="sos-icon-pulse">🚨</span>
                 <span class="sos-text">
@@ -16,9 +16,12 @@ Patient dashboard | UEAS
                     <small>Auto-Dispatch Nearest Driver</small>
                 </span>
             </button>
-            <a class="btn" href="{{ route('emergency-requests.create') }}">Request an ambulance</a>
-            <a class="secondary-button" href="{{ route('marketplace.index') }}">Find an ambulance</a>
-            <a class="secondary-button" href="{{ route('live-map.index') }}">Live tracking map</a>
+            <a class="btn" href="{{ route('marketplace.index') }}" style="background: #0284c7; color: #ffffff; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                <span>🚑</span> {{ __('Find an ambulance') }}
+            </a>
+            <a class="secondary-button" href="{{ route('live-map') }}" style="display: inline-flex; align-items: center; gap: 6px;">
+                <span>📍</span> {{ __('Live Map') }}
+            </a>
         </div>
         <p class="form-intro">Enter your pickup and destination locations with district, upazila, and contact number to find nearby available ambulances.</p>
         @if ($recentNotifications->isNotEmpty())

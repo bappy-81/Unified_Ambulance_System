@@ -6,7 +6,17 @@
     <meta name="theme-color" content="#f3f9f7">
 
     <title>{{ __('Unified Emergency Ambulance System') }}</title>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('ueas-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            if (savedTheme === 'dark') document.documentElement.classList.add('dark-theme');
+        })();
+    </script>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body class="landing-page">
@@ -36,6 +46,13 @@
                     <a class="landing-nav-login" href="{{ route('login') }}">{{ __('Log in') }}</a>
                     <a class="landing-button landing-button-primary landing-nav-action" href="{{ route('register') }}">{{ __('Create account') }}</a>
                 @endauth
+
+                {{-- Clean Dark/Light Theme Toggle --}}
+                <button type="button" class="theme-toggle-btn landing-theme-toggle" aria-label="{{ __('Toggle Dark/Light Mode') }}" title="{{ __('Toggle Dark/Light Mode') }}">
+                    <span class="theme-icon theme-icon-moon" aria-hidden="true">🌙</span>
+                    <span class="theme-icon theme-icon-sun" aria-hidden="true">☀️</span>
+                    <span class="theme-toggle-label sr-only">{{ __('Toggle Theme') }}</span>
+                </button>
 
                 {{-- Clean Language Switcher (EN | বাংলা) toggle --}}
                 <div class="app-lang-switcher landing-lang-switcher" aria-label="{{ __('Language Switcher') }}">
@@ -206,5 +223,6 @@
         <div class="landing-footer-bottom"><span>© {{ date('Y') }} UEAS. {{ __('All rights reserved.') }}</span><span>{{ __('Unified Emergency Ambulance System') }}</span></div>
     </footer>
     @include('components.emergency-sos-modal')
+    <script src="{{ asset('js/app.js') }}" defer></script>
 </body>
 </html>

@@ -137,5 +137,9 @@
     "Trip in progress — Ambulance locked to this trip": "Trip in progress — Ambulance locked to this trip",
     "Are you sure you want to mark this trip as completed? This will release your ambulance as available.": "Are you sure you want to mark this trip as completed? This will release your ambulance as available.",
     "Trip marked as completed. Ambulance is now available.": "Trip marked as completed. Ambulance is now available.",
-    "You already have an active ongoing trip.": "You already have an active ongoing trip."
+    "You already have an active ongoing trip.": "You already have an active ongoing trip.",
+    "Toggle Dark/Light Mode": "Toggle Dark/Light Mode",
+    "Toggle Theme": "Toggle Theme",
+    "Dark Mode": "Dark Mode",
+    "Light Mode": "Light Mode"
 }

@@ -12,7 +12,14 @@
                 <h1>{{ $reviewQueue ? 'Emergency requests' : 'My emergency requests' }}</h1>
             </div>
             @unless ($reviewQueue)
-                <a class="btn" href="{{ route('emergency-requests.create') }}">New emergency request</a>
+                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+                    <button type="button" class="btn js-open-emergency-sos-modal" style="background: #dc2626; color: #ffffff; font-weight: 700; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        <span>🚨</span> {{ __('1-Tap Emergency SOS') }}
+                    </button>
+                    <a class="btn" href="{{ route('marketplace.index') }}" style="background: #0284c7; color: #ffffff; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                        <span>🚑</span> {{ __('Find an ambulance') }}
+                    </a>
+                </div>
             @endunless
         </div>
         <div class="table-scroll">
@@ -37,4 +44,7 @@
         </div>
         {{ $emergencyRequests->links() }}
     </main>
+    @unless ($reviewQueue)
+        @include('components.emergency-sos-modal')
+    @endunless
 @endsection
