@@ -11,6 +11,7 @@ class DriverApplication extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'name',
         'email',
         'password',
@@ -25,6 +26,9 @@ class DriverApplication extends Model
         'vehicle_type',
         'district_id',
         'upazila_id',
+        'status',
+        'admin_notes',
+        'reviewed_at',
     ];
 
     protected $hidden = ['password'];

@@ -9,11 +9,25 @@ Patient registration | UEAS
 @section('content')
 <main class="auth-card">
         <a class="auth-brand" href="/">UEAS</a>
+        @php($reqAmbulance = request('request_ambulance', session('pending_request_ambulance_id')))
         <h1>Create a patient account</h1>
         <p class="auth-intro">Register with your contact details and start using the service.</p>
 
+        @if ($reqAmbulance)
+            <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 8px; padding: 12px; margin-bottom: 16px; color: #065f46; font-size: 14px; display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 18px;">🚑</span>
+                <div>
+                    <strong>Fast-Track Ambulance Request:</strong>
+                    <div>Create your patient account to immediately request this driver.</div>
+                </div>
+            </div>
+        @endif
+
         <form method="POST" action="{{ route('register.patient') }}">
             @csrf
+            @if ($reqAmbulance)
+                <input type="hidden" name="request_ambulance" value="{{ $reqAmbulance }}">
+            @endif
 
             <label for="name">Name</label>
             <input id="name" name="name" type="text" value="{{ old('name') }}" required autofocus autocomplete="name">
@@ -70,6 +84,10 @@ Patient registration | UEAS
         </form>
 
         <p class="auth-switch">Wrong account type? <a href="{{ route('register') }}">Choose again</a></p>
-        <p class="auth-switch">Already registered? <a href="{{ route('login', ['type' => 'patient']) }}">Log in</a></p>
+        @if (!empty($reqAmbulance))
+            <p class="auth-switch">Already registered? <a href="{{ route('login', ['type' => 'patient', 'request_ambulance' => $reqAmbulance]) }}">Log in</a></p>
+        @else
+            <p class="auth-switch">Already registered? <a href="{{ route('login', ['type' => 'patient']) }}">Log in</a></p>
+        @endif
     </main>
 @endsection

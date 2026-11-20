@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Ambulance;
+use App\Models\AmbulanceAssignment;
 use App\Models\AmbulanceBooking;
 use App\Models\DriverProfileChangeRequest;
+use App\Models\EmergencyRequest;
 use App\Services\AmbulanceBookingNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -21,16 +23,31 @@ class DriverPortalController extends Controller
             ->with('hospital')
             ->firstOrFail();
 
+        $incomingEmergencyRequest = EmergencyRequest::where('current_candidate_driver_id', $request->user()->id)
+            ->where('auto_dispatch_status', 'searching')
+            ->where('status', 'pending')
+            ->latest()
+            ->first();
+
+        $activeEmergencyAssignments = AmbulanceAssignment::where('operator_id', $request->user()->id)
+            ->whereNull('released_at')
+            ->with(['emergencyRequest.user', 'ambulance'])
+            ->latest('assigned_at')
+            ->get();
+
         return view('driver.dashboard', [
             'ambulance' => $ambulance,
             'verificationUpdatePending' => DriverProfileChangeRequest::where('user_id', $request->user()->id)
                 ->where('status', 'pending')
+                ->where('is_first_time', false)
                 ->exists(),
             'pendingBookings' => $ambulance->bookings()
                 ->where('status', 'pending')
                 ->with('patient')
                 ->latest()
                 ->get(),
+            'incomingEmergencyRequest' => $incomingEmergencyRequest,
+            'activeEmergencyAssignments' => $activeEmergencyAssignments,
         ]);
     }
 
@@ -91,13 +108,16 @@ class DriverPortalController extends Controller
                 ->where('driver_user_id', $request->user()->id)
                 ->firstOrFail();
 
-            if (! $ambulance->is_active || ! in_array($ambulance->status, ['available', 'booked'], true)) {
+            if (! $ambulance->is_active || $ambulance->status !== 'available') {
                 return null;
             }
 
-            if ($ambulance->assignments()->whereNull('released_at')->exists()) {
+            if (
+                $ambulance->assignments()->whereNull('released_at')->exists()
+                || $ambulance->bookings()->where('status', 'accepted')->exists()
+            ) {
                 throw ValidationException::withMessages([
-                    'status' => 'Location sharing is unavailable while your ambulance is assigned to an emergency dispatch.',
+                    'status' => 'Location sharing is unavailable while your ambulance is assigned.',
                 ]);
             }
 
@@ -131,6 +151,7 @@ class DriverPortalController extends Controller
             'bookings' => $ambulance->bookings()->with('patient')->latest()->paginate(15),
             'verificationUpdatePending' => $request->user()->driverProfileChangeRequests()
                 ->where('status', 'pending')
+                ->where('is_first_time', false)
                 ->exists(),
         ]);
     }
@@ -144,6 +165,7 @@ class DriverPortalController extends Controller
             'booking' => $booking,
             'verificationUpdatePending' => $request->user()->driverProfileChangeRequests()
                 ->where('status', 'pending')
+                ->where('is_first_time', false)
                 ->exists(),
         ]);
     }
@@ -214,7 +236,12 @@ class DriverPortalController extends Controller
 
     private function ensureNoPendingVerificationUpdate(int $driverId): void
     {
-        if (DriverProfileChangeRequest::where('user_id', $driverId)->where('status', 'pending')->exists()) {
+        $hasBlockingUpdate = DriverProfileChangeRequest::where('user_id', $driverId)
+            ->where('status', 'pending')
+            ->where('is_first_time', false)
+            ->exists();
+
+        if ($hasBlockingUpdate) {
             throw ValidationException::withMessages([
                 'status' => 'Your ambulance is temporarily blocked while your verification update is under review.',
             ]);

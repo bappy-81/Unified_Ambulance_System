@@ -33,20 +33,34 @@ Edit profile | UEAS
                     <option value="">Select a district first</option>
                 </select>
             @endif
+            <div id="password-section" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+                <label for="password">Change password <small style="color: #64748b; font-weight: normal;">(leave blank to keep current password)</small></label>
+                <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" placeholder="New password (at least 8 characters)">
+
+                <label for="password_confirmation">Confirm new password</label>
+                <input id="password_confirmation" name="password_confirmation" type="password" minlength="8" autocomplete="new-password" placeholder="Confirm new password">
+            </div>
             <button class="btn" type="submit">Save profile</button>
         </form>
 
         @if ($user->role === 'driver' && $user->driverApplication)
-            <h2>Request document or ambulance update</h2>
-            <p class="form-intro">Changes to your profile identity details above are immediate. Replacement verification documents or ambulance details need admin approval. After you submit, your ambulance will be temporarily unavailable and you cannot manage bookings until the admin reviews your update. It will automatically return to its previous availability after approval or rejection.</p>
+            @php($isFirstTimeVerification = ! (bool) $user->initial_verification_completed)
+            <h2>{{ $isFirstTimeVerification ? 'Submit verification documents' : 'Request document or ambulance update' }}</h2>
+            <p class="form-intro">
+                @if ($isFirstTimeVerification)
+                    Your account was added directly by an administrator. Please upload your verification documents (driving licence, NID, etc.) below for administrative verification. <strong>Your ambulance and booking controls will NOT be blocked during this initial submission.</strong>
+                @else
+                    Changes to your profile identity details above are immediate. Replacement verification documents or ambulance details need admin approval. After you submit, your ambulance will be temporarily unavailable and you cannot manage bookings until the admin reviews your update. It will automatically return to its previous availability after approval or rejection.
+                @endif
+            </p>
             @if ($pendingChangeRequest)
                 <p class="status-message">Update request #{{ $pendingChangeRequest->id }} is pending. You can submit another request after it has been reviewed.</p>
             @else
                 <form class="management-form" method="POST" action="{{ route('driver.profile.verification-update') }}" enctype="multipart/form-data">
                     @csrf
-                    <label for="vehicle_number">New ambulance registration number (optional)</label>
+                    <label for="vehicle_number">New ambulance registration number</label>
                     <input id="vehicle_number" name="vehicle_number" maxlength="50" value="{{ old('vehicle_number') }}">
-                    <label for="vehicle_type">New ambulance type (optional)</label>
+                    <label for="vehicle_type">New ambulance type</label>
                     <select id="vehicle_type" name="vehicle_type">
                         <option value="">No change</option>
                         @foreach ($ambulanceTypes as $type)
@@ -64,10 +78,16 @@ Edit profile | UEAS
                     <input id="ambulance_photo" name="ambulance_photo" type="file" accept="image/jpeg,image/png,image/webp">
                     <label for="ambulance_license">Replacement ambulance licence</label>
                     <input id="ambulance_license" name="ambulance_license" type="file" accept="image/jpeg,image/png,image/webp">
-                    <label class="checkbox-label" for="confirm_temporary_block">
-                        <input id="confirm_temporary_block" name="confirm_temporary_block" type="checkbox" value="1" required @checked(old('confirm_temporary_block'))>
-                        I understand that submitting this update will temporarily block my ambulance and booking controls until admin review.
-                    </label>
+                    @if ($isFirstTimeVerification)
+                        <div style="margin: 12px 0; padding: 10px 14px; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; color: #065f46; font-size: 13px;">
+                            ✚ <strong>First-time submission guarantee:</strong> Your ambulance and booking capabilities will remain active while the administrator verifies your documents.
+                        </div>
+                    @else
+                        <label class="checkbox-label" for="confirm_temporary_block">
+                            <input id="confirm_temporary_block" name="confirm_temporary_block" type="checkbox" value="1" required @checked(old('confirm_temporary_block'))>
+                            I understand that submitting this update will temporarily block my ambulance and booking controls until admin review.
+                        </label>
+                    @endif
                     <button class="secondary-button" type="submit">Submit for admin approval</button>
                 </form>
             @endif

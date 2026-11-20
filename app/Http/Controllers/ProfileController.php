@@ -74,6 +74,7 @@ class ProfileController extends Controller
             ],
             'phone' => ['required', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:500'],
+            'password' => ['nullable', 'confirmed', 'min:8'],
         ];
 
         if ($user->role === 'driver') {
@@ -104,6 +105,12 @@ class ProfileController extends Controller
                 'phone' => $validated['phone'],
                 'address' => $validated['address'] ?? null,
             ];
+
+            if (! empty($validated['password'])) {
+                $profileDetails['password'] = $validated['password'];
+                $profileDetails['must_change_password'] = false;
+            }
+
             $lockedUser->update($profileDetails);
 
             if ($lockedUser->role !== 'driver') {
@@ -112,7 +119,12 @@ class ProfileController extends Controller
 
             $application = $lockedUser->driverApplication()->lockForUpdate()->first();
             if ($application) {
-                $application->update($profileDetails);
+                $application->update([
+                    'name' => $profileDetails['name'],
+                    'email' => $profileDetails['email'],
+                    'phone' => $profileDetails['phone'],
+                    'address' => $profileDetails['address'],
+                ]);
             }
 
             if (isset($validated['district_id'], $validated['upazila_id'])) {
@@ -151,8 +163,9 @@ class ProfileController extends Controller
 
         $application = $user->driverApplication()->firstOrFail();
         $ambulance = Ambulance::where('driver_user_id', $user->id)->firstOrFail();
-        $validated = $request->validate([
-            'confirm_temporary_block' => ['required', 'accepted'],
+        $isFirstTime = ! (bool) $user->initial_verification_completed;
+
+        $rules = [
             'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'driving_license' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'nid' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
@@ -168,7 +181,15 @@ class ProfileController extends Controller
                     ->where(fn ($query) => $query->where('status', 'pending')),
             ],
             'vehicle_type' => ['nullable', 'required_with:vehicle_number', Rule::in(AmbulanceType::values())],
-        ]);
+        ];
+
+        if (! $isFirstTime) {
+            $rules['confirm_temporary_block'] = ['required', 'accepted'];
+        } else {
+            $rules['confirm_temporary_block'] = ['nullable'];
+        }
+
+        $validated = $request->validate($rules);
 
         $documentFields = [
             'profile_photo' => 'profile_photo_path',
@@ -186,7 +207,7 @@ class ProfileController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($user, $ambulance, $request, $validated, $documentFields): void {
+        DB::transaction(function () use ($user, $ambulance, $request, $validated, $documentFields, $isFirstTime): void {
             $lockedAmbulance = Ambulance::query()->lockForUpdate()->findOrFail($ambulance->id);
 
             if ($user->driverProfileChangeRequests()->where('status', 'pending')->exists()) {
@@ -221,17 +242,19 @@ class ProfileController extends Controller
             $user->driverProfileChangeRequests()->create([
                 ...$changes,
                 'previous_ambulance_status' => $lockedAmbulance->status,
+                'is_first_time' => $isFirstTime,
             ]);
 
-            if ($lockedAmbulance->status === 'available') {
+            if (! $isFirstTime && $lockedAmbulance->status === 'available') {
                 $lockedAmbulance->update(['status' => 'unavailable']);
             }
         });
 
-        return redirect()->route('profile.show')->with(
-            'success',
-            'Your update was submitted. Your ambulance is temporarily unavailable until an admin reviews your documents.'
-        );
+        $message = $isFirstTime
+            ? 'Your verification documents were submitted for admin review. Your ambulance remains active.'
+            : 'Your update was submitted. Your ambulance is temporarily unavailable until an admin reviews your documents.';
+
+        return redirect()->route('profile.show')->with('success', $message);
     }
 
     public function adminUpdateIndex(): View
@@ -299,6 +322,7 @@ class ProfileController extends Controller
                 }
             }
 
+            $user->initial_verification_completed = true;
             $user->save();
             $ambulance->save();
             $application->save();

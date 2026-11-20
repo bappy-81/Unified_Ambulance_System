@@ -18,7 +18,7 @@ Emergency request #{{ $emergencyRequest->id }} | UEAS
         <p class="form-intro">Submitted {{ $emergencyRequest->created_at->format('F j, Y \a\t H:i') }}. A dispatcher will review this request.</p>
         <dl class="details-grid emergency-details">
             <dt>Caller</dt><dd>{{ $emergencyRequest->caller_name }}</dd>
-            <dt>Phone</dt><dd>{{ $emergencyRequest->phone }}</dd>
+            <dt>Phone</dt><dd><a href="tel:{{ $emergencyRequest->phone }}" style="font-weight: 700; color: #16a34a; text-decoration: underline;">📞 {{ $emergencyRequest->phone }} (Click to call)</a></dd>
             <dt>Emergency type</dt><dd>{{ $emergencyRequest->emergency_type }}</dd>
             <dt>Patient count</dt><dd>{{ $emergencyRequest->patient_count ?? 'Not specified' }}</dd>
             <dt>Pickup address</dt><dd>{{ $emergencyRequest->pickup_address }}</dd>

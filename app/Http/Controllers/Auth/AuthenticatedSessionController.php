@@ -57,6 +57,15 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if (in_array($user->role, ['patient', 'citizen'], true)) {
+            $ambulanceId = $request->input('request_ambulance')
+                ?: $request->session()->pull('pending_request_ambulance_id');
+
+            if ($ambulanceId) {
+                return redirect()->route('marketplace.direct-request', ['ambulance' => $ambulanceId]);
+            }
+        }
+
         $dashboardRoutes = [
             'patient' => 'citizen.dashboard',
             'citizen' => 'citizen.dashboard',

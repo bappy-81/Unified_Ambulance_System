@@ -33,8 +33,13 @@ Route::get('/', function () {
     return view('home');
 });
 
-Route::get('/live-map', [LiveMapController::class, 'index'])->name('live-map.index');
+Route::get('/live-map', [MarketplaceController::class, 'publicLiveMap'])->name('live-map');
+Route::get('/live-fleet-map', [LiveMapController::class, 'index'])->name('live-map.index');
 Route::get('/live-map/data', [LiveMapController::class, 'data'])->name('live-map.data');
+Route::get('/public/available-ambulances', [MarketplaceController::class, 'publicAvailableAmbulances'])->name('public.available-ambulances');
+Route::get('/marketplace/ambulances/{ambulance}/request', [MarketplaceController::class, 'directRequest'])->name('marketplace.direct-request');
+Route::post('/emergency-requests/auto-dispatch', [EmergencyRequestController::class, 'autoDispatch'])->name('emergency-requests.auto-dispatch');
+Route::get('/emergency-requests/{emergencyRequest}/auto-status', [EmergencyRequestController::class, 'autoStatus'])->name('emergency-requests.auto-status');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -148,6 +153,8 @@ Route::middleware('auth')->group(function () {
             ->name('bookings.show');
         Route::post('/bookings/{booking}/respond', [DriverPortalController::class, 'respond'])
             ->name('bookings.respond');
+        Route::post('/emergency-requests/{emergencyRequest}/respond', [EmergencyRequestController::class, 'respondAutoDispatch'])
+            ->name('emergency-requests.respond');
     });
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
@@ -155,6 +162,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports', [DashboardController::class, 'reports'])->name('reports');
 
         Route::resource('hospitals', HospitalController::class);
+        Route::get('/ambulances/{ambulance}/photo', [AmbulanceController::class, 'photo'])
+            ->name('ambulances.photo');
         Route::resource('ambulances', AmbulanceController::class);
         Route::get('/driver-applications', [DriverApplicationController::class, 'adminIndex'])
             ->name('driver-applications.index');
