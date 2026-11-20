@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title')
-Live Ambulance Map | UEAS
+{{ __('Live Ambulance Map') }} | UEAS
 @endsection
 
 @push('styles')
@@ -19,10 +19,74 @@ Live Ambulance Map | UEAS
 
     @media (max-width: 900px) {
         .livemap-container {
-            grid-template-columns: 1fr;
-            grid-template-rows: auto 1fr;
+            display: block;
+            position: relative;
+            height: calc(100vh - 64px);
+            min-height: 500px;
+            overflow: hidden;
+        }
+
+        .livemap-view {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .livemap-sidebar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1000;
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.18);
+            border: 1px solid #e2e8f0;
+            border-bottom: none;
+            max-height: 80vh;
             height: auto;
-            min-height: calc(100vh - 72px);
+            transform: translateY(calc(100% - 72px));
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .livemap-sidebar.is-expanded {
+            transform: translateY(0);
+        }
+
+        .livemap-header {
+            padding: 10px 18px 12px 18px;
+            cursor: pointer;
+            touch-action: pan-y;
+            user-select: none;
+        }
+
+        .livemap-handle-bar {
+            width: 42px;
+            height: 4.5px;
+            background: #cbd5e1;
+            border-radius: 3px;
+            margin: 0 auto 8px auto;
+        }
+
+        .livemap-sheet-toggle-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11.5px;
+            color: #0284c7;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+    }
+
+    @media (min-width: 901px) {
+        .livemap-handle-bar,
+        .livemap-sheet-toggle-hint {
+            display: none;
         }
     }
 
@@ -338,25 +402,27 @@ Live Ambulance Map | UEAS
 
 @section('content')
 <div class="livemap-container">
-    {{-- Sidebar --}}
-    <aside class="livemap-sidebar">
-        <div class="livemap-header">
-            <h1><span class="live-pulse" aria-hidden="true"></span> Live Available Ambulances</h1>
-            <p class="livemap-subtitle">View active drivers in real-time and request an ambulance instantly.</p>
+    {{-- Sidebar (Desktop Left Column & Mobile Bottom Sheet Drawer) --}}
+    <aside class="livemap-sidebar" id="liveMapSidebar" role="region" aria-label="{{ __('Live Available Ambulances') }}">
+        <div class="livemap-header" id="liveMapHeader">
+            <div class="livemap-handle-bar"></div>
+            <h1><span class="live-pulse" aria-hidden="true"></span> {{ __('Live Available Ambulances') }}</h1>
+            <p class="livemap-subtitle">{{ __('View active drivers in real-time and request an ambulance instantly.') }}</p>
+            <span class="livemap-sheet-toggle-hint" id="liveMapToggleHint">▲ {{ __('Swipe up to view details') }}</span>
         </div>
 
         {{-- Device Location Box --}}
         <div class="location-banner unauthorized" id="location-banner">
             <div class="location-banner-title">
                 <span>📍</span>
-                <span id="loc-status-title">Device Location Required</span>
+                <span id="loc-status-title">{{ __('Device Location Required') }}</span>
             </div>
             <p class="location-banner-desc" id="loc-status-desc">
-                Please turn on device location to calculate exact distance and find the nearest emergency ambulance.
+                {{ __('Please turn on device location to calculate exact distance and find the nearest emergency ambulance.') }}
             </p>
             <button class="btn-locate" id="btn-request-location" type="button">
                 <span>📍</span>
-                <span id="loc-btn-text">Turn On Device Location</span>
+                <span id="loc-btn-text">{{ __('Turn On Device Location') }}</span>
             </button>
         </div>
 
@@ -364,7 +430,7 @@ Live Ambulance Map | UEAS
         <div class="drivers-list-container" id="drivers-list">
             <div class="empty-drivers">
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                <p>Loading available ambulances...</p>
+                <p>{{ __('Loading available ambulances...') }}</p>
             </div>
         </div>
     </aside>
@@ -373,8 +439,8 @@ Live Ambulance Map | UEAS
     <main class="livemap-view">
         <div class="map-floating-bar" id="map-counter-bar">
             <span class="live-pulse" aria-hidden="true"></span>
-            <span id="live-driver-count">0 Available Driver(s)</span>
-            <button class="btn-locate" id="btn-recenter" style="padding: 4px 10px; font-size: 12px;" type="button">Center Me</button>
+            <span id="live-driver-count">0 {{ __('Available Driver(s)') }}</span>
+            <button class="btn-locate" id="btn-recenter" style="padding: 4px 10px; font-size: 12px;" type="button">{{ __('Center Me') }}</button>
         </div>
         <div id="live-available-map"></div>
     </main>
@@ -402,6 +468,9 @@ Live Ambulance Map | UEAS
     const driversList = document.getElementById('drivers-list');
     const driverCountEl = document.getElementById('live-driver-count');
     const btnRecenter = document.getElementById('btn-recenter');
+    const sidebar = document.getElementById('liveMapSidebar');
+    const header = document.getElementById('liveMapHeader');
+    const toggleHint = document.getElementById('liveMapToggleHint');
 
     function initMap() {
         map = L.map('live-available-map', {
@@ -425,16 +494,65 @@ Live Ambulance Map | UEAS
 
         // Try getting location right away
         requestDeviceLocation();
+
+        initMobileSheetGestures();
+    }
+
+    function initMobileSheetGestures() {
+        if (!sidebar || !header) return;
+
+        let startY = 0;
+        let currentY = 0;
+        let isTouching = false;
+
+        header.addEventListener('touchstart', (e) => {
+            startY = e.touches[0].clientY;
+            isTouching = true;
+        }, { passive: true });
+
+        header.addEventListener('touchmove', (e) => {
+            if (!isTouching) return;
+            currentY = e.touches[0].clientY;
+        }, { passive: true });
+
+        header.addEventListener('touchend', () => {
+            if (!isTouching) return;
+            isTouching = false;
+            const diffY = currentY - startY;
+            if (currentY !== 0) {
+                if (diffY < -30) {
+                    sidebar.classList.add('is-expanded');
+                    if (toggleHint) toggleHint.textContent = '▼ ' + @json(__('Swipe down to minimize'));
+                } else if (diffY > 30) {
+                    sidebar.classList.remove('is-expanded');
+                    if (toggleHint) toggleHint.textContent = '▲ ' + @json(__('Swipe up to view details'));
+                }
+            }
+            startY = 0;
+            currentY = 0;
+        });
+
+        header.addEventListener('click', (e) => {
+            if (e.target.closest('button, a')) return;
+            if (window.innerWidth <= 900) {
+                sidebar.classList.toggle('is-expanded');
+                if (sidebar.classList.contains('is-expanded')) {
+                    if (toggleHint) toggleHint.textContent = '▼ ' + @json(__('Swipe down to minimize'));
+                } else {
+                    if (toggleHint) toggleHint.textContent = '▲ ' + @json(__('Swipe up to view details'));
+                }
+            }
+        });
     }
 
     function requestDeviceLocation() {
         if (!navigator.geolocation) {
-            updateLocationBanner('error', 'Unsupported', 'Geolocation is not supported by your browser.');
+            updateLocationBanner('error', @json(__('Unsupported')), @json(__('Geolocation is not supported by your browser.')));
             fetchAmbulances();
             return;
         }
 
-        locBtnText.textContent = 'Detecting location...';
+        locBtnText.textContent = @json(__('Detecting location...'));
         btnRequestLoc.disabled = true;
 
         navigator.geolocation.getCurrentPosition(
@@ -444,8 +562,8 @@ Live Ambulance Map | UEAS
                     lng: pos.coords.longitude
                 };
 
-                updateLocationBanner('success', 'Location Detected', 'GPS location active. Showing closest ambulances first.');
-                locBtnText.textContent = 'Location Active (Refresh)';
+                updateLocationBanner('success', @json(__('Location Detected')), @json(__('GPS location active. Showing closest ambulances first.')));
+                locBtnText.textContent = @json(__('Location Active (Refresh)'));
                 btnRequestLoc.disabled = false;
 
                 // Center map on user
@@ -463,7 +581,7 @@ Live Ambulance Map | UEAS
                     });
                     userMarker = L.marker([userCoords.lat, userCoords.lng], { icon: userIcon })
                         .addTo(map)
-                        .bindPopup('<strong>📍 Your Location</strong>')
+                        .bindPopup('<strong>📍 ' + @json(__('Your Location')) + '</strong>')
                         .openPopup();
                 }
 
@@ -471,12 +589,12 @@ Live Ambulance Map | UEAS
             },
             (err) => {
                 console.warn('Geolocation error:', err);
-                let message = 'Location access was denied or timed out. You can still view available drivers.';
+                let message = @json(__('Location access was denied or timed out. You can still view available drivers.'));
                 if (err.code === 1) {
-                    message = 'Please allow location permission in your browser to see distance.';
+                    message = @json(__('Please allow location permission in your browser to see distance.'));
                 }
-                updateLocationBanner('unauthorized', 'Location Disabled', message);
-                locBtnText.textContent = 'Enable Location';
+                updateLocationBanner('unauthorized', @json(__('Location Disabled')), message);
+                locBtnText.textContent = @json(__('Turn On Device Location'));
                 btnRequestLoc.disabled = false;
 
                 fetchAmbulances();
@@ -508,18 +626,18 @@ Live Ambulance Map | UEAS
             })
             .catch(err => {
                 console.error('Failed to load ambulances:', err);
-                driversList.innerHTML = '<div class="empty-drivers"><p>Could not load ambulances. Please check your connection.</p></div>';
+                driversList.innerHTML = '<div class="empty-drivers"><p>' + @json(__('Could not load ambulances. Please check your connection.')) + '</p></div>';
             });
     }
 
     function renderAmbulanceList(ambulances) {
-        driverCountEl.textContent = `${ambulances.length} Available Driver(s)`;
+        driverCountEl.textContent = `${ambulances.length} ` + @json(__('Available Driver(s)'));
 
         if (ambulances.length === 0) {
             driversList.innerHTML = `
                 <div class="empty-drivers">
                     <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
-                    <p>No available ambulances found at this moment.</p>
+                    <p>${@json(__('No available ambulances found at this moment.'))}</p>
                 </div>
             `;
             return;
@@ -527,8 +645,14 @@ Live Ambulance Map | UEAS
 
         let html = '';
         ambulances.forEach(amb => {
+            let etaMinutes = '';
+            if (amb.distance_km !== null) {
+                const estM = Math.max(1, Math.round((amb.distance_km / 30) * 60));
+                etaMinutes = ` • Est. ${estM} min${estM > 1 ? 's' : ''}`;
+            }
+
             const distanceBadge = amb.distance_km !== null 
-                ? `<span class="driver-distance-badge">🟢 ${amb.distance_km} km away</span>`
+                ? `<span class="driver-distance-badge">🟢 ${amb.distance_km} km away${etaMinutes}</span>`
                 : (amb.service_area ? `<span class="driver-distance-badge" style="color: #475569; background: #f1f5f9;">📍 ${amb.service_area}</span>` : '');
 
             const hospitalText = amb.hospital_name ? `<span>🏥 Based at ${amb.hospital_name}</span>` : '';
@@ -551,7 +675,7 @@ Live Ambulance Map | UEAS
 
                     <div class="driver-actions">
                         <a class="btn-request" href="${amb.request_url}">
-                            <span>🚑 Request Ambulance</span>
+                            <span>🚑 ${@json(__('Request Ambulance'))}</span>
                         </a>
                         ${amb.has_coordinates ? `<button class="btn-center-map" type="button" onclick="focusAmbulance(${amb.id})">Map</button>` : ''}
                     </div>
@@ -585,8 +709,8 @@ Live Ambulance Map | UEAS
                     <div style="min-width: 180px; padding: 4px;">
                         <h4 style="margin: 0 0 4px 0; font-size: 14px; font-weight: 700; color: #0f172a;">${amb.driver_name}</h4>
                         <div style="font-size: 12px; color: #64748b; margin-bottom: 6px;">${amb.type} · ${amb.vehicle_number}</div>
-                        ${amb.distance_km !== null ? `<div style="font-size: 12px; font-weight: 600; color: #059669; margin-bottom: 8px;">🟢 ${amb.distance_km} km from you</div>` : ''}
-                        <a href="${amb.request_url}" style="display: block; width: 100%; text-align: center; padding: 6px 12px; background: #dc2626; color: #fff; font-size: 12px; font-weight: 600; text-decoration: none; border-radius: 4px;">Request This Ambulance</a>
+                        ${amb.distance_km !== null ? `<div style="font-size: 12px; font-weight: 600; color: #059669; margin-bottom: 8px;">🟢 ${amb.distance_km} km away</div>` : ''}
+                        <a href="${amb.request_url}" style="display: block; width: 100%; text-align: center; padding: 6px 12px; background: #dc2626; color: #fff; font-size: 12px; font-weight: 600; text-decoration: none; border-radius: 4px;">${@json(__('Request This Ambulance'))}</a>
                     </div>
                 `);
 
@@ -608,6 +732,9 @@ Live Ambulance Map | UEAS
         }
         const card = document.getElementById(`driver-card-${ambId}`);
         if (card) {
+            if (window.innerWidth <= 900) {
+                sidebar.classList.add('is-expanded');
+            }
             card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             card.style.borderColor = '#0284c7';
             setTimeout(() => { card.style.borderColor = '#e2e8f0'; }, 2000);

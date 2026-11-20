@@ -16,6 +16,24 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicTrackingController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/language/{locale}', function (string $locale) {
+    if (! in_array($locale, ['en', 'bn'], true)) {
+        abort(400, 'Unsupported locale.');
+    }
+
+    session(['locale' => $locale]);
+    cookie()->queue('locale', $locale, 60 * 24 * 365);
+
+    $previous = url()->previous();
+    if (! $previous || str_contains($previous, '/language/')) {
+        return redirect('/');
+    }
+
+    return redirect()->back(fallback: '/');
+})->name('language.switch');
+
+Route::get('/locale/{locale}', fn (string $locale) => redirect()->route('language.switch', ['locale' => $locale]));
+
 Route::get('/', function () {
     if (auth()->check()) {
         $dashboardRoutes = [
@@ -161,6 +179,8 @@ Route::middleware('auth')->group(function () {
             ->name('bookings.show');
         Route::post('/bookings/{booking}/respond', [DriverPortalController::class, 'respond'])
             ->name('bookings.respond');
+        Route::post('/bookings/{booking}/complete', [DriverPortalController::class, 'completeBooking'])
+            ->name('bookings.complete');
         Route::post('/emergency-requests/{emergencyRequest}/respond', [EmergencyRequestController::class, 'respondAutoDispatch'])
             ->name('emergency-requests.respond');
     });

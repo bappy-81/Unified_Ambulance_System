@@ -55,4 +55,18 @@ class Ambulance extends Model
     {
         return $this->hasMany(AmbulanceAssignment::class);
     }
+
+    public function hasActiveTrip(): bool
+    {
+        if ($this->bookings()->whereIn('status', ['accepted', 'in_transit'])->exists()) {
+            return true;
+        }
+
+        return $this->assignments()
+            ->whereNull('released_at')
+            ->whereHas('emergencyRequest', function ($query): void {
+                $query->whereIn('status', ['accepted', 'en_route', 'arrived', 'transporting']);
+            })
+            ->exists();
+    }
 }

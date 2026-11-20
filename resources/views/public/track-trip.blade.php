@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#dc2626">
     <title>Live Ambulance Tracking | Unified Emergency Ambulance System</title>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('ueas-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            if (savedTheme === 'dark') document.documentElement.classList.add('dark-theme');
+        })();
+    </script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <style>
@@ -406,9 +413,15 @@
                 <p>Unified Ambulance System • Public Live Share</p>
             </div>
         </div>
-        <div class="live-pulse-badge">
-            <span class="live-dot"></span>
-            <span id="tripStatusText">{{ $status_label }}</span>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button type="button" class="theme-toggle-btn" aria-label="Toggle Dark/Light Mode" title="Toggle Dark/Light Mode">
+                <span class="theme-icon theme-icon-moon" aria-hidden="true">🌙</span>
+                <span class="theme-icon theme-icon-sun" aria-hidden="true">☀️</span>
+            </button>
+            <div class="live-pulse-badge">
+                <span class="live-dot"></span>
+                <span id="tripStatusText">{{ $status_label }}</span>
+            </div>
         </div>
     </header>
 
@@ -650,5 +663,6 @@
             window.addEventListener('pagehide', () => clearInterval(pollInterval), { once: true });
         })();
     </script>
+    <script src="{{ asset('js/app.js') }}" defer></script>
 </body>
 </html>

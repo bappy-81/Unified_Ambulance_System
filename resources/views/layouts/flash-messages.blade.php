@@ -8,7 +8,7 @@
 
 @if ($errors->any())
     <div class="app-flash app-flash-error" role="alert">
-        <p>Please correct the following:</p>
+        <p>{{ __('Please correct the following:') }}</p>
         <ul>
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>

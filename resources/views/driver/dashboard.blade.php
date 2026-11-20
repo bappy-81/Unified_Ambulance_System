@@ -161,8 +161,9 @@ Driver dashboard | UEAS
                         @endphp
                         <div style="background: #ffffff; border: 1px solid #dbeafe; border-radius: 8px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                             <div>
-                                <h3 style="margin: 0; font-size: 15px; color: #0f172a;">
-                                    Booking #{{ $booking->id }} · {{ $booking->patient->name }}
+                                <h3 style="margin: 0; font-size: 15px; color: #0f172a; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                    <span>Booking #{{ $booking->id }} · {{ $booking->patient->name }}</span>
+                                    <span style="background: #10b981; color: #ffffff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 12px;">{{ __('Active Trip HUD') }}</span>
                                 </h3>
                                 <p style="margin: 3px 0 0 0; font-size: 13px; color: #475569;">
                                     📍 Pickup: <strong>{{ $booking->pickup_address }}</strong>
@@ -176,7 +177,7 @@ Driver dashboard | UEAS
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                 @if ($booking->contact_phone)
                                     <a href="tel:{{ $booking->contact_phone }}" class="btn" style="background: #16a34a; font-weight: 700; font-size: 13px; text-decoration: none; padding: 7px 12px;">
-                                        📞 Call Patient: {{ $booking->contact_phone }}
+                                        📞 {{ __('Call Patient') }}: {{ $booking->contact_phone }}
                                     </a>
                                 @endif
                                 @if ($navLat && $navLng)
@@ -189,6 +190,13 @@ Driver dashboard | UEAS
                                         <span>Start Google Maps Turn-by-Turn Voice Navigation ({{ $navLabel }}) ↗</span>
                                     </a>
                                 @endif
+                                <form method="POST" action="{{ route('driver.bookings.complete', $booking) }}" onsubmit="return confirm('{{ __('Are you sure you want to mark this trip as completed? This will release your ambulance as available.') }}');" style="display: inline;">
+                                    @csrf
+                                    <button type="submit" class="btn complete-trip-btn" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #ffffff; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 6px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);">
+                                        <span>🏁</span>
+                                        <span>{{ __('Complete Trip') }}</span>
+                                    </button>
+                                </form>
                                 <a href="{{ route('driver.bookings.show', $booking) }}" class="secondary-button" style="font-size: 13px; text-decoration: none; padding: 7px 12px;">
                                     Manage Trip &rarr;
                                 </a>
