@@ -3,7 +3,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "vite build && node -e \"if(!require('fs').existsSync('dist')) require('fs').mkdirSync('dist')\"",
         "dev": "vite"
     },
     "devDependencies": {

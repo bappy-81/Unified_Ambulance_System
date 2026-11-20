@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unified Emergency Ambulance System — Full Project Presentation</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+    }
+    .slide {
+      display: none;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+    .slide.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .gradient-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0369a1 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between antialiased selection:bg-rose-500 selection:text-white">
+
+  <!-- Presentation Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 to-amber-500 flex items-center justify-center text-white shadow-lg shadow-rose-600/30">
+        <i class="fa-solid fa-truck-medical text-lg"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+          Unified Ambulance System <span class="text-xs bg-rose-500/20 text-rose-400 border border-rose-500/30 px-2 py-0.5 rounded-full font-semibold">Uber for Healthcare</span>
+        </h1>
+        <p class="text-xs text-slate-400">Master Project Presentation & Video Showcase</p>
+      </div>
+    </div>
+
+    <!-- View Switcher Tabs -->
+    <div class="flex items-center gap-1.5 bg-slate-800/80 p-1.5 rounded-xl border border-slate-700/60 text-xs font-semibold">
+      <button onclick="goToSlide(0)" class="tab-btn px-3 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white" id="tab-0">
+        <i class="fa-solid fa-layer-group mr-1.5 text-indigo-400"></i> ওভারভিউ
+      </button>
+      <button onclick="goToSlide(1)" class="tab-btn px-3 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white" id="tab-1">
+        <i class="fa-solid fa-globe mr-1.5 text-sky-400"></i> ১. Guest View
+      </button>
+      <button onclick="goToSlide(2)" class="tab-btn px-3 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white" id="tab-2">
+        <i class="fa-solid fa-user-injured mr-1.5 text-emerald-400"></i> ২. Patient View
+      </button>
+      <button onclick="goToSlide(3)" class="tab-btn px-3 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white" id="tab-3">
+        <i class="fa-solid fa-id-card-clip mr-1.5 text-amber-400"></i> ৩. Driver View
+      </button>
+      <button onclick="goToSlide(4)" class="tab-btn px-3 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white" id="tab-4">
+        <i class="fa-solid fa-shield-halved mr-1.5 text-rose-400"></i> ৪. Admin View
+      </button>
+      <button onclick="goToSlide(5)" class="tab-btn px-3 py-1.5 rounded-lg transition-all text-slate-300 hover:text-white" id="tab-5">
+        <i class="fa-solid fa-clapperboard mr-1.5 text-purple-400"></i> ভিডিও স্ক্রিপ্ট
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="toggleFullscreen()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700">
+        <i class="fa-solid fa-expand mr-1"></i> ফুলস্ক্রিন
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Slide Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-6 flex flex-col justify-center">
+
+    <!-- SLIDE 0: Overview & Architecture -->
+    <div class="slide active" id="slide-0">
+      <div class="gradient-hero rounded-2xl p-8 border border-slate-700/60 shadow-2xl relative overflow-hidden mb-8">
+        <div class="relative z-10 max-w-3xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-semibold mb-4">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+            জাতীয় জরুরি চিকিৎসা পরিবহন ইকোসিস্টেম
+          </div>
+          <h2 class="text-3xl md:text-5xl font-extrabold text-white leading-tight mb-4">
+            জরুরি অ্যাম্বুলেন্স সেবা এখন এক ক্লিকে — রিয়েল-টাইম স্মার্ট নেটওয়ার্ক
+          </h2>
+          <p class="text-slate-300 text-base leading-relaxed mb-6">
+            উবার ও পাঠাও-এর মতো আধুনিক আর্কিটেকচারে তৈরি সম্পূর্ণ সমাধান — সাধারণ ভিজিটর থেকে শুরু করে সংকটময় রোগী, অ্যাম্বুলেন্স চালক এবং কেন্দ্রীয় ডিসপ্যাচ অ্যাডমিন পর্যন্ত সবার জন্য সমন্বিত লাইভ প্লাটফর্ম।
+          </p>
+          <div class="flex flex-wrap gap-4 text-sm">
+            <div class="flex items-center gap-2 bg-slate-900/60 px-4 py-2 rounded-xl border border-slate-700">
+              <i class="fa-solid fa-check text-emerald-400"></i> ১৫৪টি অটোমেটেড ফিচার টেস্ট পাস
+            </div>
+            <div class="flex items-center gap-2 bg-slate-900/60 px-4 py-2 rounded-xl border border-slate-700">
+              <i class="fa-solid fa-bolt text-amber-400"></i> ইনস্ট্যান্ট অটো-ডিসপ্যাচ ও জিপিএস লাইভ ট্র্যাকিং
+            </div>
+            <div class="flex items-center gap-2 bg-slate-900/60 px-4 py-2 rounded-xl border border-slate-700">
+              <i class="fa-solid fa-language text-sky-400"></i> বাংলা ও ইংরেজি দ্বিভাষিক ইন্টারফেস
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Roles Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+        <div onclick="goToSlide(1)" class="group cursor-pointer bg-slate-900/70 hover:bg-slate-800/80 p-5 rounded-2xl border border-slate-800 hover:border-sky-500/40 transition-all shadow-lg hover:shadow-sky-500/10">
+          <div class="w-12 h-12 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-globe"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">১. Guest View</h3>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3">বিনা লগইনে পাবলিক লাইভ ম্যাপ, জরুরি ৯৯৯ হেল্পলাইন, ড্রাইভার রিক্রুটমেন্ট আবেদন ও ফ্যামিলি ট্র্যাকিং।</p>
+          <span class="text-xs font-semibold text-sky-400 flex items-center gap-1">বিস্তারিত দেখুন <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+        </div>
+
+        <div onclick="goToSlide(2)" class="group cursor-pointer bg-slate-900/70 hover:bg-slate-800/80 p-5 rounded-2xl border border-slate-800 hover:border-emerald-500/40 transition-all shadow-lg hover:shadow-emerald-500/10">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-user-injured"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">২. Patient View</h3>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3">ক্যাটাগরিভিত্তিক অ্যাম্বুলেন্স বুকিং (AC, Non-AC, ICU, NICU), লাইভ ট্র্যাকিং, ড্রাইভারে সরাসরি কল ও হিস্ট্রি।</p>
+          <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1">বিস্তারিত দেখুন <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+        </div>
+
+        <div onclick="goToSlide(3)" class="group cursor-pointer bg-slate-900/70 hover:bg-slate-800/80 p-5 rounded-2xl border border-slate-800 hover:border-amber-500/40 transition-all shadow-lg hover:shadow-amber-500/10">
+          <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-id-card-clip"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">৩. Driver View</h3>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3">অনলাইন/অফলাইন ডিউটি টগল, ট্রিপ রাডার এলার্ট, টার্ন-বাই-টার্ন নেভিগেশন, ট্রিপ ট্র্যাকিং ও আর্নিং সামারি।</p>
+          <span class="text-xs font-semibold text-amber-400 flex items-center gap-1">বিস্তারিত দেখুন <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+        </div>
+
+        <div onclick="goToSlide(4)" class="group cursor-pointer bg-slate-900/70 hover:bg-slate-800/80 p-5 rounded-2xl border border-slate-800 hover:border-rose-500/40 transition-all shadow-lg hover:shadow-rose-500/10">
+          <div class="w-12 h-12 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white mb-2">৪. Admin View</h3>
+          <p class="text-xs text-slate-400 leading-relaxed mb-3">সেন্ট্রাল ফ্লিট কমান্ড সেন্টার, লাইভ ম্যাপে পুরো শহর মনিটরিং, ড্রাইভার লাইসেন্স ও NID ভেরিফিকেশন, হাসপাতাল ম্যানেজমেন্ট।</p>
+          <span class="text-xs font-semibold text-rose-400 flex items-center gap-1">বিস্তারিত দেখুন <i class="fa-solid fa-arrow-right text-[10px]"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 1: Guest View -->
+    <div class="slide" id="slide-1">
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-8 shadow-2xl">
+        <div class="flex items-center justify-between pb-6 border-b border-slate-800 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-2xl font-bold">
+              ১
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-white">Guest View — সাধারণ ভিজিটর ও পাবলিক এক্সেস</h2>
+              <p class="text-xs text-slate-400">লগইন বা রেজিস্ট্রেশন ছাড়াও যেকোনো নাগরিকের জন্য তাৎক্ষণিক অ্যাক্সেস</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 text-xs font-bold">Public Routes</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="space-y-4">
+            <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+              <h3 class="font-bold text-sky-400 text-sm mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-map-location-dot"></i> ১. পাবলিক লাইভ ম্যাপ (/live-map)
+              </h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                কোনো অ্যাকাউন্ট খোলা ছাড়াই যেকোনো ভিজিটর দেখতে পাবেন আশপাশে কয়টি অ্যাম্বুলেন্স এখন প্রস্তুত এবং তাদের বর্তমান লাইভ অবস্থান।
+              </p>
+            </div>
+
+            <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+              <h3 class="font-bold text-sky-400 text-sm mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-share-nodes"></i> ২. পরিবারের জন্য শেয়ারেবল লাইভ ট্র্যাকিং (/track/{share_token})
+              </h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                রোগী বা চালক তাদের রানিং ট্রিপের একটি সিকিউর লিংক হোয়াটসঅ্যাপ বা এসএমএসে স্বজনদের পাঠালে, স্বজনরা রিয়েল-টাইম অ্যাম্বুলেন্সের গতিবিধি ও ড্রাইভারের ছবি দেখতে পাবেন।
+              </p>
+            </div>
+
+            <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+              <h3 class="font-bold text-sky-400 text-sm mb-1 flex items-center gap-2">
+                <i class="fa-solid fa-id-card"></i> ৩. ড্রাইভার হিসেবে যুক্ত হওয়ার পোর্টাল (/driver/apply)
+              </h3>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                নতুন অ্যাম্বুলেন্স চালকরা নিজস্ব ড্রাইভিং লাইসেন্স, NID এবং অ্যাম্বুলেন্সের রেজিস্ট্রেশন পেপার আপলোড করে রেজিস্ট্রেশন জমা দিতে পারেন।
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 flex flex-col justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-bolt text-amber-400"></i> গেস্টদের জন্য আরও যা আছে:
+              </h4>
+              <ul class="space-y-2.5 text-xs text-slate-300">
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-400"></i> ৯৯৯ সরাসরি জরুরি হটলাইন ডায়াল বাটন</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-400"></i> লাইট মোড ও ডার্ক মোড দ্রুত টগল</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-400"></i> সম্পূর্ণ ওয়েবসাইট বাংলা ও ইংরেজিতে পড়ার সুবিধা</li>
+                <li class="flex items-center gap-2"><i class="fa-solid fa-check-circle text-emerald-400"></i> রোগী হিসেবে তাৎক্ষণিক ওয়ান-ক্লিক রেজিস্ট্রেশন</li>
+              </ul>
+            </div>
+            <div class="mt-6 p-4 rounded-lg bg-sky-950/40 border border-sky-800/40 text-xs text-sky-200">
+              <i class="fa-solid fa-circle-info mr-1"></i> প্রেজেন্টেশন টিপস: ভিডিওতে হোমপেজ ওপেন করে লাইভ ম্যাপে কীভাবে অ্যাম্বুলেন্সগুলো নড়াচড়া করছে তা দেখান।
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: Patient View -->
+    <div class="slide" id="slide-2">
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-8 shadow-2xl">
+        <div class="flex items-center justify-between pb-6 border-b border-slate-800 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl font-bold">
+              ২
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-white">Patient / Citizen View — রোগী ও স্বজনদের ড্যাশবোর্ড</h2>
+              <p class="text-xs text-slate-400">অ্যাম্বুলেন্স খোঁজা, বুকিং দেওয়া এবং লাইভ ট্র্যাকিংয়ের পূর্ণাঙ্গ নিয়ন্ত্রণ</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-xs font-bold">Role: Patient</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+          <div class="bg-slate-950/70 p-5 rounded-xl border border-slate-800">
+            <div class="text-emerald-400 text-lg mb-2"><i class="fa-solid fa-layer-group"></i></div>
+            <h3 class="font-bold text-white text-sm mb-2">মার্কেটপ্লেস ও ফিল্টারিং</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              রোগীর প্রয়োজন অনুযায়ী ৫ ক্যাটাগরির অ্যাম্বুলেন্স বেছে নেওয়ার সুবিধা: AC, Non-AC, ICU, NICU এবং Freezer ভ্যান।
+            </p>
+          </div>
+
+          <div class="bg-slate-950/70 p-5 rounded-xl border border-slate-800">
+            <div class="text-emerald-400 text-lg mb-2"><i class="fa-solid fa-route"></i></div>
+            <h3 class="font-bold text-white text-sm mb-2">লাইভ ট্রিপ ট্র্যাকিং ও ETA</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              চালক কত দূরে আছেন, কত মিনিটে পৌঁছাবেন (ETA countdown) এবং চালকের সরাসরি ফোন নম্বর ও গাড়ির লাইসেন্স প্লেট দেখা যাবে।
+            </p>
+          </div>
+
+          <div class="bg-slate-950/70 p-5 rounded-xl border border-slate-800">
+            <div class="text-emerald-400 text-lg mb-2"><i class="fa-solid fa-heart-pulse"></i></div>
+            <h3 class="font-bold text-white text-sm mb-2">রোগীর মেডিক্যাল প্রোফাইল</h3>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              ব্লাড গ্রুপ, ক্রনিক ডিজিজ ও জরুরি যোগাযোগের নম্বর সংরক্ষণ থাকে, যাতে জরুরি মুহূর্তে চিকিৎসক ও রেসকিউ টিম আগেই দেখতে পারে।
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+          <span class="text-slate-400"><i class="fa-solid fa-key text-amber-400 mr-2"></i>বুকিংয়ের পর সাথে সাথে ড্রাইভারের স্ক্রিনে অডিও এলার্ট চলে যায়।</span>
+          <span class="text-emerald-400 font-semibold">ক্যাশ ও ডিজিটাল পেমেন্ট স্লিপ অন্তর্ভুক্ত</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: Driver View -->
+    <div class="slide" id="slide-3">
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-8 shadow-2xl">
+        <div class="flex items-center justify-between pb-6 border-b border-slate-800 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl font-bold">
+              ৩
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-white">Driver View — অ্যাম্বুলেন্স চালকের অ্যাপ ও পোর্টাল</h2>
+              <p class="text-xs text-slate-400">উবার বা পাঠাও ড্রাইভার অ্যাপের মতো সহজ ও কার্যকর ডিউটি মোড</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 text-xs font-bold">Role: Driver</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="space-y-4">
+            <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 flex items-start gap-3">
+              <span class="p-2 rounded-lg bg-emerald-500/20 text-emerald-400"><i class="fa-solid fa-toggle-on text-xl"></i></span>
+              <div>
+                <h4 class="font-bold text-white text-sm">অনলাইন / অফলাইন ডিউটি সুইচ</h4>
+                <p class="text-xs text-slate-400 mt-1">ড্রাইভার এক ক্লিকে নিজের ডিউটি শুরু করতে পারেন। অনলাইন হলেই রোগীরা তাকে নিকটস্থ অ্যাম্বুলেন্স হিসেবে দেখতে পাবেন।</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 flex items-start gap-3">
+              <span class="p-2 rounded-lg bg-rose-500/20 text-rose-400"><i class="fa-solid fa-bell text-xl"></i></span>
+              <div>
+                <h4 class="font-bold text-white text-sm">ইনস্ট্যান্ট রিকোয়েস্ট রাডার (Accept / Reject)</h4>
+                <p class="text-xs text-slate-400 mt-1">নতুন কল আসলে অডিও সাউন্ডসহ স্ক্রিনে ভেসে ওঠে পিকআপ লোকেশন ও আনুমানিক ভাড়া।</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800 flex items-start gap-3">
+              <span class="p-2 rounded-lg bg-sky-500/20 text-sky-400"><i class="fa-solid fa-location-arrow text-xl"></i></span>
+              <div>
+                <h4 class="font-bold text-white text-sm">স্বয়ংক্রিয় জিপিএস লোকেশন ব্রডকাস্ট</h4>
+                <p class="text-xs text-slate-400 mt-1">ব্যাকগ্রাউন্ডে গাড়ি চলার সাথে সাথে চালকের অবস্থান রোগী ও সেন্ট্রাল কমান্ড সেন্টারে লাইভ আপডেট হয়।</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 flex flex-col justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-amber-400 mb-3"><i class="fa-solid fa-clipboard-list mr-2"></i>ট্রিপ লাইফসাইকেল স্ট্যাটাস বাটনসমূহ:</h4>
+              <div class="space-y-2 text-xs">
+                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+                  <span>১. Accept Trip</span>
+                  <span class="text-emerald-400 font-semibold">বুকিং নিশ্চিত</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+                  <span>২. Arrived at Pickup</span>
+                  <span class="text-sky-400 font-semibold">রোগীর কাছে পৌঁছানো</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+                  <span>৩. Patient Onboard</span>
+                  <span class="text-purple-400 font-semibold">হাসপাতালের পথে রওনা</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-between">
+                  <span>৪. Complete Trip</span>
+                  <span class="text-amber-400 font-semibold">ভাড়া সংগ্রহ ও সমাপ্তি</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 p-3 rounded-lg bg-amber-950/30 border border-amber-800/40 text-xs text-amber-200">
+              <i class="fa-solid fa-wallet mr-1"></i> ড্রাইভারের ড্যাশবোর্ডে প্রতিদিনের মোট ট্রিপ ও আয়ের হিসাব পরিষ্কার দেখা যায়।
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Admin View -->
+    <div class="slide" id="slide-4">
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-8 shadow-2xl">
+        <div class="flex items-center justify-between pb-6 border-b border-slate-800 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl font-bold">
+              ৪
+            </div>
+            <div>
+              <h2 class="text-2xl font-extrabold text-white">Admin & Command Center — সুপার অ্যাডমিন ও ডিসপ্যাচার</h2>
+              <p class="text-xs text-slate-400">জাতীয় বা বিভাগীয় কমান্ড সেন্টার থেকে গোটা অ্যাম্বুলেন্স ফ্লিটের সার্বিক নিয়ন্ত্রণ</p>
+            </div>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 text-xs font-bold">Role: Super Admin</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-center">
+            <div class="text-2xl font-black text-rose-400 mb-1">Live Fleet Map</div>
+            <p class="text-xs text-slate-400">এক নজরে সব অ্যাম্বুলেন্স (অনলাইন, ব্যস্ত, অফলাইন)</p>
+          </div>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-center">
+            <div class="text-2xl font-black text-emerald-400 mb-1">KYC Approval</div>
+            <p class="text-xs text-slate-400">ড্রাইভারের লাইসেন্স, NID ও গাড়ির কাগজ যাচাই</p>
+          </div>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-center">
+            <div class="text-2xl font-black text-sky-400 mb-1">Hospital Match</div>
+            <p class="text-xs text-slate-400">নিকটস্থ হাসপাতাল ও ICU বেডের ডাটাবেস</p>
+          </div>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-center">
+            <div class="text-2xl font-black text-amber-400 mb-1">Reports & Logs</div>
+            <p class="text-xs text-slate-400">রেসপন্স টাইম বিশ্লেষণ ও সরকারি অডিট রিপোর্ট</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 text-xs text-slate-300 space-y-3">
+          <h4 class="font-bold text-white text-sm flex items-center gap-2">
+            <i class="fa-solid fa-headset text-rose-400"></i> ম্যানুয়াল ও অটোমেটেড সেন্ট্রাল ডিসপ্যাচ:
+          </h4>
+          <p class="leading-relaxed">
+            কোনো রোগী নিজে অ্যাপ ব্যবহার করতে না পারলে ৯৯৯ বা হেল্পলাইনে কল করলে, সেন্ট্রাল ডিসপ্যাচার সরাসরি কলদাতার লোকেশন ইনপুট দিয়ে নিকটতম খালি অ্যাম্বুলেন্সটিকে ফোর্স-অ্যাসাইন বা ম্যানুয়াল অ্যাসাইন করে দিতে পারেন।
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: Video Script & Storyboard -->
+    <div class="slide" id="slide-5">
+      <div class="bg-slate-900 rounded-2xl border border-slate-800 p-8 shadow-2xl">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-800 mb-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-video text-purple-400"></i> প্রেজেন্টেশন ও ভিডিও ডেমো স্ক্রিপ্ট (Storyboard)
+            </h2>
+            <p class="text-xs text-slate-400">ভিডিও রেকর্ড করার সময় নিচের টাইমলাইন ও কথাগুলো স্ক্রিনে বলতে বা সাবটাইটেল দিতে পারেন</p>
+          </div>
+          <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold">
+            <i class="fa-solid fa-print mr-1"></i> স্ক্রিপ্ট প্রিন্ট করুন
+          </button>
+        </div>
+
+        <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2 text-xs">
+          <!-- Scene 1 -->
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="flex items-center justify-between font-bold text-purple-400 mb-2">
+              <span>দৃশ্য ১: ইন্ট্রোডাকশন ও সমস্যা উপস্থাপন (0:00 - 0:35)</span>
+              <span class="text-slate-500">স্ক্রিন: ল্যান্ডিং পেজ ও ৯৯৯ এসওএস</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed">
+              <strong>ভয়েসওভার:</strong> "জরুরি মুহূর্তে অ্যাম্বুলেন্স খোঁজা যেন কোনো বিপদের কারণ না হয়। সাধারণ সময়ে পরিচিত অ্যাম্বুলেন্স চালক খোঁজা বা অতিরিক্ত ভাড়া গোনার ভোগান্তির সমাধান দিতে আমরা নিয়ে এসেছি — <em>Unified Emergency Ambulance System</em>। উবার ও পাঠাও-এর মতো আধুনিক প্রযুক্তির মাধ্যমে এক ক্লিকেই মিলবে নিকটস্থ অ্যাম্বুলেন্স।"
+            </p>
+          </div>
+
+          <!-- Scene 2 -->
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="flex items-center justify-between font-bold text-sky-400 mb-2">
+              <span>দৃশ্য ২: Guest View — পাবলিক লাইভ ম্যাপ ও ফ্যামিলি শেয়ার (0:35 - 1:15)</span>
+              <span class="text-slate-500">স্ক্রিন: /live-map ও /track/{token}</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed">
+              <strong>ভয়েসওভার:</strong> "লগইন না করেও যে কেউ দেখতে পাবেন আশেপাশের সক্রিয় অ্যাম্বুলেন্সগুলোর লাইভ মুভমেন্ট। এছাড়া হাসপাতালে নিয়ে যাওয়ার সময় রোগীর স্বজনদের জন্য রয়েছে 'পাবলিক শেয়ার লিংক', যা দিয়ে স্বজনরা সরাসরি গুগল ম্যাপে রিয়েল-টাইমে দেখতে পারবেন রোগী কতদূর পৌঁছেছেন।"
+            </p>
+          </div>
+
+          <!-- Scene 3 -->
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="flex items-center justify-between font-bold text-emerald-400 mb-2">
+              <span>দৃশ্য ৩: Patient View — তাৎক্ষণিক বুকিং ও লাইভ ট্র্যাকিং (1:15 - 2:10)</span>
+              <span class="text-slate-500">স্ক্রিন: রোগীর ড্যাশবোর্ড ও মার্কেটপ্লেস</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed">
+              <strong>ভয়েসওভার:</strong> "রোগীর অ্যাপ থেকে এসি, নন-এসি, আইসিইউ বা ফ্রিজার ভ্যান সিলেক্ট করে এক ক্লিকে বুকিং দেওয়া যায়। চালক বুকিং গ্রহণ করার সাথে সাথে স্ক্রিনে ভেসে ওঠে চালকের নাম, ফোন নম্বর, দূরত্ব ও আসার সময়। রয়েছে সরাসরি চালককে কল করার অপশন।"
+            </p>
+          </div>
+
+          <!-- Scene 4 -->
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="flex items-center justify-between font-bold text-amber-400 mb-2">
+              <span>দৃশ্য ৪: Driver View — ডিউটি মোড ও ট্রিপ হ্যান্ডলিং (2:10 - 3:00)</span>
+              <span class="text-slate-500">স্ক্রিন: চালকের ড্যাশবোর্ড ও এক্সেপ্ট স্ক্রিন</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed">
+              <strong>ভয়েসওভার:</strong> "চালকদের জন্য রয়েছে গো-অনলাইন বাটন। কল আসলে স্ক্রিনে সাউন্ড সহ রিকোয়েস্ট আসে। ট্রিপ এক্সেপ্ট করে চালক 'Arrived', 'Patient Onboard' এবং 'Complete' স্ট্যাটাস আপডেট করতে পারেন।"
+            </p>
+          </div>
+
+          <!-- Scene 5 -->
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+            <div class="flex items-center justify-between font-bold text-rose-400 mb-2">
+              <span>দৃশ্য ৫: Admin Command Center — ফ্লিট ম্যানেজমেন্ট (3:00 - 3:45)</span>
+              <span class="text-slate-500">স্ক্রিন: /admin/dashboard ও লাইভ ফ্লিট ম্যাপ</span>
+            </div>
+            <p class="text-slate-300 leading-relaxed">
+              <strong>ভয়েসওভার:</strong> "সেন্ট্রাল অ্যাডমিন পুরো দেশের অ্যাম্বুলেন্স মুভমেন্ট মনিটর করতে পারেন। প্রতিটি চালকের লাইসেন্স ও এনআইডি ভেরিফাই করে অনুমোদন দেওয়া হয়। সেই সাথে জরুরি ডিসপ্যাচ ও হাসপাতালের বেড ম্যানেজমেন্টও সেন্ট্রাল প্যানেল থেকে নিয়ন্ত্রিত হয়।"
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Presentation Controls Footer -->
+  <footer class="border-t border-slate-800 bg-slate-900/90 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button onclick="prevSlide()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700">
+        <i class="fa-solid fa-chevron-left mr-1.5"></i> পূর্ববর্তী স্লাইড
+      </button>
+      <button onclick="nextSlide()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-lg shadow-rose-600/30">
+        পরবর্তী স্লাইড <i class="fa-solid fa-chevron-right ml-1.5"></i>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="slide-indicator" class="text-xs text-slate-400 font-mono">স্লাইড ১ / ৬</span>
+    </div>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const totalSlides = 6;
+
+    function updateSlideUI() {
+      document.querySelectorAll('.slide').forEach((slide, idx) => {
+        slide.classList.toggle('active', idx === currentSlide);
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        if (idx === currentSlide) {
+          btn.classList.add('bg-slate-700', 'text-white', 'shadow');
+          btn.classList.remove('text-slate-300');
+        } else {
+          btn.classList.remove('bg-slate-700', 'text-white', 'shadow');
+          btn.classList.add('text-slate-300');
+        }
+      });
+      document.getElementById('slide-indicator').innerText = `স্লাইড ${currentSlide + 1} / ${totalSlides}`;
+    }
+
+    function goToSlide(n) {
+      currentSlide = n;
+      updateSlideUI();
+    }
+
+    function nextSlide() {
+      currentSlide = (currentSlide + 1) % totalSlides;
+      updateSlideUI();
+    }
+
+    function prevSlide() {
+      currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+      updateSlideUI();
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    updateSlideUI();
+  </script>
+</body>
+</html>
