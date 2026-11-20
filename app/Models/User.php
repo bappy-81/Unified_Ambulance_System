@@ -96,4 +96,19 @@ class User extends Authenticatable
     {
         return $this->hasMany(AmbulanceAssignment::class, 'operator_id');
     }
+
+    public function hasActiveTrip(): bool
+    {
+        $ambulance = $this->relationLoaded('ambulance') ? $this->ambulance : $this->ambulance()->first();
+        if ($ambulance && $ambulance->hasActiveTrip()) {
+            return true;
+        }
+
+        return $this->operatorAssignments()
+            ->whereNull('released_at')
+            ->whereHas('emergencyRequest', function ($query): void {
+                $query->whereIn('status', ['accepted', 'en_route', 'arrived', 'transporting']);
+            })
+            ->exists();
+    }
 }

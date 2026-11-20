@@ -568,7 +568,7 @@ class AmbulanceMarketplaceTest extends TestCase
         ]);
         $this->assertDatabaseHas('ambulances', [
             'id' => $ambulance->id,
-            'status' => 'booked',
+            'status' => 'busy',
         ]);
     }
 

@@ -48,7 +48,7 @@ class DriverPortalController extends Controller
                 ->latest()
                 ->get(),
             'acceptedBookings' => $ambulance->bookings()
-                ->whereIn('status', ['accepted', 'en_route', 'arrived', 'transporting'])
+                ->whereIn('status', ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'])
                 ->with('patient')
                 ->latest()
                 ->get(),
@@ -183,6 +183,13 @@ class DriverPortalController extends Controller
             return response()->json(['has_incoming' => false]);
         }
 
+        if ($request->user()->hasActiveTrip() || $ambulance->hasActiveTrip()) {
+            return response()->json([
+                'has_incoming' => false,
+                'on_active_trip' => true,
+            ]);
+        }
+
         // 1. Check for incoming Auto-Dispatch SOS candidate
         $incomingSos = EmergencyRequest::where('current_candidate_driver_id', $request->user()->id)
             ->where('auto_dispatch_status', 'searching')
@@ -290,14 +297,14 @@ class DriverPortalController extends Controller
             }
 
             if ($decision === 'accepted') {
-                if ($ambulance->status !== 'available' || ! $ambulance->is_active) {
+                if ($ambulance->status !== 'available' || ! $ambulance->is_active || $request->user()->hasActiveTrip() || $ambulance->hasActiveTrip()) {
                     throw ValidationException::withMessages([
-                        'decision' => 'Your ambulance is not currently available.',
+                        'decision' => 'You already have an active ongoing trip.',
                     ]);
                 }
 
                 $ambulance->update([
-                    'status' => 'booked',
+                    'status' => 'busy',
                     'location_updated_at' => null,
                 ]);
             }
@@ -327,6 +334,56 @@ class DriverPortalController extends Controller
         }
 
         return redirect()->route('driver.bookings.show', $booking)->with('success', 'Booking response saved.');
+    }
+
+    public function completeBooking(
+        Request $request,
+        AmbulanceBooking $booking,
+        AmbulanceBookingNotifier $notifier
+    ): RedirectResponse|JsonResponse {
+        $this->ensureOwnBooking($request, $booking);
+
+        DB::transaction(function () use ($request, $booking): void {
+            $lockedBooking = AmbulanceBooking::query()->lockForUpdate()->findOrFail($booking->id);
+            $ambulance = Ambulance::query()->lockForUpdate()->findOrFail($lockedBooking->ambulance_id);
+
+            $this->ensureNoPendingVerificationUpdate($request->user()->id);
+
+            if (! in_array($lockedBooking->status, ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'], true)) {
+                throw ValidationException::withMessages([
+                    'booking' => 'Only an active accepted trip can be completed.',
+                ]);
+            }
+
+            $lockedBooking->update([
+                'status' => 'completed',
+            ]);
+
+            $ambulance->update([
+                'status' => 'available',
+            ]);
+        });
+
+        $booking->refresh()->load('patient');
+        $notifier->send(
+            $booking->patient,
+            $booking,
+            'Your emergency ambulance trip has been completed successfully.'
+        );
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'status' => 'completed',
+                'message' => 'Trip marked as completed. Ambulance is now available.',
+                'booking_id' => $booking->id,
+            ]);
+        }
+
+        return redirect()->route('driver.bookings.show', $booking)->with(
+            'success',
+            'Trip marked as completed. Ambulance is now available.'
+        );
     }
 
     private function ensureOwnBooking(Request $request, AmbulanceBooking $booking): void

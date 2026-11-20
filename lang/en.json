@@ -127,5 +127,15 @@
     "Swipe down to minimize": "Swipe down to minimize",
     "Language Switcher": "Language Switcher",
     "Please correct the following:": "Please correct the following:",
-    "pending": "pending"
+    "pending": "pending",
+    "Active Trip HUD": "Active Trip HUD",
+    "Complete Trip": "Complete Trip",
+    "Start Google Navigation": "Start Google Navigation",
+    "Call Patient": "Call Patient",
+    "To Hospital/Dropoff": "To Hospital/Dropoff",
+    "To Patient Pickup": "To Patient Pickup",
+    "Trip in progress — Ambulance locked to this trip": "Trip in progress — Ambulance locked to this trip",
+    "Are you sure you want to mark this trip as completed? This will release your ambulance as available.": "Are you sure you want to mark this trip as completed? This will release your ambulance as available.",
+    "Trip marked as completed. Ambulance is now available.": "Trip marked as completed. Ambulance is now available.",
+    "You already have an active ongoing trip.": "You already have an active ongoing trip."
 }
