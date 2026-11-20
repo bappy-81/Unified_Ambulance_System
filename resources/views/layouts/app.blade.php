@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,8 +15,8 @@
     @auth
         <p id="notification-toast" class="status-message" role="status" aria-live="polite" hidden>
             <span id="notification-toast-message"></span>
-            <a id="notification-toast-link" href="{{ route('notifications.index') }}">View notification</a>
-            <button id="notification-toast-dismiss" class="text-button" type="button">Dismiss</button>
+            <a id="notification-toast-link" href="{{ route('notifications.index') }}">{{ __('View notification') }}</a>
+            <button id="notification-toast-dismiss" class="text-button" type="button">{{ __('Dismiss') }}</button>
         </p>
     @endauth
     <div class="app-page-content">

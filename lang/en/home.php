@@ -1,0 +1,43 @@
+<?php
+
+return [
+    'hero' => [
+        'eyebrow' => 'UNIFIED EMERGENCY AMBULANCE SYSTEM',
+        'title' => 'Every Second Matters!',
+        'description' => 'A centralized platform for emergency requests, ambulance coordination and dispatch management.',
+        'sos_title' => '1-TAP EMERGENCY SOS',
+        'sos_sub' => 'Instant Nearest Ambulance Cascade',
+        'live_map_btn' => 'Live Ambulance Map',
+        'find_ambulance_btn' => 'Find an ambulance',
+        'trust_patient' => 'Patient focused',
+        'trust_connected' => 'Connected care',
+        'visual_title' => 'One system. Better coordination.',
+        'visual_caption' => 'For patients, drivers and administrators.',
+    ],
+    'services' => [
+        'eyebrow' => 'OUR SERVICES',
+        'title' => 'Built around the people in care.',
+        'subtitle' => 'Three connected roles. One place to make ambulance coordination simpler.',
+        'for_patients' => 'For patients',
+        'patients_title' => 'Emergency Requests',
+        'patients_desc' => 'Record and monitor emergency requests.',
+        'for_drivers' => 'For ambulance drivers',
+        'drivers_title' => 'Ambulance Management',
+        'drivers_desc' => 'Manage vehicles and their availability.',
+        'driver_login' => 'Driver log in',
+        'for_dispatchers' => 'For dispatchers & hospitals',
+        'dispatchers_title' => 'Centralized Dispatch',
+        'dispatchers_desc' => 'Coordinate ambulance fleet and hospital transfers.',
+        'admin_login' => 'Admin & staff log in',
+    ],
+    'how_it_works' => [
+        'eyebrow' => 'HOW IT WORKS',
+        'title' => 'Emergency response designed for clarity.',
+        'step1_title' => '1. Request assistance',
+        'step1_desc' => 'Submit an emergency request or search for available ambulances.',
+        'step2_title' => '2. Rapid dispatch',
+        'step2_desc' => 'The nearest verified ambulance is assigned with live GPS tracking.',
+        'step3_title' => '3. Safe hospital arrival',
+        'step3_desc' => 'Coordinated care with emergency departments for seamless handover.',
+    ],
+];
