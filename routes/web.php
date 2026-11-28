@@ -14,6 +14,7 @@ use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicTrackingController;
+use App\Http\Controllers\TripCancellationRequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/language/{locale}', function (string $locale) {
@@ -117,6 +118,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:patient,citizen')->group(function () {
         Route::resource('emergency-requests', EmergencyRequestController::class)
             ->only(['index', 'create', 'store', 'show']);
+        Route::post('/emergency-requests/{emergencyRequest}/complete', [EmergencyRequestController::class, 'completeTrip'])
+            ->name('emergency-requests.complete');
         Route::get('/emergency-requests/{emergencyRequest}/ambulance-location', [DispatchController::class, 'requestLocation'])
             ->middleware('throttle:120,1')
             ->name('emergency-requests.location');
@@ -134,6 +137,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/bookings/{booking}/location', [MarketplaceController::class, 'bookingLocation'])
             ->middleware('throttle:120,1')
             ->name('bookings.location');
+        Route::post('/bookings/{booking}/complete', [MarketplaceController::class, 'completeBooking'])
+            ->name('bookings.complete');
         Route::post('/bookings/{booking}/cancel', [MarketplaceController::class, 'cancelBooking'])
             ->name('bookings.cancel');
     });
@@ -177,8 +182,12 @@ Route::middleware('auth')->group(function () {
             ->name('bookings.respond');
         Route::post('/bookings/{booking}/complete', [DriverPortalController::class, 'completeBooking'])
             ->name('bookings.complete');
+        Route::post('/bookings/{booking}/cancellation-request', [DriverPortalController::class, 'requestBookingCancellation'])
+            ->name('bookings.cancellation-request');
         Route::post('/emergency-requests/{emergencyRequest}/respond', [EmergencyRequestController::class, 'respondAutoDispatch'])
             ->name('emergency-requests.respond');
+        Route::post('/emergency-requests/{emergencyRequest}/cancellation-request', [DriverPortalController::class, 'requestEmergencyCancellation'])
+            ->name('emergency-requests.cancellation-request');
     });
 
     Route::prefix('admin')->name('admin.')->middleware('role:admin')->group(function () {
@@ -209,6 +218,15 @@ Route::middleware('auth')->group(function () {
             ->name('driver-profile-updates.approve');
         Route::post('/driver-profile-updates/{changeRequest}/reject', [ProfileController::class, 'rejectDriverUpdate'])
             ->name('driver-profile-updates.reject');
+
+        Route::get('/cancellation-requests', [TripCancellationRequestController::class, 'index'])
+            ->name('cancellation-requests.index');
+        Route::get('/cancellation-requests/{cancellationRequest}', [TripCancellationRequestController::class, 'show'])
+            ->name('cancellation-requests.show');
+        Route::post('/cancellation-requests/{cancellationRequest}/accept', [TripCancellationRequestController::class, 'accept'])
+            ->name('cancellation-requests.accept');
+        Route::post('/cancellation-requests/{cancellationRequest}/reject', [TripCancellationRequestController::class, 'reject'])
+            ->name('cancellation-requests.reject');
     });
 
     Route::prefix('dispatch')->name('dispatch.')->middleware('role:admin,dispatcher')->group(function () {

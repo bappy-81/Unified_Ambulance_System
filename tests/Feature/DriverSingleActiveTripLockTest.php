@@ -195,7 +195,7 @@ class DriverSingleActiveTripLockTest extends TestCase
             ]);
     }
 
-    public function test_driver_can_complete_trip_workflow_and_release_ambulance(): void
+    public function test_patient_can_confirm_trip_completion_and_driver_cannot_self_complete(): void
     {
         [$driver, $ambulance] = $this->createDriverAndAmbulance();
         $patient = User::factory()->create(['role' => 'patient']);
@@ -216,18 +216,26 @@ class DriverSingleActiveTripLockTest extends TestCase
         $this->assertSame('busy', $ambulance->fresh()->status);
         $this->assertTrue($driver->fresh()->hasActiveTrip());
 
-        // Mock notifier to verify notifications are delivered
+        // Driver CANNOT self-complete the trip
+        $this->actingAs($driver)
+            ->post(route('driver.bookings.complete', $booking))
+            ->assertForbidden();
+
+        $this->assertSame('accepted', $booking->fresh()->status);
+        $this->assertSame('busy', $ambulance->fresh()->status);
+
+        // Mock notifier to verify driver notification is delivered on patient confirmation
         $notifierMock = $this->createMock(AmbulanceBookingNotifier::class);
         $notifierMock->expects($this->atLeastOnce())
             ->method('send');
         $this->app->instance(AmbulanceBookingNotifier::class, $notifierMock);
 
-        // Complete trip
-        $response = $this->actingAs($driver)
-            ->post(route('driver.bookings.complete', $booking));
+        // Patient confirms trip completion
+        $response = $this->actingAs($patient)
+            ->post(route('bookings.complete', $booking));
 
-        $response->assertRedirect(route('driver.bookings.show', $booking))
-            ->assertSessionHas('success', 'Trip marked as completed. Ambulance is now available.');
+        $response->assertRedirect(route('bookings.show', $booking))
+            ->assertSessionHas('success', 'Trip confirmed as completed. The driver and ambulance are now available.');
 
         $this->assertSame('completed', $booking->fresh()->status);
         $this->assertSame('available', $ambulance->fresh()->status);
@@ -271,7 +279,7 @@ class DriverSingleActiveTripLockTest extends TestCase
         $this->assertSame('accepted', $booking->fresh()->status);
     }
 
-    public function test_driver_cannot_complete_already_completed_or_cancelled_booking(): void
+    public function test_patient_cannot_complete_already_completed_or_cancelled_booking(): void
     {
         [$driver, $ambulance] = $this->createDriverAndAmbulance();
         $patient = User::factory()->create(['role' => 'patient']);
@@ -284,10 +292,10 @@ class DriverSingleActiveTripLockTest extends TestCase
             'status' => 'completed',
         ]);
 
-        $response = $this->actingAs($driver)
-            ->post(route('driver.bookings.complete', $booking));
+        $response = $this->actingAs($patient)
+            ->post(route('bookings.complete', $booking));
 
-        $response->assertSessionHasErrors(['booking' => 'Only an active accepted trip can be completed.']);
+        $response->assertSessionHasErrors(['booking' => 'Only an active accepted trip can be confirmed as completed.']);
     }
 
     public function test_active_trip_hud_is_rendered_in_driver_views(): void
@@ -311,10 +319,11 @@ class DriverSingleActiveTripLockTest extends TestCase
 
         $responseShow->assertOk();
         $responseShow->assertSee('Active Trip HUD');
-        $responseShow->assertSee('Complete Trip');
+        $responseShow->assertSee('Waiting for patient confirmation to complete trip');
+        $responseShow->assertDontSee(route('driver.bookings.complete', $booking));
         $responseShow->assertSee('01799999999');
         $responseShow->assertSee('https://www.google.com/maps/dir/?api=1', false);
-        $responseShow->assertSee(route('driver.bookings.complete', $booking));
+        $responseShow->assertSee(route('driver.bookings.cancellation-request', $booking));
 
         // Driver Dashboard View
         $responseDash = $this->actingAs($driver)
@@ -322,8 +331,9 @@ class DriverSingleActiveTripLockTest extends TestCase
 
         $responseDash->assertOk();
         $responseDash->assertSee('Active Trip HUD');
-        $responseDash->assertSee('Complete Trip');
+        $responseDash->assertSee('Waiting for Patient Confirmation');
+        $responseDash->assertDontSee(route('driver.bookings.complete', $booking));
         $responseDash->assertSee('01799999999');
-        $responseDash->assertSee(route('driver.bookings.complete', $booking));
+        $responseDash->assertSee(route('driver.bookings.cancellation-request', $booking));
     }
 }

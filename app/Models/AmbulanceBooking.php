@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class AmbulanceBooking extends Model
@@ -60,5 +62,15 @@ class AmbulanceBooking extends Model
     public function ambulance(): BelongsTo
     {
         return $this->belongsTo(Ambulance::class);
+    }
+
+    public function cancellationRequests(): HasMany
+    {
+        return $this->hasMany(TripCancellationRequest::class);
+    }
+
+    public function latestCancellationRequest(): HasOne
+    {
+        return $this->hasOne(TripCancellationRequest::class)->latestOfMany();
     }
 }

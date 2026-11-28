@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
 class EmergencyRequest extends Model
@@ -75,5 +76,15 @@ class EmergencyRequest extends Model
     public function statusHistories(): HasMany
     {
         return $this->hasMany(EmergencyRequestStatusHistory::class);
+    }
+
+    public function cancellationRequests(): HasMany
+    {
+        return $this->hasMany(TripCancellationRequest::class);
+    }
+
+    public function latestCancellationRequest(): HasOne
+    {
+        return $this->hasOne(TripCancellationRequest::class)->latestOfMany();
     }
 }

@@ -955,6 +955,13 @@ Admin dashboard | UEAS
                     <span class="admin-header-btn-badge">{{ number_format($pendingDriverApplicationCount) }}</span>
                 @endif
             </a>
+            <a class="admin-header-btn" href="{{ route('admin.cancellation-requests.index') }}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                <span>Cancellations</span>
+                @if ($pendingCancellationRequestCount > 0)
+                    <span class="admin-header-btn-badge">{{ number_format($pendingCancellationRequestCount) }}</span>
+                @endif
+            </a>
             <a class="admin-header-btn" href="{{ route('admin.ambulances.index') }}">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
                 <span>Fleet</span>
@@ -1022,6 +1029,18 @@ Admin dashboard | UEAS
                 <div class="action-card-content">
                     <span>Driver profile updates awaiting review</span>
                     <strong>{{ number_format($pendingProfileUpdateCount) }}</strong>
+                </div>
+                <div class="action-card-arrow" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                </div>
+            </a>
+            <a class="action-card action-card-urgent" href="{{ route('admin.cancellation-requests.index') }}">
+                <div class="action-card-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                </div>
+                <div class="action-card-content">
+                    <span>Trip cancellation requests</span>
+                    <strong>{{ number_format($pendingCancellationRequestCount) }}</strong>
                 </div>
                 <div class="action-card-arrow" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
@@ -1275,7 +1294,9 @@ Admin dashboard | UEAS
                 </thead>
                 <tbody>
                     @forelse ($activeTripRequests as $emergencyRequest)
-                        @php($assignment = $emergencyRequest->assignments->first())
+                        @php
+                            $assignment = $emergencyRequest->assignments->first();
+                        @endphp
                         <tr>
                             <td>
                                 <span class="table-req-id">#{{ $emergencyRequest->id }}</span>
@@ -1316,6 +1337,70 @@ Admin dashboard | UEAS
         </div>
         <div style="margin-top: 16px;">
             {{ $activeTripRequests->links() }}
+        </div>
+    </section>
+
+    {{-- Driver Trip Cancellation Requests --}}
+    <section class="management-section admin-card-section">
+        <div class="page-heading admin-section-header">
+            <h2>Driver trip cancellation requests ({{ number_format($pendingCancellationRequestCount) }})</h2>
+            <a class="admin-header-link" href="{{ route('admin.cancellation-requests.index') }}">All cancellation requests</a>
+        </div>
+        <div class="table-scroll admin-table-container">
+            <table class="management-table admin-table">
+                <thead>
+                    <tr>
+                        <th>Request</th>
+                        <th>Trip</th>
+                        <th>Driver &amp; Phone</th>
+                        <th>Patient &amp; Phone</th>
+                        <th>Reason</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($pendingCancellationRequests as $cancellationRequest)
+                        @php
+                            $patientName = $cancellationRequest->patient?->name
+                                ?? $cancellationRequest->emergencyRequest?->caller_name
+                                ?? 'Unknown';
+                        @endphp
+                        <tr>
+                            <td>
+                                <a class="table-req-id" href="{{ route('admin.cancellation-requests.show', $cancellationRequest) }}">#{{ $cancellationRequest->id }}</a>
+                            </td>
+                            <td>
+                                <strong>{{ $cancellationRequest->tripReference() }}</strong>
+                                <div style="font-size: 12px; color: var(--cad-slate-600);">{{ $cancellationRequest->ambulance?->vehicle_number }}</div>
+                            </td>
+                            <td>
+                                <strong>{{ $cancellationRequest->driver?->name ?? '—' }}</strong>
+                                <div style="font-size: 12px; color: var(--cad-slate-600);">{{ $cancellationRequest->driver?->phone ?? 'No phone' }}</div>
+                            </td>
+                            <td>
+                                <strong>{{ $patientName }}</strong>
+                                <div style="font-size: 12px; color: var(--cad-slate-600);">{{ $cancellationRequest->resolvedPatientPhone() ?? 'No phone' }}</div>
+                            </td>
+                            <td style="max-width: 260px;">{{ \Illuminate\Support\Str::limit($cancellationRequest->reason, 75) }}</td>
+                            <td>
+                                <a class="table-btn table-btn-primary" href="{{ route('admin.cancellation-requests.show', $cancellationRequest) }}">
+                                    <span>Review &amp; Decide</span>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="empty-state table-empty-row">
+                                <div class="table-empty-box">
+                                    <strong>No pending trip cancellation requests.</strong>
+                                    <span style="font-size: 13px; color: var(--cad-slate-400);">Any driver-reported trip issues will appear here for admin resolution.</span>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </section>
 

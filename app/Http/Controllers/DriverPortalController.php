@@ -7,8 +7,11 @@ use App\Models\AmbulanceAssignment;
 use App\Models\AmbulanceBooking;
 use App\Models\DriverProfileChangeRequest;
 use App\Models\EmergencyRequest;
+use App\Models\TripCancellationRequest;
+use App\Models\User;
 use App\Services\AmbulanceBookingNotifier;
 use App\Services\AutoDispatchService;
+use App\Services\TripCancellationNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,7 +35,7 @@ class DriverPortalController extends Controller
 
         $activeEmergencyAssignments = AmbulanceAssignment::where('operator_id', $request->user()->id)
             ->whereNull('released_at')
-            ->with(['emergencyRequest.user', 'ambulance'])
+            ->with(['emergencyRequest.user', 'emergencyRequest.latestCancellationRequest', 'ambulance'])
             ->latest('assigned_at')
             ->get();
 
@@ -49,7 +52,7 @@ class DriverPortalController extends Controller
                 ->get(),
             'acceptedBookings' => $ambulance->bookings()
                 ->whereIn('status', ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'])
-                ->with('patient')
+                ->with(['patient', 'latestCancellationRequest'])
                 ->latest()
                 ->get(),
             'incomingEmergencyRequest' => $incomingEmergencyRequest,
@@ -165,7 +168,7 @@ class DriverPortalController extends Controller
     public function showBooking(Request $request, AmbulanceBooking $booking): View
     {
         $this->ensureOwnBooking($request, $booking);
-        $booking->refresh()->load('patient');
+        $booking->refresh()->load(['patient', 'latestCancellationRequest']);
 
         return view('driver.booking', [
             'booking' => $booking,
@@ -343,46 +346,137 @@ class DriverPortalController extends Controller
     ): RedirectResponse|JsonResponse {
         $this->ensureOwnBooking($request, $booking);
 
-        DB::transaction(function () use ($request, $booking): void {
-            $lockedBooking = AmbulanceBooking::query()->lockForUpdate()->findOrFail($booking->id);
-            $ambulance = Ambulance::query()->lockForUpdate()->findOrFail($lockedBooking->ambulance_id);
-
-            $this->ensureNoPendingVerificationUpdate($request->user()->id);
-
-            if (! in_array($lockedBooking->status, ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'], true)) {
-                throw ValidationException::withMessages([
-                    'booking' => 'Only an active accepted trip can be completed.',
-                ]);
-            }
-
-            $lockedBooking->update([
-                'status' => 'completed',
-            ]);
-
-            $ambulance->update([
-                'status' => 'available',
-            ]);
-        });
-
-        $booking->refresh()->load('patient');
-        $notifier->send(
-            $booking->patient,
-            $booking,
-            'Your emergency ambulance trip has been completed successfully.'
-        );
+        $message = 'Only the patient can confirm trip completion. If there is an issue, please submit a cancellation request to the admin.';
 
         if ($request->wantsJson() || $request->ajax()) {
             return response()->json([
-                'success' => true,
-                'status' => 'completed',
-                'message' => 'Trip marked as completed. Ambulance is now available.',
-                'booking_id' => $booking->id,
-            ]);
+                'success' => false,
+                'message' => $message,
+            ], 403);
         }
 
-        return redirect()->route('driver.bookings.show', $booking)->with(
+        abort(403, $message);
+    }
+
+    public function requestBookingCancellation(
+        Request $request,
+        AmbulanceBooking $booking,
+        TripCancellationNotifier $notifier
+    ): RedirectResponse {
+        $this->ensureOwnBooking($request, $booking);
+
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:2000'],
+        ]);
+
+        $cancellationRequest = DB::transaction(function () use ($request, $booking, $validated): TripCancellationRequest {
+            $lockedBooking = AmbulanceBooking::query()->lockForUpdate()->findOrFail($booking->id);
+
+            if (! in_array($lockedBooking->status, ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'], true)) {
+                throw ValidationException::withMessages([
+                    'reason' => 'Cancellation requests can only be sent for an active accepted trip.',
+                ]);
+            }
+
+            $alreadyPending = TripCancellationRequest::where('ambulance_booking_id', $lockedBooking->id)
+                ->where('status', 'pending')
+                ->exists();
+
+            if ($alreadyPending) {
+                throw ValidationException::withMessages([
+                    'reason' => 'A cancellation request for this trip is already pending admin review.',
+                ]);
+            }
+
+            return $this->createTripCancellationRequest([
+                'ambulance_booking_id' => $lockedBooking->id,
+                'driver_user_id' => $request->user()->id,
+                'patient_user_id' => $lockedBooking->patient_user_id,
+                'ambulance_id' => $lockedBooking->ambulance_id,
+                'reason' => trim($validated['reason']),
+            ]);
+        });
+
+        $this->notifyAdminsOfCancellation($cancellationRequest, $request->user(), $notifier);
+
+        return redirect()->back()->with(
             'success',
-            'Trip marked as completed. Ambulance is now available.'
+            'Cancellation request sent to the admin for review.'
+        );
+    }
+
+    public function requestEmergencyCancellation(
+        Request $request,
+        EmergencyRequest $emergencyRequest,
+        TripCancellationNotifier $notifier
+    ): RedirectResponse {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'min:5', 'max:2000'],
+        ]);
+
+        $cancellationRequest = DB::transaction(function () use ($request, $emergencyRequest, $validated): TripCancellationRequest {
+            $lockedRequest = EmergencyRequest::query()->lockForUpdate()->findOrFail($emergencyRequest->id);
+            $activeAssignment = $lockedRequest->assignments()
+                ->whereNull('released_at')
+                ->where('operator_id', $request->user()->id)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $activeAssignment) {
+                abort(404);
+            }
+
+            if (! in_array($lockedRequest->status, ['assigned', 'accepted', 'en_route', 'arrived', 'transporting'], true)) {
+                throw ValidationException::withMessages([
+                    'reason' => 'Cancellation requests can only be sent for an active emergency trip.',
+                ]);
+            }
+
+            $alreadyPending = TripCancellationRequest::where('emergency_request_id', $lockedRequest->id)
+                ->where('status', 'pending')
+                ->exists();
+
+            if ($alreadyPending) {
+                throw ValidationException::withMessages([
+                    'reason' => 'A cancellation request for this trip is already pending admin review.',
+                ]);
+            }
+
+            return $this->createTripCancellationRequest([
+                'emergency_request_id' => $lockedRequest->id,
+                'driver_user_id' => $request->user()->id,
+                'patient_user_id' => $lockedRequest->user_id,
+                'ambulance_id' => $activeAssignment->ambulance_id,
+                'reason' => trim($validated['reason']),
+            ]);
+        });
+
+        $this->notifyAdminsOfCancellation($cancellationRequest, $request->user(), $notifier);
+
+        return redirect()->back()->with(
+            'success',
+            'Cancellation request sent to the admin for review.'
+        );
+    }
+
+    private function createTripCancellationRequest(array $attributes): TripCancellationRequest
+    {
+        return TripCancellationRequest::create([
+            ...$attributes,
+            'status' => 'pending',
+        ]);
+    }
+
+    private function notifyAdminsOfCancellation(
+        TripCancellationRequest $cancellationRequest,
+        User $driver,
+        TripCancellationNotifier $notifier
+    ): void {
+        $admins = User::where('role', 'admin')->get();
+        $notifier->send(
+            $admins,
+            $cancellationRequest,
+            "Driver {$driver->name} requested cancellation for {$cancellationRequest->tripReference()}."
         );
     }
 

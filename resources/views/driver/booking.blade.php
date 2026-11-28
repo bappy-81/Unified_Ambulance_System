@@ -74,13 +74,44 @@ Review booking #{{ $booking->id }} | UEAS
                         </a>
                     @endif
 
-                    <form method="POST" action="{{ route('driver.bookings.complete', $booking) }}" onsubmit="return confirm('{{ __('Are you sure you want to mark this trip as completed? This will release your ambulance as available.') }}');" style="display: inline;">
-                        @csrf
-                        <button type="submit" class="btn complete-trip-btn" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #ffffff; font-weight: 800; padding: 12px 22px; border-radius: 8px; border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4); font-size: 14px; display: inline-flex; align-items: center; gap: 8px;">
-                            <span>🏁</span>
-                            <span>{{ __('Complete Trip') }}</span>
-                        </button>
-                    </form>
+                    <span class="status-badge" style="background: #fef3c7; color: #92400e; font-weight: 700; font-size: 13px; padding: 10px 14px; border-radius: 8px;">
+                        ⏳ {{ __('Waiting for patient confirmation to complete trip') }}
+                    </span>
+                </div>
+
+                @php
+                    $latestCancellation = $booking->latestCancellationRequest;
+                @endphp
+                <div style="margin-top: 18px; padding-top: 16px; border-top: 1px dashed #6ee7b7;">
+                    @if ($latestCancellation && $latestCancellation->status === 'pending')
+                        <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 14px; color: #92400e;">
+                            <strong>📩 {{ __('Cancellation request sent to Admin (Pending Review)') }}</strong>
+                            <p style="margin: 4px 0 0 0; font-size: 13px;">{{ __('Reason') }}: {{ $latestCancellation->reason }}</p>
+                        </div>
+                    @else
+                        @if ($latestCancellation && $latestCancellation->status === 'rejected')
+                            <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; color: #991b1b; font-size: 13px;">
+                                <strong>{{ __('Previous cancellation request was rejected by Admin.') }}</strong>
+                                @if ($latestCancellation->admin_notes)
+                                    <span>{{ __('Note') }}: {{ $latestCancellation->admin_notes }}</span>
+                                @endif
+                            </div>
+                        @endif
+                        <details>
+                            <summary style="cursor: pointer; font-weight: 700; color: #b91c1c; font-size: 14px;">
+                                ⚠️ {{ __('Problem with trip or patient not confirming? Request cancellation from Admin') }}
+                            </summary>
+                            <form method="POST" action="{{ route('driver.bookings.cancellation-request', $booking) }}" class="management-form" style="margin-top: 12px; background: #ffffff; border: 1px solid #fecaca; border-radius: 8px; padding: 14px;">
+                                @csrf
+                                <label for="booking_cancellation_reason">{{ __('Reason for cancellation request') }}</label>
+                                <textarea id="booking_cancellation_reason" name="reason" rows="3" required minlength="5" maxlength="2000" placeholder="{{ __('Explain the trip issue or why the patient cannot confirm completion...') }}"></textarea>
+                                @error('reason')<p class="field-error">{{ $message }}</p>@enderror
+                                <button type="submit" class="danger-button" style="margin-top: 8px;">
+                                    📩 {{ __('Send Cancellation Request to Admin') }}
+                                </button>
+                            </form>
+                        </details>
+                    @endif
                 </div>
             </section>
         @endif
