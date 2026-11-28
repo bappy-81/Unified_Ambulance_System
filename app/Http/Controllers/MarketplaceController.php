@@ -6,6 +6,7 @@ use App\Enums\AmbulanceType;
 use App\Exceptions\LocationLookupException;
 use App\Models\Ambulance;
 use App\Models\AmbulanceBooking;
+use App\Models\TripCancellationRequest;
 use App\Services\AmbulanceBookingNotifier;
 use App\Services\BangladeshGeography;
 use App\Services\LocationGeocoder;
@@ -467,7 +468,7 @@ class MarketplaceController extends Controller
     {
         abort_unless($booking->patient_user_id === $request->user()->id, 404);
 
-        $booking->load(['ambulance.driver']);
+        $booking->load(['ambulance.driver', 'latestCancellationRequest']);
 
         return view('marketplace.booking', compact('booking'));
     }
@@ -477,7 +478,7 @@ class MarketplaceController extends Controller
         abort_unless($booking->patient_user_id === $request->user()->id, 404);
 
         $ambulance = $booking->ambulance;
-        $isActiveTrip = in_array($booking->status, ['pending', 'accepted'], true);
+        $isActiveTrip = in_array($booking->status, ['pending', 'accepted', 'in_transit', 'en_route', 'arrived', 'transporting'], true);
 
         return response()->json([
             'active' => $isActiveTrip,
@@ -510,13 +511,13 @@ class MarketplaceController extends Controller
         DB::transaction(function () use ($booking): void {
             $lockedBooking = AmbulanceBooking::query()->lockForUpdate()->findOrFail($booking->id);
 
-            if (! in_array($lockedBooking->status, ['pending', 'accepted'], true)) {
+            if (! in_array($lockedBooking->status, ['pending', 'accepted', 'in_transit', 'en_route', 'arrived', 'transporting'], true)) {
                 throw ValidationException::withMessages([
                     'booking' => 'This booking can no longer be cancelled.',
                 ]);
             }
 
-            $wasAccepted = $lockedBooking->status === 'accepted';
+            $wasAccepted = in_array($lockedBooking->status, ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'], true);
             $lockedBooking->update([
                 'status' => 'cancelled',
                 'responded_at' => now(),
@@ -525,9 +526,64 @@ class MarketplaceController extends Controller
             if ($wasAccepted) {
                 $lockedBooking->ambulance()->update(['status' => 'available']);
             }
+
+            TripCancellationRequest::where('ambulance_booking_id', $lockedBooking->id)
+                ->where('status', 'pending')
+                ->update([
+                    'status' => 'rejected',
+                    'admin_notes' => 'Automatically closed because the patient cancelled the booking.',
+                    'reviewed_at' => now(),
+                ]);
         });
 
         return redirect()->route('bookings.show', $booking)->with('success', 'Booking cancelled.');
+    }
+
+    public function completeBooking(
+        Request $request,
+        AmbulanceBooking $booking,
+        AmbulanceBookingNotifier $notifier
+    ): RedirectResponse {
+        abort_unless($booking->patient_user_id === $request->user()->id, 404);
+
+        DB::transaction(function () use ($booking): void {
+            $lockedBooking = AmbulanceBooking::query()->lockForUpdate()->findOrFail($booking->id);
+            $ambulance = Ambulance::query()->lockForUpdate()->findOrFail($lockedBooking->ambulance_id);
+
+            if (! in_array($lockedBooking->status, ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'], true)) {
+                throw ValidationException::withMessages([
+                    'booking' => 'Only an active accepted trip can be confirmed as completed.',
+                ]);
+            }
+
+            $lockedBooking->update([
+                'status' => 'completed',
+            ]);
+
+            $ambulance->update([
+                'status' => 'available',
+            ]);
+
+            TripCancellationRequest::where('ambulance_booking_id', $lockedBooking->id)
+                ->where('status', 'pending')
+                ->update([
+                    'status' => 'rejected',
+                    'admin_notes' => 'Automatically closed because the patient confirmed trip completion.',
+                    'reviewed_at' => now(),
+                ]);
+        });
+
+        $booking->refresh()->load('ambulance.driver');
+        if ($booking->ambulance?->driver) {
+            $notifier->send(
+                $booking->ambulance->driver,
+                $booking,
+                "The patient confirmed trip completion for Booking #{$booking->id}. Your ambulance is now available."
+            );
+        }
+
+        return redirect()->route('bookings.show', $booking)
+            ->with('success', 'Trip confirmed as completed. The driver and ambulance are now available.');
     }
 
     private function distanceInKilometers(float $latitude, float $longitude, float $targetLatitude, float $targetLongitude): float

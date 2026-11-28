@@ -58,7 +58,7 @@ class Ambulance extends Model
 
     public function hasActiveTrip(): bool
     {
-        if ($this->bookings()->whereIn('status', ['accepted', 'in_transit'])->exists()) {
+        if ($this->bookings()->whereIn('status', ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'])->exists()) {
             return true;
         }
 

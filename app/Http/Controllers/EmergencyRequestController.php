@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Ambulance;
 use App\Models\EmergencyRequest;
+use App\Models\EmergencyRequestStatusHistory;
 use App\Models\Hospital;
+use App\Models\TripCancellationRequest;
 use App\Models\User;
 use App\Services\AutoDispatchService;
 use App\Services\EmergencyStatusNotifier;
@@ -12,8 +15,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class EmergencyRequestController extends Controller
@@ -102,11 +107,89 @@ class EmergencyRequestController extends Controller
 
         $emergencyRequest->load([
             'destinationHospital',
-            'assignments' => fn ($query) => $query->whereNull('released_at')->latest('assigned_at'),
+            'latestCancellationRequest',
+            'assignments' => fn ($query) => $query
+                ->whereNull('released_at')
+                ->with(['ambulance.driver', 'operator'])
+                ->latest('assigned_at'),
         ]);
         $activeAssignment = $emergencyRequest->assignments->first();
 
         return view('emergency-requests.show', compact('emergencyRequest', 'activeAssignment'));
+    }
+
+    public function completeTrip(
+        Request $request,
+        EmergencyRequest $emergencyRequest,
+        EmergencyStatusNotifier $notifier
+    ): RedirectResponse {
+        $user = $request->user();
+        abort_unless(
+            in_array($user->role, ['patient', 'citizen'], true)
+            && $emergencyRequest->user_id === $user->id,
+            404
+        );
+
+        $notifiableDriver = DB::transaction(function () use ($user, $emergencyRequest): ?User {
+            $lockedRequest = EmergencyRequest::query()->lockForUpdate()->findOrFail($emergencyRequest->id);
+            $activeAssignment = $lockedRequest->assignments()
+                ->whereNull('released_at')
+                ->lockForUpdate()
+                ->first();
+
+            if (
+                ! $activeAssignment
+                || ! in_array($lockedRequest->status, ['assigned', 'accepted', 'en_route', 'arrived', 'transporting'], true)
+            ) {
+                throw ValidationException::withMessages([
+                    'emergency_request' => 'Only an active assigned trip can be confirmed as completed.',
+                ]);
+            }
+
+            $ambulance = Ambulance::query()->lockForUpdate()->findOrFail($activeAssignment->ambulance_id);
+
+            EmergencyRequestStatusHistory::create([
+                'emergency_request_id' => $lockedRequest->id,
+                'ambulance_assignment_id' => $activeAssignment->id,
+                'user_id' => $user->id,
+                'from_status' => $lockedRequest->status,
+                'to_status' => 'completed',
+            ]);
+
+            $lockedRequest->update([
+                'status' => 'completed',
+            ]);
+
+            $activeAssignment->update([
+                'released_at' => now(),
+            ]);
+
+            $ambulance->update([
+                'status' => 'available',
+            ]);
+
+            TripCancellationRequest::where('emergency_request_id', $lockedRequest->id)
+                ->where('status', 'pending')
+                ->update([
+                    'status' => 'rejected',
+                    'admin_notes' => 'Automatically closed because the patient confirmed trip completion.',
+                    'reviewed_at' => now(),
+                ]);
+
+            return $activeAssignment->operator;
+        });
+
+        $emergencyRequest->refresh();
+        if ($notifiableDriver) {
+            $notifier->send(
+                $notifiableDriver,
+                $emergencyRequest,
+                "The patient confirmed completion for Emergency Trip #{$emergencyRequest->id}. Your ambulance is now available."
+            );
+        }
+
+        return redirect()->route('emergency-requests.show', $emergencyRequest)
+            ->with('success', 'Emergency trip confirmed as completed. The ambulance is now available.');
     }
 
     public function autoDispatch(

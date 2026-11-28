@@ -8,6 +8,7 @@ use App\Models\DriverApplication;
 use App\Models\DriverProfileChangeRequest;
 use App\Models\EmergencyRequest;
 use App\Models\Hospital;
+use App\Models\TripCancellationRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -66,6 +67,13 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get(),
             'pendingProfileUpdateCount' => DriverProfileChangeRequest::where('status', 'pending')->count(),
+            'pendingCancellationRequests' => TripCancellationRequest::query()
+                ->with(['driver', 'patient', 'ambulance', 'booking', 'emergencyRequest'])
+                ->where('status', 'pending')
+                ->latest()
+                ->limit(5)
+                ->get(),
+            'pendingCancellationRequestCount' => TripCancellationRequest::where('status', 'pending')->count(),
             'dailyRequests' => $this->dailyRequestCounts(
                 CarbonImmutable::today()->subDays(6)->startOfDay(),
                 CarbonImmutable::today()->endOfDay(),
@@ -157,6 +165,11 @@ class DashboardController extends Controller
     public function citizen(Request $request): View
     {
         return view('dashboards.citizen', [
+            'activeBookings' => $request->user()->ambulanceBookings()
+                ->whereIn('status', ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'])
+                ->with(['ambulance.driver'])
+                ->latest()
+                ->get(),
             'emergencyRequests' => $request->user()->emergencyRequests()
                 ->with(['assignments' => fn ($query) => $query
                     ->whereNull('released_at')
