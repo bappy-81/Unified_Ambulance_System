@@ -27,6 +27,35 @@
         {{ $booking->status === 'pending' ? __('Waiting for the driver to accept or reject your request.') : __('Booking status: ').ucfirst(__($booking->status)) }}
     </p>
 
+    @php
+        $isActiveBooking = in_array($booking->status, ['accepted', 'in_transit', 'en_route', 'arrived', 'transporting'], true);
+        $latestCancellation = $booking->latestCancellationRequest;
+    @endphp
+
+    @if ($isActiveBooking)
+        <section class="management-section" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border: 2px solid #16a34a; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+                <div style="max-width: 560px;">
+                    <h2 style="margin: 0 0 6px 0; color: #14532d; font-size: 18px;">✅ {{ __('Patient Trip Confirmation') }}</h2>
+                    <p style="margin: 0; font-size: 14px; color: #166534; line-height: 1.5;">
+                        {{ __('Once the ambulance has safely dropped you off, press Complete Trip below to confirm completion and make the driver available again.') }}
+                    </p>
+                    @if ($latestCancellation && $latestCancellation->status === 'pending')
+                        <p style="margin: 10px 0 0 0; padding: 8px 12px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; color: #92400e; font-size: 13px;">
+                            ⚠️ {{ __('The driver submitted a trip cancellation request to the admin. If the trip actually finished, you can confirm completion below.') }}
+                        </p>
+                    @endif
+                </div>
+                <form method="POST" action="{{ route('bookings.complete', $booking) }}" onsubmit="return confirm('{{ __('Confirm that this ambulance trip is completed? This will mark the booking completed and release the driver.') }}');">
+                    @csrf
+                    <button type="submit" class="btn complete-trip-btn" style="background: linear-gradient(135deg, #15803d 0%, #16a34a 100%); color: #ffffff; font-weight: 800; padding: 13px 22px; border-radius: 10px; border: none; cursor: pointer; font-size: 15px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);">
+                        🏁 {{ __('Confirm Trip Completed') }}
+                    </button>
+                </form>
+            </div>
+        </section>
+    @endif
+
     <dl class="details-grid">
         <dt>{{ __('Driver') }}</dt><dd>{{ $booking->ambulance->driver->name }}</dd>
         <dt>{{ __('Ambulance') }}</dt><dd>{{ $booking->ambulance->vehicle_number }} · {{ $booking->ambulance->type }}</dd>
@@ -79,7 +108,7 @@
         <p id="ambulance-live-status" class="form-intro" role="status">{{ __('Loading live location...') }}</p>
     </section>
 
-    @if (in_array($booking->status, ['pending', 'accepted'], true))
+    @if (in_array($booking->status, ['pending', 'accepted', 'in_transit', 'en_route', 'arrived', 'transporting'], true))
         <form class="booking-cancel-form" method="POST" action="{{ route('bookings.cancel', $booking) }}" data-confirm="{{ __('Cancel this booking?') }}">
             @csrf
             <button class="danger-button" type="submit">{{ __('Cancel booking') }}</button>
@@ -155,6 +184,15 @@
             </div>
 
             {{-- Primary Action Call Button --}}
+            @if ($isActiveBooking)
+                <form method="POST" action="{{ route('bookings.complete', $booking) }}" onsubmit="return confirm('{{ __('Confirm that this ambulance trip is completed?') }}');" style="margin-bottom: 10px;">
+                    @csrf
+                    <button type="submit" class="btn" style="width: 100%; background: #16a34a; color: #ffffff; font-weight: 800; padding: 12px 16px; border-radius: 12px; border: none; cursor: pointer;">
+                        🏁 {{ __('Confirm Trip Completed') }}
+                    </button>
+                </form>
+            @endif
+
             @if ($booking->status === 'accepted')
                 <a href="tel:{{ $booking->ambulance->driver->phone }}" class="drawer-call-btn">
                     <span>📞</span>

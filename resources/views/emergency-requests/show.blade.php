@@ -27,6 +27,73 @@ Emergency request #{{ $emergencyRequest->id }} | UEAS
             <dt>Additional notes</dt><dd>{{ $emergencyRequest->notes ?: 'None' }}</dd>
         </dl>
 
+        @php
+            $currentUser = auth()->user();
+            $isActiveEmergencyTrip = $activeAssignment && in_array($emergencyRequest->status, ['assigned', 'accepted', 'en_route', 'arrived', 'transporting'], true);
+            $isPatientOwner = in_array($currentUser->role, ['patient', 'citizen'], true) && $emergencyRequest->user_id === $currentUser->id;
+            $isAssignedDriverUser = $currentUser->role === 'driver' && $activeAssignment && (int) $activeAssignment->operator_id === (int) $currentUser->id;
+            $latestCancellation = $emergencyRequest->latestCancellationRequest;
+        @endphp
+
+        @if ($isActiveEmergencyTrip && $isPatientOwner)
+            <section class="management-section" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border: 2px solid #16a34a; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+                    <div style="max-width: 560px;">
+                        <h2 style="margin: 0 0 6px 0; color: #14532d; font-size: 18px;">✅ Patient Trip Confirmation</h2>
+                        <p style="margin: 0; font-size: 14px; color: #166534; line-height: 1.5;">
+                            Assigned Ambulance: <strong>{{ $activeAssignment->ambulance?->vehicle_number }}</strong>
+                            @if ($activeAssignment->operator)
+                                · Driver: <strong>{{ $activeAssignment->operator->name }}</strong>
+                                @if ($activeAssignment->operator->phone)
+                                    (<a href="tel:{{ $activeAssignment->operator->phone }}" style="color: #15803d; font-weight: 700;">{{ $activeAssignment->operator->phone }}</a>)
+                                @endif
+                            @endif
+                        </p>
+                        <p style="margin: 6px 0 0 0; font-size: 13.5px; color: #166534;">
+                            Once you arrive safely and the trip is finished, press <strong>Confirm Trip Completed</strong> to release the ambulance.
+                        </p>
+                    </div>
+                    <form method="POST" action="{{ route('emergency-requests.complete', $emergencyRequest) }}" onsubmit="return confirm('Confirm that this emergency trip is completed? This will release the driver and ambulance as available.');">
+                        @csrf
+                        <button type="submit" class="btn complete-trip-btn" style="background: linear-gradient(135deg, #15803d 0%, #16a34a 100%); color: #ffffff; font-weight: 800; padding: 13px 22px; border-radius: 10px; border: none; cursor: pointer; font-size: 15px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);">
+                            🏁 Confirm Trip Completed
+                        </button>
+                    </form>
+                </div>
+            </section>
+        @elseif ($isActiveEmergencyTrip && $isAssignedDriverUser)
+            <section class="management-section" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+                <h2 style="margin: 0 0 6px 0; color: #92400e; font-size: 17px;">⏳ Waiting for Patient Confirmation</h2>
+                <p style="margin: 0 0 14px 0; font-size: 13.5px; color: #78350f;">
+                    Only the patient can mark this trip as completed to make your ambulance available. If there is a problem or the patient refuses to confirm, send a cancellation request to the admin below.
+                </p>
+                @if ($latestCancellation && $latestCancellation->status === 'pending')
+                    <div style="background: #ffffff; border: 1px solid #fcd34d; border-radius: 8px; padding: 12px 14px;">
+                        <strong style="color: #b45309;">Cancellation Request Pending Admin Review</strong>
+                        <p style="margin: 4px 0 0 0; font-size: 13px; color: #475569;">Reason: {{ $latestCancellation->reason }}</p>
+                    </div>
+                @else
+                    @if ($latestCancellation && $latestCancellation->status === 'rejected')
+                        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: #991b1b;">
+                            <strong>Previous cancellation request rejected</strong>
+                            @if ($latestCancellation->admin_notes)
+                                — Admin note: {{ $latestCancellation->admin_notes }}
+                            @endif
+                        </div>
+                    @endif
+                    <form method="POST" action="{{ route('driver.emergency-requests.cancellation-request', $emergencyRequest) }}" class="management-form">
+                        @csrf
+                        <label for="emergency_cancellation_reason">Cancellation Reason for Admin</label>
+                        <textarea id="emergency_cancellation_reason" name="reason" rows="3" required minlength="5" maxlength="2000" placeholder="Describe the trip issue or why the patient cannot confirm completion..."></textarea>
+                        @error('reason')<p class="field-error">{{ $message }}</p>@enderror
+                        <button type="submit" class="danger-button" style="margin-top: 8px;">
+                            📩 Send Cancellation Request to Admin
+                        </button>
+                    </form>
+                @endif
+            </section>
+        @endif
+
         {{-- Share Live Trip with Family / WhatsApp Section --}}
         <section class="management-section" style="background: linear-gradient(to right, #f0fdf4, #f8fafc); border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px; margin-bottom: 24px;">
             <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px;">

@@ -140,6 +140,23 @@ Driver dashboard | UEAS
                                     Trip Details &rarr;
                                 </a>
                             </div>
+                            @php
+                                $emergencyCancellation = $req->latestCancellationRequest;
+                            @endphp
+                            <div style="width: 100%; padding-top: 8px; border-top: 1px dashed #bbf7d0; font-size: 13px;">
+                                @if ($emergencyCancellation && $emergencyCancellation->status === 'pending')
+                                    <span style="color: #92400e; font-weight: 700;">⏳ Cancellation request pending Admin review ({{ $emergencyCancellation->reason }})</span>
+                                @else
+                                    <details>
+                                        <summary style="cursor: pointer; color: #b91c1c; font-weight: 700;">⚠️ Request Cancellation from Admin (Patient not confirming / Trip issue)</summary>
+                                        <form method="POST" action="{{ route('driver.emergency-requests.cancellation-request', $req) }}" class="management-form" style="margin-top: 8px;">
+                                            @csrf
+                                            <textarea name="reason" rows="2" required minlength="5" maxlength="2000" placeholder="Write the issue/reason for admin..." style="width: 100%;"></textarea>
+                                            <button type="submit" class="danger-button" style="margin-top: 6px; padding: 7px 14px; font-size: 13px;">📩 Send Cancellation Request to Admin</button>
+                                        </form>
+                                    </details>
+                                @endif
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -190,16 +207,34 @@ Driver dashboard | UEAS
                                         <span>Start Google Maps Turn-by-Turn Voice Navigation ({{ $navLabel }}) ↗</span>
                                     </a>
                                 @endif
-                                <form method="POST" action="{{ route('driver.bookings.complete', $booking) }}" onsubmit="return confirm('{{ __('Are you sure you want to mark this trip as completed? This will release your ambulance as available.') }}');" style="display: inline;">
-                                    @csrf
-                                    <button type="submit" class="btn complete-trip-btn" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #ffffff; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 6px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);">
-                                        <span>🏁</span>
-                                        <span>{{ __('Complete Trip') }}</span>
-                                    </button>
-                                </form>
+                                <span style="background: #fef3c7; color: #92400e; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 6px;">
+                                    ⏳ {{ __('Waiting for Patient Confirmation') }}
+                                </span>
                                 <a href="{{ route('driver.bookings.show', $booking) }}" class="secondary-button" style="font-size: 13px; text-decoration: none; padding: 7px 12px;">
                                     Manage Trip &rarr;
                                 </a>
+                            </div>
+                            @php
+                                $bookingCancellation = $booking->latestCancellationRequest;
+                            @endphp
+                            <div style="width: 100%; padding-top: 8px; border-top: 1px dashed #bfdbfe; font-size: 13px;">
+                                @if ($bookingCancellation && $bookingCancellation->status === 'pending')
+                                    <span style="color: #92400e; font-weight: 700;">📩 {{ __('Cancellation request sent to Admin (Pending Review)') }} — {{ $bookingCancellation->reason }}</span>
+                                @else
+                                    @if ($bookingCancellation && $bookingCancellation->status === 'rejected')
+                                        <p style="margin: 0 0 6px 0; color: #991b1b; font-size: 12.5px;">
+                                            <strong>Previous cancellation request rejected.</strong> {{ $bookingCancellation->admin_notes ? 'Note: '.$bookingCancellation->admin_notes : '' }}
+                                        </p>
+                                    @endif
+                                    <details>
+                                        <summary style="cursor: pointer; color: #b91c1c; font-weight: 700;">⚠️ {{ __('Request Cancellation from Admin') }}</summary>
+                                        <form method="POST" action="{{ route('driver.bookings.cancellation-request', $booking) }}" class="management-form" style="margin-top: 8px;">
+                                            @csrf
+                                            <textarea name="reason" rows="2" required minlength="5" maxlength="2000" placeholder="{{ __('Write the issue/reason for admin...') }}" style="width: 100%;"></textarea>
+                                            <button type="submit" class="danger-button" style="margin-top: 6px; padding: 7px 14px; font-size: 13px;">📩 {{ __('Send Cancellation Request to Admin') }}</button>
+                                        </form>
+                                    </details>
+                                @endif
                             </div>
                         </div>
                     @endforeach

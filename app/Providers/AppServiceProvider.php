@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\DriverApplication;
 use App\Models\DriverProfileChangeRequest;
 use App\Models\EmergencyRequest;
+use App\Models\TripCancellationRequest;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -36,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
                 'requests' => EmergencyRequest::where('status', 'pending')->count(),
                 'applications' => DriverApplication::where('status', 'pending')->count(),
                 'profile_updates' => DriverProfileChangeRequest::where('status', 'pending')->count(),
+                'cancellations' => TripCancellationRequest::where('status', 'pending')->count(),
             ]);
         });
 
